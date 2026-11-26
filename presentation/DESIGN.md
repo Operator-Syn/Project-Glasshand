@@ -218,7 +218,7 @@ Everything is square. Borders are 1px; panels have no radius. The only clipped f
 
 ### Rows and Readouts
 - **Rows:** A 1px top rule, a display number/letter, a title, a description, and an optional amber state tag. Use rows for diagnosis, method notes, and supporting analyses.
-- **Readouts:** Four columns with a large phosphor number and a small uppercase label. Use for dataset counts, not as a generic hero metric.
+- **Readouts:** Four columns with a large phosphor number and a small uppercase label, split by 1px vertical rules between a 1px top and bottom rule. The first column sits flush on the slide's content axis, aligning with the heading and any table above it; every later column carries the same gutter on both sides of its divider, so no label touches a rule. The gutter is one custom property, `--ro-gutter` (`1.1rem`, `0.9rem` in the compact-height and narrow modes). At `900px` and below the strip folds to two columns and a rule appears between the rows; a folded column that lands on the left edge drops its divider and its gutter. Use for dataset counts, not as a generic hero metric.
 
 ### Query
 - **Style:** A square panel with an 11px uppercase header and a `>` prompt in phosphor. The long research question stays in body mono.
