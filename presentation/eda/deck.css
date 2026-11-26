@@ -145,9 +145,12 @@ main{position:relative;z-index:10}
 .boot-foot{margin-top:.4rem;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 
 /* ---------- Readouts ---------- */
-.readout{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:.5rem 0 .9rem}
-.readout div{padding:.75rem 1.1rem .8rem 0;border-right:1px solid var(--line)}
-.readout div:last-child{border-right:0;padding-right:1.1rem}
+/* The gutter is one value used on both sides of every divider, so a label never
+   jams against the rule to its left. The first cell keeps its left edge flush on
+   the slide's content axis, matching the heading and table above it. */
+.readout{--ro-gutter:1.1rem;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:.5rem 0 .9rem}
+.readout div{padding:.75rem var(--ro-gutter) .8rem 0}
+.readout div + div{padding-left:var(--ro-gutter);border-left:1px solid var(--line)}
 .readout dt{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .readout dd{margin:.18rem 0 0;font-family:var(--mono);font-size:clamp(1.35rem,1.9vw,1.75rem);line-height:1;color:var(--cream);letter-spacing:-.02em}
 .readout .p{color:var(--phosphor)}
@@ -209,8 +212,8 @@ main{position:relative;z-index:10}
   .cover-line{display:inline}
   .slide h2{max-width:none;text-wrap:pretty}
   .readout{grid-template-columns:repeat(2,1fr)}
-  .readout div:nth-child(2){border-right:0}
-  .readout div:nth-child(3),.readout div:nth-child(4){border-top:1px solid var(--line)}
+  .readout div:nth-child(3){border-left:0;padding-left:0}
+  .readout div:nth-child(n+3){border-top:1px solid var(--line)}
     .row{grid-template-columns:2.4rem minmax(0,1fr)}
     .figure img{max-height:none;width:100%}
 }
@@ -228,9 +231,10 @@ main{position:relative;z-index:10}
   .figure{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;padding-bottom:.3rem}
   .figure img{width:620px;max-width:none;max-height:none}
   .figure::after{content:"";position:absolute;top:0;right:0;bottom:.3rem;width:26px;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(5,8,6,.9))}
-  .readout{grid-template-columns:repeat(2,1fr)}
-  .readout div{border-right:0;border-bottom:1px solid var(--line);padding:.45rem .9rem .55rem 0}
-  .readout div:nth-child(odd){border-right:1px solid var(--line)}
+  .readout{--ro-gutter:.9rem;grid-template-columns:repeat(2,1fr)}
+  .readout div{padding:.45rem 0 .55rem;border-bottom:1px solid var(--line)}
+  .readout div:nth-child(odd){border-left:0;padding-left:0}
+  .readout div:nth-last-child(-n+2){border-bottom:0}
   .readout dd{font-size:1.2rem}
   .verify{font-size:11px}
 }
@@ -241,8 +245,8 @@ main{position:relative;z-index:10}
   .lead{font-size:clamp(.96rem,1.12vw,1.1rem);line-height:1.5;margin-bottom:.7rem}
   .slide{padding-top:calc(var(--top-h) + .9rem);padding-bottom:calc(var(--bar-h) + .7rem)}
   .cover-inner{padding-top:calc(var(--top-h) + .8rem);padding-bottom:calc(var(--bar-h) + .8rem)}
-  .readout{margin-top:.9rem}
-  .readout div{padding:.55rem .9rem .6rem 0}
+  .readout{--ro-gutter:.9rem;margin-top:.9rem}
+  .readout div{padding:.55rem 0 .6rem}
   .readout dd{font-size:1.75rem}
   .row{padding:.52rem 0}
   .row .n{font-size:1.15rem}
@@ -260,8 +264,8 @@ main{position:relative;z-index:10}
   .slide{padding-top:calc(var(--top-h) + .6rem);padding-bottom:calc(var(--bar-h) + .5rem)}
   h2{font-size:clamp(1.25rem,1.7vw,1.6rem);margin-bottom:.3rem}
   .lead{font-size:.92rem;line-height:1.45;margin-bottom:.4rem}
-  .readout{margin:.2rem 0 .4rem}
-  .readout div{padding:.3rem .9rem .34rem 0}
+  .readout{--ro-gutter:.9rem;margin:.2rem 0 .4rem}
+  .readout div{padding:.3rem 0 .34rem}
   .readout dd{font-size:1.1rem}
   .figure{padding-top:.4rem}
   .figure img{max-height:clamp(200px,calc(100svh - 330px),330px);object-fit:contain;object-position:left center}
