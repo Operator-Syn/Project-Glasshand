@@ -12,20 +12,34 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from isdm.dm import cart, features, summary
+from isdm.dm import baseline, cart, features, summary
+from isdm.eval import reachability
 from isdm.workspace.paths import repo_root, runs_dir
 
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--records", type=Path, default=None)
+    parser.add_argument(
+        "--records",
+        type=Path,
+        default=None,
+        help="request records; defaults to the full-corpus runs/grounding/records_all.jsonl",
+    )
     return parser.parse_args()
 
 
 def main() -> None:
     args = parse_args()
     root = repo_root()
-    records_path = args.records or runs_dir("grounding", root=root) / "records_300.jsonl"
+    # Default to the full 1,020-request corpus. The 300-request pilot is a secondary check
+    # and must be asked for explicitly; defaulting to it would let a report quote a
+    # different denominator than the one the paper states.
+    records_path = args.records or runs_dir("grounding", root=root) / "records_all.jsonl"
+    if not records_path.is_file():
+        raise FileNotFoundError(
+            f"{records_path} is missing; run scripts/run_grounding.py to produce the "
+            "full-corpus records, or pass --records <path> for an explicit alternative"
+        )
     records = features.load_records(records_path)
 
     frame, categorical, numeric = features.model_frame(records)
@@ -52,6 +66,11 @@ def main() -> None:
         min_samples_leaf=20,
         n_splits=5,
     )
+    # The tree's leading feature is the matcher's own score, so the one-feature alternative
+    # is the comparison that decides whether the tree adds information or only re-expresses
+    # that score. Same folds, same seed, same metrics.
+    all_score = baseline.evaluate_score_threshold(frame)
+    text_score = baseline.evaluate_score_threshold(text_frame)
 
     lines: list[str] = ["# Grounding + CART results", ""]
     lines += [f"- Records: `{records_path}`", f"- Requests: {len(records)}", ""]
@@ -78,6 +97,21 @@ def main() -> None:
         )
     lines.append("")
 
+    reachability_frame = reachability.candidate_reachability(
+        records, records_path.parent / "ocr_cache"
+    )
+    lines += [
+        "## Perception ceiling",
+        "",
+        "A request is reachable when some OCR candidate centre falls inside the target box;",
+        "an unreachable request could not be scored correctly by this matcher.",
+        "",
+        reachability.reachability_table(reachability_frame).to_markdown(),
+        "",
+        reachability.reachability_by_outcome(reachability_frame).to_markdown(),
+        "",
+    ]
+
     lines += [
         "## CART model comparison",
         "",
@@ -88,6 +122,24 @@ def main() -> None:
         ).to_markdown(),
         "",
     ]
+
+    lines += [
+        "## Score-only reference",
+        "",
+        "A single threshold on the matcher's `score`, chosen on each training fold and scored",
+        "on the same application-grouped folds as the trees. `roc_auc` ranks by the raw score,",
+        "so it measures how much ordering information the score carries without a cut-off;",
+        "the other metrics score the thresholded decision.",
+        "",
+        summary.model_summary(
+            ("all targets, score only", all_score),
+            ("text only, score only", text_score),
+        ).to_markdown(),
+        "",
+    ]
+    for name, result in (("All targets", all_score), ("Text only", text_score)):
+        lines += [f"### {name}, score only", ""]
+        lines += ["Fold metrics:", "", result.fold_metrics.round(3).to_markdown(index=False), ""]
 
     for name, result in (
         ("All targets", all_result),
