@@ -57,5 +57,7 @@ These are subjects to investigate, not findings:
 
 ## Related
 
+- [Data-mining reference set](dm_reference_set.md) — the triaged selection for the DM paper.
+- [Literature corpus](../literature/INDEX.md) — every PDF held, with licence and the section it supports.
 - [Phase 01 — Research foundations](../timeline/phases/01_research_foundations.md)
 - [Documentation index](../README.md)
