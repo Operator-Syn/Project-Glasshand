@@ -146,7 +146,8 @@ It needs the system `tesseract` binary, plus the `rapidocr-onnxruntime` and `sci
 project dependencies. `runs/` is git-ignored; the JSONL records and OCR cache stay local.
 The full corpus takes roughly 1.5–2 hours on the first pass; the pilot is ~35–40 minutes.
 The summary script writes `runs/grounding/results_summary.md` with the outcome counts,
-per-application accuracy, near-miss rates and the CART metrics and rules.
+per-application accuracy, near-miss rates, the CART metrics and rules, and the score-only
+reference each tree is compared against.
 
 ### Windows notes
 
