@@ -1,6 +1,6 @@
 # 0010 — One Integrated Study and Narrative
 
-**Status:** Accepted
+**Status:** Superseded by [ADR 0011](0011_data_mining_paper_scope.md) for the paper's scope and narrative. The instruction to keep course mapping in internal notes still stands.
 **Date:** 2026-11-22
 **Supersedes:** [ADR 0004](0004_one_combined_paper.md) for the paper's narrative structure; clarifies the subject-specific framing in [ADR 0001](0001_two_subjects_shared_foundation.md).
 
