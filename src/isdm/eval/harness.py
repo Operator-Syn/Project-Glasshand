@@ -66,7 +66,7 @@ def sample_requests(
     return sample.sample(frac=1.0, random_state=seed).reset_index(drop=True)
 
 
-def _cache_path(
+def candidate_cache_path(
     cache_dir: Path,
     image_filename: str,
     backend: str,
@@ -100,7 +100,7 @@ def load_or_run_candidates(
         ``(candidates, was_cached)``.
     """
     cache_dir.mkdir(parents=True, exist_ok=True)
-    cache_path = _cache_path(cache_dir, image_filename, backend, tesseract_psm)
+    cache_path = candidate_cache_path(cache_dir, image_filename, backend, tesseract_psm)
     if cache_path.is_file():
         return pd.read_csv(cache_path, encoding="utf-8"), True
 
