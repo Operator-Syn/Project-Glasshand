@@ -79,8 +79,25 @@ def error_distance_summary(records: pd.DataFrame) -> pd.DataFrame:
 
 
 def model_summary(*results: tuple[str, object]) -> pd.DataFrame:
-    """Stitch several CART summaries into one comparison table."""
+    """Stitch several model summaries into one comparison table.
+
+    Each column is one model. Besides the cross-validated metrics, every column carries
+    ``base_failure_rate``: the share of failures in that model's rows. A tree's accuracy is
+    only meaningful next to the rate it would achieve by always predicting failure, so the
+    table states it rather than leaving the reader to work it out.
+
+    Args:
+        results: ``(label, result)`` pairs, where each result exposes a ``summary`` frame
+            indexed by metric name with a ``mean`` column and a ``failure_rate`` float.
+            Both :class:`isdm.dm.cart.CartResult` and
+            :class:`isdm.dm.baseline.BaselineResult` satisfy this.
+
+    Returns:
+        A frame indexed by metric with one column per model, rounded to three decimals.
+    """
     columns = {}
     for name, result in results:
-        columns[name] = result.summary["mean"]
+        column = result.summary["mean"].copy()
+        column["base_failure_rate"] = result.failure_rate
+        columns[name] = column
     return pd.DataFrame(columns).round(3)
