@@ -37,7 +37,7 @@
         <button type="button" class="seg" aria-label="Go to slide 7: Application"></button>
         <button type="button" class="seg" aria-label="Go to slide 8: Resolution"></button>
         <button type="button" class="seg" aria-label="Go to slide 9: Instructions"></button>
-        <button type="button" class="seg" aria-label="Go to slide 10: Rules"></button>
+        <button type="button" class="seg" aria-label="Go to slide 10: Answers"></button>
       </nav>
       <div id="progress-status" class="sr-only" role="progressbar" aria-label="Presentation progress" aria-valuemin="1" aria-valuemax="10" aria-valuenow="1"></div>
     </div>
@@ -50,7 +50,7 @@
       <div class="cover-inner">
         <div class="cover-copy">
           <h1><span class="cover-line">The median</span> <span class="cover-line">target covers</span> <span class="cover-line"><span class="num">0.0382%</span> of</span> <span class="cover-line">the screen.</span></h1>
-          <p class="lead">This report covers the ScreenSpot-Pro Windows subset. It sets out what the 1,020 requests contain, whether the table can be trusted, and what the numbers say about target size. The counts come from the released annotations and from the screenshots themselves.</p>
+          <p class="lead">This report covers the ScreenSpot-Pro Windows subset. It answers four questions. What is in the data? How good is it? What patterns does it show? What does that mean for the next step? The counts come from the released annotations and from the screenshots themselves.</p>
           <div class="cover-status">
             <span class="status-chip">Counted from the release</span>
             <span class="status-line">CSC 173 · John-Ronan Beira · 19 November 2026</span>
@@ -82,6 +82,7 @@
     <!-- 02 · Corpus -->
     <section class="slide" data-n="02" aria-label="Slide 2 of 10" aria-hidden="true">
       <div class="inner">
+        <p class="qtag">Q1 · What is in the data?</p>
         <h2>One table holds 1,020 requests from 17 applications.</h2>
         <p class="lead">The table merges 17 raw annotation files into 1,020 rows. A row is one request: a screenshot, an instruction, and the box drawn around the matching element.</p>
         <div class="rows">
@@ -102,6 +103,7 @@
     <!-- 03 · Quality -->
     <section class="slide" data-n="03" aria-label="Slide 3 of 10" aria-hidden="true">
       <div class="inner">
+        <p class="qtag">Q2 · How good is it? The merge</p>
         <h2>The merged table matches the source annotation in every field.</h2>
         <p class="lead">The merge compares 14 fields against the 17 raw files and all 1,020 rows agree. No row is missing on either side. Every image also decodes as RGB at the size the table records.</p>
         <table class="verify">
@@ -127,6 +129,7 @@
     <!-- 04 · Cleaning -->
     <section class="slide" data-n="04" aria-label="Slide 4 of 10" aria-hidden="true">
       <div class="inner">
+        <p class="qtag">Q2 · How good is it? The repairs</p>
         <h2>Three repairs touch 102 rows. No row is dropped.</h2>
         <p class="lead">Each repair was counted before it was applied. The cleaned table keeps all 1,020 rows and adds 15 derived columns; the source file is never modified.</p>
         <div class="rows">
@@ -140,6 +143,7 @@
     <!-- 05 · Target size -->
               <section class="slide" data-n="05" aria-label="Slide 5 of 10" aria-hidden="true">
   <div class="inner">
+        <p class="qtag">Q3 · What patterns does it show?</p>
         <h2>Half the targets cover less than 0.0382% of the screen.</h2>
         <p class="lead">Areas run from 0.0021% to 4.73%, more than three orders of magnitude. Skewness is 20.3, so the median is the honest summary and the comparisons use rank tests.</p>
         <dl class="readout">
@@ -159,7 +163,8 @@
     <!-- 06 · Target type -->
               <section class="slide" data-n="06" aria-label="Slide 6 of 10" aria-hidden="true">
   <div class="inner">
-        <h2>An icon is 4.7 times smaller than a text target.</h2>
+        <p class="qtag">Q3 · Pattern: icons and text</p>
+        <h2>A text target is 4.7 times larger than an icon.</h2>
         <p class="lead">The median icon covers 0.0144% of the screen against 0.0684% for a text target. The gap holds inside almost every application that contains both icons and text.</p>
         <dl class="readout">
           <div><dt>Text median</dt><dd class="p">0.0684%</dd></div>
@@ -178,6 +183,7 @@
     <!-- 07 · Application -->
               <section class="slide" data-n="07" aria-label="Slide 7 of 10" aria-hidden="true">
   <div class="inner">
+        <p class="qtag">Q3 · Pattern: applications</p>
         <h2>Median size varies 11.8 times across applications.</h2>
         <p class="lead">Origin's median is the smallest at 0.0067% and MATLAB's the largest at 0.0783%. Part of that spread is interface style and part is the target mix.</p>
         <dl class="readout">
@@ -197,6 +203,7 @@
     <!-- 08 · Resolution -->
               <section class="slide" data-n="08" aria-label="Slide 8 of 10" aria-hidden="true">
   <div class="inner">
+        <p class="qtag">Q3 · Pattern: resolution</p>
         <h2>Resolution cannot be separated from application here.</h2>
         <p class="lead">Seven fixed resolutions, and 15 of the 17 applications were captured at only one of them. 1920×1080 carries 19 requests, and with resolution locked to application this analysis estimates no resolution effect.</p>
         <dl class="readout">
@@ -215,6 +222,7 @@
     <!-- 09 · Instructions -->
               <section class="slide" data-n="09" aria-label="Slide 9 of 10" aria-hidden="true">
   <div class="inner">
+        <p class="qtag">Q3 · Pattern: instructions</p>
         <h2>Instruction length does not predict the target.</h2>
         <p class="lead">The median instruction runs to 4 words and 20 characters, and 78 requests use a single word. Only 25 instructions name a position.</p>
         <dl class="readout">
@@ -231,15 +239,16 @@
       </div>
     </section>
 
-    <!-- 10 · Rules -->
+    <!-- 10 · Answers -->
     <section class="slide" data-n="10" aria-label="Slide 10 of 10" aria-hidden="true">
       <div class="inner">
-        <h2>Four decisions follow from these measurements.</h2>
+        <p class="qtag">Q4 · What does it mean for the next step?</p>
+        <h2>Four answers for the next step.</h2>
         <div class="rows">
-          <div class="row"><span class="n">01</span><div><h3>Use the median, not the mean</h3><p>The distribution is skewed at 20.3. A mean would describe a target that few requests contain.</p></div></div>
-          <div class="row"><span class="n">02</span><div><h3>Report icons and text apart</h3><p>The two differ by 4.7 times in median area, so one coefficient across both would be misleading.</p></div></div>
-          <div class="row"><span class="n">03</span><div><h3>Keep application in every model</h3><p>16.9% of the variance in log target area sits between applications and 83.1% within them.</p></div></div>
-          <div class="row"><span class="n">04</span><div><h3>Do not use resolution as a feature</h3><p>15 of 17 applications use a single resolution, so the corpus cannot separate the two.</p></div></div>
+          <div class="row"><span class="n">01</span><div><h3>What the data can answer</h3><p>Target size, and how size splits by type and by application. The median target area is 0.0382% of the screen, and a text target is 4.7 times the area of an icon.</p></div></div>
+          <div class="row"><span class="n">02</span><div><h3>What it cannot answer</h3><p>No resolution effect: 15 of 17 applications use one resolution. No grounding accuracy: the release has no outcome label.</p></div></div>
+          <div class="row"><span class="n a">03</span><div><h3>What must be cleaned</h3><p>93 platform labels, 8 instruction strings, and 1 coordinate. No row is dropped, and 14 screens repeat.</p></div></div>
+          <div class="row"><span class="n a">04</span><div><h3>Which methods fit</h3><p>Median and rank tests on a skewed distribution. Group the validation by application and by repeated screen. Keep application in the model.</p></div></div>
         </div>
         <p class="reference">Li, K., Meng, Z., Lin, H., Luo, Z., Tian, Y., Ma, J., Huang, Z., &amp; Chua, T.-S. (2025). ScreenSpot-Pro: GUI grounding for professional high-resolution computer use. arXiv:2504.07981. doi.org/10.48550/arXiv.2504.07981.<br>Data: likaixin/ScreenSpot-Pro, MIT licence.</p>
       </div>
@@ -263,7 +272,7 @@
   (function () {
     var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
     var segs = Array.prototype.slice.call(document.querySelectorAll('.progress .seg'));
-    var names = ['Start','Corpus','Quality','Cleaning','Target size','Target type','Application','Resolution','Instructions','Rules'];
+    var names = ['Start','Corpus','Quality','Cleaning','Target size','Target type','Application','Resolution','Instructions','Answers'];
     var count = document.getElementById('count');
     var status = document.getElementById('progress-status');
     var label = document.getElementById('label');
