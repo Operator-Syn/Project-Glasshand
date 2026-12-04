@@ -81,14 +81,18 @@ def _feature_names(model: Pipeline) -> list[str]:
     return [str(name).split("__", 1)[-1] for name in names]
 
 
-def _folds(
+def grouped_folds(
     frame: pd.DataFrame,
     target: str,
     group_col: str,
     n_splits: int,
     seed: int,
 ):
-    """Return grouped folds, preferring stratification by the outcome."""
+    """Return grouped folds, preferring stratification by the outcome.
+
+    Public because the score-only baseline must be validated on exactly the folds the tree
+    was scored on; two different splitters would make the comparison meaningless.
+    """
     groups = frame[group_col].astype(str)
     try:
         splitter = StratifiedGroupKFold(n_splits=n_splits, shuffle=True, random_state=seed)
@@ -137,7 +141,7 @@ def evaluate_cart(
 
     x = data[features]
     y = data[target].astype(int)
-    folds = _folds(data, target, group_col, n_splits, seed)
+    folds = grouped_folds(data, target, group_col, n_splits, seed)
 
     rows: list[dict[str, float | int]] = []
     for fold, (train_index, test_index) in enumerate(folds, start=1):
