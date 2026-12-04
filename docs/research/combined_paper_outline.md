@@ -115,14 +115,20 @@ Reuse the EDA notebook:
 
 | Model | Accuracy | Balanced accuracy | Macro F1 | ROC-AUC | Base failure rate |
 |---|---:|---:|---:|---:|---:|
-| All targets | 0.841 | 0.663 | 0.668 | 0.878 | 0.810 |
+| All targets | 0.841 | 0.663 | 0.668 | 0.878 | 0.811 |
 | Text only | 0.728 | 0.743 | 0.707 | 0.827 | 0.701 |
-| Post-hoc geometry | 0.765 | 0.775 | 0.702 | 0.829 | 0.810 |
+| Post-hoc geometry | 0.765 | 0.775 | 0.702 | 0.829 | 0.811 |
+| All targets, score only | 0.682 | 0.724 | 0.625 | 0.819 | 0.811 |
+| Text only, score only | 0.684 | 0.702 | 0.661 | 0.824 | 0.701 |
+
+The last two rows are the one-feature reference: a single threshold on `score`, fitted on each
+training fold and scored on the same application-grouped folds. `ROC-AUC` ranks by the raw score;
+the other columns score the thresholded decision.
 
 - **All-target CART rules:** the tree is led by `score` (importance 0.615), with target type
   second (0.234). Low score predicts failure; high score plus a text target and a short
   instruction predicts success; icon targets fail even at high score. Accuracy 84.1% vs
-  the 81.0% majority baseline; balanced accuracy 66.3%; AUC 0.878.
+  the 81.1% majority baseline; balanced accuracy 66.3%; AUC 0.878.
 - **Text-only CART rules:** `score` (0.757), `score_margin` (0.107), `instruction_chars`
   (0.068), `candidate_conf` (0.048) and `ocr_boxes` (0.021) carry the signal. Low score
   predicts failure; high score plus a clear margin predicts success. Accuracy 72.8% vs the
@@ -130,17 +136,21 @@ Reuse the EDA notebook:
 - **Post-hoc geometry:** target width (`bbox_w_pct`, importance 0.496), score (0.347) and
   target area (0.062) dominate. Narrow targets fail. This confirms the EDA's small-target
   finding but is not available before grounding, so it is explanatory only. Balanced
-  accuracy 77.5%; AUC 0.829; raw accuracy 76.5% is below the 81.0% base rate.
-- The text-only model is the strongest deployable classifier. The all-target model is best
-  read as a benchmark-level ranking model (AUC 0.878), not a calibrated deployment model.
-- **If the paper claims added signal, run the score comparison.** `score` is the matcher's own
-  confidence, so the highest-importance feature is the baseline grading itself. A method-class
-  justification — an interpretable model audited by rule, cited to the interpretability and
-  tree-induction literature — needs no experiment. A claim that the tree finds conditions beyond
-  the matcher's confidence does. In that case report each model against a score-only threshold on
-  the same application-grouped folds. If the comparison is close, the interpretable rules carry the
-  Data Mining contribution, not the accuracy. No calibration measurement exists (no reliability
-  curve, no Brier score), so the models must not be described as calibrated.
+  accuracy 77.5%; AUC 0.829; raw accuracy 76.5% is below the 81.1% base rate.
+- **What the score-only reference shows.** The two models separate on different axes, and the
+  section has to report both or the tree's value is ambiguous.
+  - *All targets:* the tree ranks requests better than the raw score (AUC 0.878 vs 0.819) but
+    decides worse (balanced accuracy 66.3% vs 72.4%). At `min_samples_leaf=5` with no class
+    weighting it reproduces the 81.1% failure rate on most leaves, so its accuracy is not
+    evidence of learned conditions.
+  - *Text targets:* the tree's ranking is level with the score (0.827 vs 0.824) and its decision
+    boundary is better (74.3% vs 70.2% balanced accuracy, 72.8% vs 68.4% accuracy, F1 0.707 vs
+    0.661). The gain is in where the cut falls, not in seeing more than the score sees.
+  - Therefore the Data Mining contribution is the interpretable rules and the validated
+    operating point, not the discovery of failure conditions the matcher could not express. No
+    claim beyond the matcher's own confidence survives the comparison, and none is made.
+  - No calibration measurement exists (no reliability curve, no Brier score), so the models must
+    not be described as calibrated.
 
 ## 6. Discussion
 
@@ -155,7 +165,10 @@ Reuse the EDA notebook:
 - The same request-level outcomes support both the grounding metrics and failure analysis. The
   all-target CART is led by the matcher score and secondarily by target type; the text-only model
   tests conditions among targets OCR can see.
-- The matcher's own score is the main predictor; request metadata adds little. The post-hoc
+- The matcher's own score is the main predictor; request metadata adds little. The score-only
+  reference makes that concrete: the text-only tree matches the raw score's ranking (AUC 0.827 vs
+  0.824) and improves only where the decision boundary falls. The tree is therefore presented as
+  an interpretable rule set over the baseline's own confidence, not as a new signal. The post-hoc
   geometry model shows target width is the strongest geometric correlate, but its ground-truth
   features are not available before grounding and therefore are explanatory only.
 - The resolution/application confound is a limitation of the corpus, not a result.
@@ -165,8 +178,9 @@ Reuse the EDA notebook:
 ## 7. Limitations
 
 - The main run is the full 1,020-request corpus; the 300 balanced pilot is a secondary check.
-- The all-target CART has modest balanced accuracy (66.3%) because the corpus is 81%
-  failures; the text-only model is the better classifier (74.3%).
+- The all-target CART has modest balanced accuracy (66.3%) because the corpus is 81% failures; a
+  single score threshold on the same folds reaches 72.4%, so the tree's operating point is not an
+  improvement over reading the score. The text-only model is the better classifier (74.3%).
 - OCR coverage is the ceiling; no icon-aware detector.
 - Strict point-in-box hides near misses; report distances as a secondary metric.
 - `score` is the matcher's own output, so the CART models' strongest predictor of failure is
@@ -192,6 +206,7 @@ Reuse the EDA notebook:
 | Resolution/application confound | EDA notebook, section 6 and subgroup table |
 | Baseline accuracy and error modes | `01-grounding-cart.ipynb`, sections 3–4 |
 | CART metrics, rules, importance | `01-grounding-cart.ipynb`, sections 4–5 |
+| Score-only comparison | `01-grounding-cart.ipynb`, section 4; `runs/grounding/results_summary.md` |
 | Reproducibility | `scripts/run_grounding.py`, JSONL records, OCR cache |
 
 ## Reproduction
@@ -204,6 +219,7 @@ uv run --frozen jupyter nbconvert --to notebook --execute \
   --ExecutePreprocessor.kernel_name=isdm \
   --output runs/grounding/01-grounding-cart_full_executed.ipynb \
   notebooks/01-grounding-cart.ipynb
+uv run python scripts/summarize_grounding.py
 ```
 
 The full 1,020-request corpus is the primary run. The 300 balanced pilot is `--per-type 150`, retained as a secondary comparison; the OCR cache makes repeated matcher or CART runs faster.
