@@ -23,7 +23,7 @@ The scope is one baseline adapter and an evaluation harness, not a model-agnosti
 |---|---|---|
 | `src/isdm/` | Notebook-support package: paths, environment, dataset fetch, EDA, OCR grounding baseline, evaluation harness, and CART failure models | Implemented |
 | `notebooks/` | Jupyter workspace managed by `uv`: environment check, ScreenSpot-Pro EDA, and the integrated grounding and failure analysis | Implemented |
-| `tests/` | Automated tests for the package and for notebook/module sync | 13 passing |
+| `tests/` | Automated tests for the package and for notebook/module sync | 28 passing |
 | `scripts/` | Run and summarise the grounding evaluation; notebook and git-hook setup | Implemented |
 | `runs/` | Executed notebooks, request records, result tables and figures for every reported number | Generated locally, git-ignored |
 | `data/` | ScreenSpot-Pro Windows benchmark (downloaded, never committed) | Git-ignored |
@@ -51,7 +51,7 @@ uv sync                                              # create the environment
 uv run python scripts/setup_git_hooks.py             # enable the committed pre-commit hook
 uv run python scripts/setup_notebook_filters.py      # route notebooks through the output stripper
 uv run python scripts/fetch_literature.py            # download the 63 reference PDFs (git-ignored)
-uv run pytest -q                                     # 21 tests
+uv run pytest -q                                     # 28 tests
 ```
 
 The reference PDFs are git-ignored because they are large binaries under mixed licences.
