@@ -30,6 +30,7 @@ p{max-width:var(--measure);color:var(--body);margin:0 0 1rem}
 .phosphor{color:var(--phosphor)}
 .amber{color:var(--amber)}
 .lead{font-size:clamp(.98rem,1.05vw,1.06rem);line-height:1.55;color:var(--body);max-width:88ch;margin-bottom:.7rem}
+.qtag{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--amber);margin-bottom:.3rem}
 .muted{color:var(--muted)}
 
 /* ---------- CRT atmosphere ---------- */
