@@ -44,6 +44,10 @@
 04-interpretable-failure	ribeiro2020_beyond-accuracy.pdf	https://arxiv.org/pdf/2005.04118v1	Beyond Accuracy: Behavioral Testing of
 04-interpretable-failure	rudin2019_stop-explaining-black-box.pdf	https://arxiv.org/pdf/1811.10154v3	Stop explaining black box machine
 04-interpretable-failure	singla2021_failures-robust-features.pdf	https://arxiv.org/pdf/2012.01750	Understanding Failures of Deep Networks
+04-interpretable-failure	esposito1997_pruning-decision-trees.pdf	https://web.archive.org/web/2020id_/http://www.di.uniba.it/~malerba/publications/PAMI97.pdf	A Comparative Analysis of Methods
+04-interpretable-failure	fisher2019_model-class-reliance.pdf	https://www.jmlr.org/papers/volume20/18-760/18-760.pdf	All Models are Wrong, but Many are Useful
+04-interpretable-failure	lakkaraju2016_interpretable-decision-sets.pdf	https://kdd.org/kdd2016/papers/files/rpp1067-lakkarajuAT3.pdf	Interpretable Decision Sets
+04-interpretable-failure	strobl2007_variable-importance-bias.pdf	https://research.wu.ac.at/ws/portalfiles/portal/19792859/Strobl_etal_2007_BMC-Bioinformatics_Bias-in-random-forest-variable.pdf	Bias in random forest variable importance measures
 05-evaluation-methods	artstein2008_inter-coder-agreement.pdf	https://aclanthology.org/J08-4004.pdf	Survey Article Inter-Coder Agreement for
 05-evaluation-methods	brier1950_probability-verification.pdf	https://www.shaddin.com/teaching/cs699fa17/docs/Brier50.pdf	Verification of Forecasts Expressed in
 05-evaluation-methods	brodersen2010_balanced-accuracy.pdf	https://kaybrodersen.github.io/publications/Brodersen_2010b_ICPR.pdf	The Balanced Accuracy and Its
@@ -62,3 +66,5 @@
 05-evaluation-methods	tao2025_logit-sharpness.pdf	https://arxiv.org/pdf/2506.15425	Understanding GUI Agent Localization Biases
 05-evaluation-methods	yuan2026_right-click-wrong-box.pdf	https://arxiv.org/pdf/2610.36831	Right Click, Wrong Box: Grading
 05-evaluation-methods	zhang2026_conclick-error-types.pdf	https://arxiv.org/pdf/2610.13268	ConClick: Element-wise Contrastive Learning Improves
+05-evaluation-methods	dietterich1998_approximate-statistical-tests.pdf	https://web.archive.org/web/2023id_/https://web.engr.oregonstate.edu/~tgd/publications/dietterich-approximate-statistical-tests-nc1998.pdf	Approximate Statistical Tests for Comparing
+05-evaluation-methods	lundberg2017_shap.pdf	https://papers.nips.cc/paper_files/paper/2017/file/8a20a8621978632d76c43dfd28b67767-Paper.pdf	A Unified Approach to Interpreting Model Predictions
