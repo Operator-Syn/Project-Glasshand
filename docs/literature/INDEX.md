@@ -1,8 +1,9 @@
 # Literature index
 
-63 PDFs across five clusters, plus one book that has no open copy. Each row gives the file, the
-citation with a resolvable DOI, the licence printed on the copy held, and the paper section it
-supports.
+69 PDFs across five clusters, plus three references with no copy held here: a book (Breiman et al.,
+1984), an IEEE paywall (He and Garcia, 2009), and a BMC article whose PDF endpoints refused
+retrieval (Varma and Simon, 2006). Each row gives the file, the citation with a resolvable DOI, the
+licence printed on the copy held, and the paper section it supports.
 
 The PDFs themselves are git-ignored ([`README.md`](README.md)); this index and
 [`manifest.tsv`](manifest.tsv) are the tracked record, and `uv run python scripts/fetch_literature.py`
@@ -86,6 +87,10 @@ layer, and the first page carries the title recorded here.
 | `nushi2018_pandora-system-failure.pdf` | Nushi, B., Kamar, E., & Horvitz, E. (2018). *Towards Accountable AI: Hybrid Human-Machine Analyses for Characterizing System Failure.* https://doi.org/10.48550/arXiv.1809.07424 | arXiv non-exclusive | §4.4 the closest published precedent: interpretable decision trees that summarise conditions of failure, chosen for interpretability |
 | `singla2021_failures-robust-features.pdf` | Singla, S. et al. (2021). *Understanding Failures of Deep Networks via Robust Feature Extraction.* https://doi.org/10.48550/arXiv.2012.01750 | arXiv non-exclusive | §4.4 depth-limited trees for failure prediction, and a metric for whether a tree explains rather than classifies |
 | `chen2004_failure-diagnosis-decision-trees.pdf` | Chen, M. et al. (2004). *Failure Diagnosis Using Decision Trees.* ICAC 2004. No DOI verified; author-hosted PDF. | IEEE copyright; author-hosted copy | §4.4 the systems-side ancestor of tree-based failure diagnosis |
+| `esposito1997_pruning-decision-trees.pdf` | Esposito, F., Malerba, D., & Semeraro, G. (1997). *A comparative analysis of methods for pruning decision trees.* IEEE TPAMI 19(5):476-491. https://doi.org/10.1109/34.589207 | IEEE copyright; author-hosted copy | §4 pre-pruning by depth and leaf size against post-pruning. Crossref lists a spurious fourth author, J. Kay; the paper has three |
+| `fisher2019_model-class-reliance.pdf` | Fisher, A., Rudin, C., & Dominici, F. (2019). *All Models are Wrong, but Many are Useful: Learning a Variable's Importance by Studying an Entire Class of Prediction Models Simultaneously.* JMLR 20(177):1-81. No DOI. | JMLR open access; no licence stated on the copy | §4 permutation importance as the alternative to impurity importance
+| `lakkaraju2016_interpretable-decision-sets.pdf` | Lakkaraju, H., Bach, S. H., & Leskovec, J. (2016). *Interpretable Decision Sets: A Joint Framework for Description and Prediction.* KDD 2016:1675-1684. https://doi.org/10.1145/2939672.2939874 | ACM copyright; KDD proceedings copy | §2 rule sets as the interpretable family beside a tree
+| `strobl2007_variable-importance-bias.pdf` | Strobl, C., Boulesteix, A.-L., Zeileis, A., & Hothorn, T. (2007). *Bias in random forest variable importance measures: Illustrations, sources and a solution.* BMC Bioinformatics 8:25. https://doi.org/10.1186/1471-2105-8-25 | CC BY 2.0 (BioMed Central) | §5 Gini importance favours high-cardinality features — the 17-level `application` column
 | `holte1993_simple-rules-1r.pdf` | Holte, R. C. (1993). *Very Simple Classification Rules Perform Well on Most Commonly Used Datasets.* Machine Learning 11:63-91. https://doi.org/10.1023/A:1022631118932 | not stated on the copy | §5.2 the published template for benchmarking a shallow threshold rule against a learned model |
 
 ## 05-evaluation-methods — metric choice, validity and leakage
@@ -110,3 +115,7 @@ layer, and the first page carries the title recorded here.
 | `niculescu2005_probability-calibration.pdf` | Niculescu-Mizil, A. & Caruana, R. (2005). *Predicting Good Probabilities With Supervised Learning.* ICML 2005. https://doi.org/10.1145/1102351.1102430 | not stated on the copy | §5.2 single decision trees are among the weakest probability estimators — the warrant for refusing the word calibrated |
 | `brier1950_probability-verification.pdf` | Brier, G. W. (1950). *Verification of Forecasts Expressed in Terms of Probability.* Monthly Weather Review 78(1):1-3. https://doi.org/10.1175/1520-0493(1950)078<0001:VOFEIT>2.0.CO;2 | not stated on the copy | §5.2 the score the paper states it never computed |
 | `silvafilho2023_calibration-survey.pdf` | Silva Filho, T. et al. (2023). *Classifier calibration: a survey on how to assess and improve predicted class probabilities.* Machine Learning 112(9):3211-3260. https://doi.org/10.1007/s10994-023-06336-7 | CC BY 4.0 | §5.2 the protocol that would be required to earn the word calibrated |
+| `dietterich1998_approximate-statistical-tests.pdf` | Dietterich, T. G. (1998). *Approximate Statistical Tests for Comparing Supervised Classification Learning Algorithms.* Neural Computation 10(7):1895-1923. https://doi.org/10.1162/089976698300017197 | No licence stated on the copy (author-hosted) | §5 any claim that one model beats another on the same folds |
+| `lundberg2017_shap.pdf` | Lundberg, S. M., & Lee, S.-I. (2017). *A Unified Approach to Interpreting Model Predictions.* NeurIPS 30:4765-4774. No DOI. | NeurIPS proceedings; no licence stated on the copy | §2 the post-hoc attribution route this paper rejects in favour of an interpretable model |
+| — *(no open copy)* | He, H., & Garcia, E. A. (2009). *Learning from Imbalanced Data.* IEEE TKDE 21(9):1263-1284. https://doi.org/10.1109/TKDE.2008.239 | IEEE paywall; no open copy located | §3 the 81.1% base rate and why accuracy misleads on it |
+| — *(no open copy)* | Varma, S., & Simon, R. (2006). *Bias in error estimation when using cross-validation for model selection.* BMC Bioinformatics 7:91. https://doi.org/10.1186/1471-2105-7-91 | CC BY (BMC); PMC and BMC PDF endpoints both refused retrieval | §4 why the depth and leaf size are fixed inside each training fold |
