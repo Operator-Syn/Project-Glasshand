@@ -1,9 +1,8 @@
 # Literature index
 
-69 PDFs across five clusters, plus three references with no copy held here: a book (Breiman et al.,
-1984), an IEEE paywall (He and Garcia, 2009), and a BMC article whose PDF endpoints refused
-retrieval (Varma and Simon, 2006). Each row gives the file, the citation with a resolvable DOI, the
-licence printed on the copy held, and the paper section it supports.
+69 PDFs across five clusters. Every paper listed is held as a file; the one book (Breiman et al.,
+1984) is cited from its DOI because a book has no PDF to hold. Each row gives the file, the citation
+with a resolvable DOI, the licence printed on the copy held, and the paper section it supports.
 
 The PDFs themselves are git-ignored ([`README.md`](README.md)); this index and
 [`manifest.tsv`](manifest.tsv) are the tracked record, and `uv run python scripts/fetch_literature.py`
@@ -117,5 +116,11 @@ layer, and the first page carries the title recorded here.
 | `silvafilho2023_calibration-survey.pdf` | Silva Filho, T. et al. (2023). *Classifier calibration: a survey on how to assess and improve predicted class probabilities.* Machine Learning 112(9):3211-3260. https://doi.org/10.1007/s10994-023-06336-7 | CC BY 4.0 | §5.2 the protocol that would be required to earn the word calibrated |
 | `dietterich1998_approximate-statistical-tests.pdf` | Dietterich, T. G. (1998). *Approximate Statistical Tests for Comparing Supervised Classification Learning Algorithms.* Neural Computation 10(7):1895-1923. https://doi.org/10.1162/089976698300017197 | No licence stated on the copy (author-hosted) | §5 any claim that one model beats another on the same folds |
 | `lundberg2017_shap.pdf` | Lundberg, S. M., & Lee, S.-I. (2017). *A Unified Approach to Interpreting Model Predictions.* NeurIPS 30:4765-4774. No DOI. | NeurIPS proceedings; no licence stated on the copy | §2 the post-hoc attribution route this paper rejects in favour of an interpretable model |
-| — *(no open copy)* | He, H., & Garcia, E. A. (2009). *Learning from Imbalanced Data.* IEEE TKDE 21(9):1263-1284. https://doi.org/10.1109/TKDE.2008.239 | IEEE paywall; no open copy located | §3 the 81.1% base rate and why accuracy misleads on it |
-| — *(no open copy)* | Varma, S., & Simon, R. (2006). *Bias in error estimation when using cross-validation for model selection.* BMC Bioinformatics 7:91. https://doi.org/10.1186/1471-2105-7-91 | CC BY (BMC); PMC and BMC PDF endpoints both refused retrieval | §4 why the depth and leaf size are fixed inside each training fold |
+
+## Not held
+
+Two references were considered for the corpus and dropped on 2026-12-04 rather than listed without a
+file: He, H. & Garcia, E. A. (2009), *Learning from Imbalanced Data*, IEEE TKDE 21(9):1263-1284 — no
+legal copy exists, with Unpaywall and OpenAlex both reporting the record closed; and Varma, S. &
+Simon, R. (2006), *Bias in error estimation when using cross-validation for model selection*, BMC
+Bioinformatics 7:91 — CC BY, but every PDF endpoint refused retrieval from this machine.
