@@ -1,12 +1,12 @@
 # Data-mining reference set
 
-**Status:** Triaged 2026-12-04. Twenty core references plus seven additions, twenty-seven in total,
+**Status:** Triaged 2026-12-04. Nineteen core references plus six additions, twenty-five in total,
 mapped to the sections of the data-mining paper defined by
 [ADR 0011](../decisions/0011_data_mining_paper_scope.md). No reference here has been read in full
 yet; this file records selection and what each one is expected to support, not summaries.
 
 The corpus lives in [`../literature/`](../literature/INDEX.md): 69 PDFs across five clusters, six of
-them added by this triage. Two references in the set have no local copy and are cited by DOI.
+them added by this triage. Every reference in this set is backed by a PDF held in the repository.
 
 ## The core set
 
@@ -27,13 +27,12 @@ These twenty carry the paper. The section column means "this is where the claim 
 | 11 | Grinsztajn et al. (2022), Why do tree-based models still outperform deep learning on tabular data? | Related work: tree vs linear | Tree-based learners on small heterogeneous tabular inputs. |
 | 12 | Saito & Rehmsmeier (2015), Precision-Recall on Imbalanced Data | Related work: evaluation and imbalance | Accuracy and ROC-AUC mislead under class imbalance. |
 | 13 | Brodersen et al. (2010), Balanced Accuracy | Related work: evaluation and imbalance | Defines balanced accuracy and its constant-majority failure mode. |
-| 14 | He & Garcia (2009), Learning from Imbalanced Data | Related work: evaluation and imbalance | The imbalance review behind the 81.1% base rate. **No local copy; cite by DOI.** |
-| 15 | Loh (2011), Classification and Regression Trees | Method | Induction, depth and leaf-size control. |
-| 16 | Kapoor & Narayanan (2023), Leakage and Reproducibility | Method | Random splits leak across related records; justifies application-grouped folds. |
-| 17 | Roberts et al. (2017), Cross-validation Strategies | Method | Grouping folds by the hierarchical unit when observations within it are dependent. |
-| 18 | Geifman & El-Yaniv (2017), Selective Classification | Results | The formal name for a single-threshold accept/reject rule: the score-only baseline. |
-| 19 | Niculescu-Mizil & Caruana (2005), Predicting Good Probabilities | Limitations | Single decision trees are weak probability estimators; the warrant for refusing "calibrated". |
-| 20 | Liao et al. (2020), Questioning the AI | Discussion | Who reads the rules and at what granularity, rather than assuming any explanation helps. |
+| 14 | Loh (2011), Classification and Regression Trees | Method | Induction, depth and leaf-size control. |
+| 15 | Kapoor & Narayanan (2023), Leakage and Reproducibility | Method | Random splits leak across related records; justifies application-grouped folds. |
+| 16 | Roberts et al. (2017), Cross-validation Strategies | Method | Grouping folds by the hierarchical unit when observations within it are dependent. |
+| 17 | Geifman & El-Yaniv (2017), Selective Classification | Results | The formal name for a single-threshold accept/reject rule: the score-only baseline. |
+| 18 | Niculescu-Mizil & Caruana (2005), Predicting Good Probabilities | Limitations | Single decision trees are weak probability estimators; the warrant for refusing "calibrated". |
+| 19 | Liao et al. (2020), Questioning the AI | Discussion | Who reads the rules and at what granularity, rather than assuming any explanation helps. |
 
 Supporting but not load-bearing: Gebru et al. (2021) for documenting the release-derived corpus,
 Artstein & Poesio (2008) for the agreement test this study cannot run, Northcutt et al. (2021) for the
@@ -41,9 +40,8 @@ label-error caveat.
 
 ## Added by this triage
 
-Six PDFs fetched and title-verified; one more identified here without a copy. All were checked against
-publisher records, Crossref, PubMed, ACM DL or JMLR. He & Garcia (2009), also identified in this
-triage, has no open copy; it is entry 14 in the core set above rather than a separate addition.
+Six PDFs fetched and title-verified. All were checked against publisher records, Crossref, PubMed,
+ACM DL or JMLR.
 
 | Reference | Venue | File | What it supports |
 |---|---|---|---|
@@ -53,7 +51,6 @@ triage, has no open copy; it is entry 14 in the core set above rather than a sep
 | Fisher, Rudin & Dominici (2019) | JMLR 20(177):1-81 | `04-interpretable-failure/fisher2019_model-class-reliance.pdf` | Permutation importance as the alternative to impurity importance. |
 | Strobl et al. (2007) | BMC Bioinformatics 8:25 | `04-interpretable-failure/strobl2007_variable-importance-bias.pdf` | Gini importance favours high-cardinality features — directly relevant to the 17-level `application` column. |
 | Lundberg & Lee (2017) | NeurIPS 30:4765-4774 | `05-evaluation-methods/lundberg2017_shap.pdf` | The post-hoc attribution route the paper rejects in favour of an interpretable model. |
-| Varma & Simon (2006) | BMC Bioinformatics 7:91 | — *(no copy)* | Tuning inside the fold: an error estimate from CV that also chose the parameters is biased. |
 
 ### Corrections found while verifying
 
@@ -66,15 +63,25 @@ triage, has no open copy; it is entry 14 in the core set above rather than a sep
 - **He & Garcia** — the second author's full name is Edwardo A. Garcia; "E. A. Garcia" is the
   initials-only form Crossref returns.
 
-### Access failures
+### Removed for lack of a copy
 
-Varma & Simon is CC BY but both the PMC and BMC PDF endpoints returned HTML to every request from
-this machine, including the Europe PMC render endpoint. He & Garcia has no legal open copy. Both are
-cited by DOI; if a copy is needed later, fetch it from a different network.
+Two candidates were dropped from the set rather than carried as DOI-only entries, so that every
+reference here is one the repository can show.
+
+- **He & Garcia (2009), IEEE TKDE 21(9):1263-1284.** No legal copy exists to fetch. Unpaywall
+  returns `is_oa: false` and `oa_status: closed`; OpenAlex agrees and lists only the IEEE landing
+  page and two CiteSeerX records it also marks as not open access. He's URI faculty page lists the
+  paper without a file and DigitalCommons@URI holds other He papers but not this one. The imbalance
+  argument is carried instead by Saito & Rehmsmeier (12) and Brodersen et al. (13), which the paper
+  actually reads.
+- **Varma & Simon (2006), BMC Bioinformatics 7:91.** CC BY, so a legal copy should exist, but PMC,
+  BMC's counter endpoint, Europe PMC, the Springer mirror and the NCBI/pmc path all returned HTML
+  from this machine. Not held, so not cited. Nested-fold tuning is covered by Roberts et al. (16)
+  and Kapoor & Narayanan (15) instead.
 
 ## Deliberately excluded
 
-Forty-one of the existing references are now out of scope, in four groups.
+Forty-four of the original 63 references are now out of scope, in four groups.
 
 - **Grounding models and architectures** — SeeClick, OS-ATLAS, UGround, ShowUI, Ferret-UI, GUI-Actor,
   OmniParser, Scaling Computer-Use Grounding, Screen Parsing, Rico, VINS, Screen2Vec. These support
