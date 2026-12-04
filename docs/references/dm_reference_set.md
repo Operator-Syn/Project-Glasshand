@@ -1,9 +1,9 @@
 # Data-mining reference set
 
-**Status:** Triaged 2026-12-04. Twenty core references plus eight additions, mapped to the sections
-of the data-mining paper defined by [ADR 0011](../decisions/0011_data_mining_paper_scope.md). No
-reference here has been read in full yet; this file records selection and what each one is expected
-to support, not summaries.
+**Status:** Triaged 2026-12-04. Twenty core references plus seven additions, twenty-seven in total,
+mapped to the sections of the data-mining paper defined by
+[ADR 0011](../decisions/0011_data_mining_paper_scope.md). No reference here has been read in full
+yet; this file records selection and what each one is expected to support, not summaries.
 
 The corpus lives in [`../literature/`](../literature/INDEX.md): 69 PDFs across five clusters, six of
 them added by this triage. Two references in the set have no local copy and are cited by DOI.
@@ -41,8 +41,9 @@ label-error caveat.
 
 ## Added by this triage
 
-Six PDFs fetched and title-verified; two cited without a copy. All eight were checked against
-publisher records, Crossref, PubMed, ACM DL or JMLR.
+Six PDFs fetched and title-verified; one more identified here without a copy. All were checked against
+publisher records, Crossref, PubMed, ACM DL or JMLR. He & Garcia (2009), also identified in this
+triage, has no open copy; it is entry 14 in the core set above rather than a separate addition.
 
 | Reference | Venue | File | What it supports |
 |---|---|---|---|
@@ -53,7 +54,6 @@ publisher records, Crossref, PubMed, ACM DL or JMLR.
 | Strobl et al. (2007) | BMC Bioinformatics 8:25 | `04-interpretable-failure/strobl2007_variable-importance-bias.pdf` | Gini importance favours high-cardinality features — directly relevant to the 17-level `application` column. |
 | Lundberg & Lee (2017) | NeurIPS 30:4765-4774 | `05-evaluation-methods/lundberg2017_shap.pdf` | The post-hoc attribution route the paper rejects in favour of an interpretable model. |
 | Varma & Simon (2006) | BMC Bioinformatics 7:91 | — *(no copy)* | Tuning inside the fold: an error estimate from CV that also chose the parameters is biased. |
-| He & Garcia (2009) | IEEE TKDE 21(9):1263-1284 | — *(no copy)* | The imbalance review. |
 
 ### Corrections found while verifying
 
