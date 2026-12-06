@@ -74,3 +74,7 @@ keep their current wording.
 
 - 2026-12-04 — Accepted by the project owner: DM-only paper here, CV separate, CV material limited
   to dataset description, documentation rewrite deferred until the DM structure is agreed.
+- 2026-12-06 — Documentation hold released by [ADR 0012](0012_feature_group_ablation.md): the DM
+  paper's eight sections exist in `tex/paper/content/`. The feature definition "pre-grounding
+  request features" is superseded in part by ADR 0012: every feature predates knowledge of the
+  target box, and matcher outputs are features. The rest of the decision above is unchanged.
