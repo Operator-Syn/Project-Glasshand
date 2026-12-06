@@ -1,0 +1,70 @@
+\section{Related Work}
+\label{sec:related-work}
+
+\subsection{Interpretable failure analysis}
+\label{sec:related-interpretable}
+
+A single error rate describes how often a system fails but says nothing about
+when. Nushi et al.\ make that the starting point of their analysis of a deployed
+system: aggregate metrics such as confusion matrices hide the conditions behind a
+failure, and shallow decision trees over those conditions recover a description
+that a domain expert can check \cite{nushi2018}. Singla et al.\ take the same
+route for learned classifiers, identifying the visual attributes whose presence
+or absence coincides with failure and fitting depth-limited trees to explain it
+\cite{singla2021}. Their analysis also supplies a criterion this paper adopts:
+a tree can classify failures without explaining them, and the two claims need
+separate evidence. Ribeiro et al.\ reach the same position from evaluation: a
+held-out accuracy figure overestimates a model and misses the behaviours that
+break it, so testing should target conditions rather than averages
+\cite{ribeiro2020}.
+
+The choice of an interpretable model over a post-hoc explanation of an opaque one
+follows Rudin's argument that explanations of black boxes are unreliable proxies
+for the model they describe, and that an inherently interpretable model should be
+preferred when the decision is consequential \cite{rudin2019}. A decision tree
+satisfies that requirement and prints as ordered rules. Lakkaraju et al.\ argue
+that decision sets, whose rules each apply on their own, are easier for people to
+interpret than ordered rules, and show that their expressive power equals a
+decision tree's when the pre-mined candidate rules are comprehensive
+\cite{lakkaraju2016}. A set is still not what this study needs, because the
+question is whether a rule structure exists at all.
+Post-hoc attribution, for example Shapley additive explanations (SHAP)
+\cite{lundberg2017},
+is therefore not used here. The model is the explanation, so its limits are the
+limits of what the paper can claim.
+
+\subsection{Tree induction versus linear models}
+\label{sec:related-tree-linear}
+
+Perlich et al.\ compared tree induction with logistic regression across many
+datasets and training-set sizes, and found that the winner depends on the regime:
+logistic regression is preferable for smaller training sets and when the classes
+separate poorly, tree induction for larger training sets whose classes separate
+well; their curves often cross within one domain, so a domain's winner is read
+from its learning curve \cite{perlich2003}. At \nRequests{} rows this corpus is at
+the small end of the sizes they studied, so their small-sample pattern motivates a
+comparison with logistic regression without predicting its outcome. A classification and
+regression tree (CART) is used
+for the reason given in Section~\ref{sec:related-interpretable}: it prints as rules
+that can be read and checked. A regularised logistic regression is that comparison,
+and Section~\ref{sec:limitations} records it as untested. Holte's one-rule
+learner is the floor beneath any such claim: on many standard datasets a single
+attribute test performs about as well as a full model, so a comparison that omits
+it can mistake a base rate for structure \cite{holte1993}.
+
+\subsection{Evaluation under imbalance}
+\label{sec:related-imbalance}
+
+Failure is the majority class here, at \baseAllPct{} of requests, so success is the
+rare class, and the standard metrics behave badly in that regime. Saito and
+Rehmsmeier show that precision--recall curves are more informative than receiver operating
+characteristic (ROC) curves
+when the class of interest is rare, because a large area under the ROC curve can hide
+a poor precision--recall trade-off \cite{saito2015}. Brodersen et al.\ define balanced
+accuracy, which weights the two classes equally, and note the degenerate case
+that matters for a lopsided corpus: a classifier that always predicts the
+majority class scores \num{0.5} on it, so a balanced accuracy near that value is
+no evidence of learning \cite{brodersen2010}. This paper reports accuracy,
+balanced accuracy and the macro-averaged F1 score (macro F1) for every model, together with
+the base rate. It reports no precision--recall curve. That omission is a limitation of the
+study, not a claim about the metric.
