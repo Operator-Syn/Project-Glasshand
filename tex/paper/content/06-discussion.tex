@@ -1,0 +1,23 @@
+\section{Discussion}
+\label{sec:discussion}
+
+The ablation and the tree reach the same answer from two directions. The ablation
+finds no ranking gain from the request features once the score and the type are
+present, and the tree shows how little room there is for one: its first split is
+the type, its next splits are score bands, and the request columns enter only inside
+those bands, where \nInertRequestSplits{} of their \nRequestSplits{} splits change no
+prediction. That pattern is what one would expect if the score already carries most
+of what instruction length and OCR coverage
+could say about this baseline. The paper does not test that reading directly, and it
+is offered as an interpretation rather than a finding.
+
+Target type is the column that does the work against the score tree, and it is not a
+request property. This baseline anchors its answer on recognised text, so an icon with
+no text gives it nothing to match, and it gets \nIconCorrect{} of \nIcon{} icon
+requests right; the model records that the annotation said ``icon'' rather than
+discovering that icons are hard. The ablation therefore measures the value of the
+annotation, not the value of knowing the target type in advance.
+
+The tree is an analysis object rather than an explanation for a user. Deciding which
+conditions a user could act on, and at what granularity, is a design question with
+its own literature \cite{liao2020}, and nothing in this paper answers it.
