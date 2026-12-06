@@ -22,6 +22,7 @@ the test fold would inflate every metric.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import cast
 
 import numpy as np
 import pandas as pd
@@ -33,7 +34,12 @@ from sklearn.metrics import (
     roc_auc_score,
 )
 
-from isdm.dm.cart import grouped_folds
+from isdm.dm.cart import MacroF1, grouped_folds
+from isdm.frames import column, numeric_column
+
+# The cast restates f1_score's documented signature (see :class:`isdm.dm.cart.MacroF1`);
+# it is the same function object.
+_f1_score = cast(MacroF1, f1_score)
 
 METRIC_COLUMNS = ["accuracy", "balanced_accuracy", "f1_macro", "roc_auc"]
 
@@ -109,8 +115,8 @@ def evaluate_score_threshold(
         thresholded prediction.
     """
     data = frame.dropna(subset=[target, group_col, score_col]).copy()
-    scores = pd.to_numeric(data[score_col], errors="coerce").to_numpy(dtype=float)
-    y = data[target].astype(int).to_numpy()
+    scores = numeric_column(data, score_col, errors="coerce").to_numpy(dtype=float)
+    y = column(data, target).astype(int).to_numpy()
     folds = grouped_folds(data, target, group_col, n_splits, seed)
 
     rows: list[dict[str, float | int]] = []
@@ -136,7 +142,7 @@ def evaluate_score_threshold(
                 "threshold": cut,
                 "accuracy": float(accuracy_score(y_test, predicted)),
                 "balanced_accuracy": float(balanced_accuracy_score(y_test, predicted)),
-                "f1_macro": float(f1_score(y_test, predicted, average="macro", zero_division=0)),
+                "f1_macro": float(_f1_score(y_test, predicted, average="macro", zero_division=0)),
                 "roc_auc": auc,
                 "tn": int(tn),
                 "fp": int(fp),
