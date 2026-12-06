@@ -12,6 +12,7 @@ from isdm.eval.reachability import (
     reachability_by_outcome,
     reachability_table,
 )
+from isdm.frames import column
 
 
 def _records() -> pd.DataFrame:
@@ -73,5 +74,12 @@ def test_reachability_table_handles_empty_cache(tmp_path: Path) -> None:
     empty_dir = tmp_path / "empty"
     empty_dir.mkdir()
     frame = candidate_reachability(_records(), empty_dir)
-    assert frame["reachable"].isna().all()
-    assert reachability_table(frame)["n_cached"].sum() == 0
+    assert column(frame, "reachable").isna().all()
+    assert column(reachability_table(frame), "n_cached").sum() == 0
+
+
+def test_candidate_reachability_returns_empty_frame_for_no_records(tmp_path: Path) -> None:
+    # A records frame with no rows and no columns has no requests to check, so the result is
+    # an empty frame rather than a missing-column error.
+    frame = candidate_reachability(pd.DataFrame(), tmp_path)
+    pd.testing.assert_frame_equal(frame, pd.DataFrame())
