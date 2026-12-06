@@ -98,7 +98,7 @@ The decks are published at `https://<owner>.github.io/<repository>/pitch/` and `
 ## Editing rules
 
 - Keep both decks aligned with the authoritative documents in [`docs/`](../docs/README.md). Do not invent results, dataset counts, or claims that are not supported there.
-- The pitch deck is a **proposal**. It should say "will" and "aims to", not report completed work or measured performance.
+- The pitch deck is a **proposal**. It states what was scoped and built and what is out of scope; it does not report measured performance.
 - `tokens.css` holds only design tokens; deck-specific rules belong in `eda/deck.css` or the deck's own `<style>` block.
 - Keep `PRODUCT.md` and `DESIGN.md` synchronized with any structural or visual change to the pitch deck.
 - Do not add a `prefers-reduced-motion` kill switch to the pitch deck. This is a presentation surface; motion is part of the identity. Keep loops slow, low-opacity, and out of the reading line.
