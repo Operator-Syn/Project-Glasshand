@@ -1,6 +1,7 @@
 # 0008 — DuckDB and Parquet for the Analysis Layer
 
-**Status:** Accepted
+**Status:** Superseded by [ADR 0013](0013_jsonl_pandas_analysis_layer.md) — DuckDB and Parquet were
+never adopted; the analysis layer is JSONL loaded with pandas; retained as history.
 **Date:** 2026-11-11
 **Supersedes:** [0007](0007_record_format.md)
 **Source:** Project owner decision during repository initialization.
@@ -45,3 +46,6 @@ ADR 0007 made Apache Arrow IPC the primary format for derived analysis tables, o
 ## Revision Notes
 
 - 2026-11-11 — Recorded after the project owner selected DuckDB + Parquet over Arrow IPC; supersedes ADR 0007.
+- 2026-12-06 — Marked Superseded by [ADR 0013](0013_jsonl_pandas_analysis_layer.md): the
+  repository declares no DuckDB, Parquet or Arrow dependency and reads its records as JSONL into
+  pandas. The decision text above is unchanged; this record is history, not current guidance.
