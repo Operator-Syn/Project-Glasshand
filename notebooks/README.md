@@ -146,8 +146,48 @@ It needs the system `tesseract` binary, plus the `rapidocr-onnxruntime` and `sci
 project dependencies. `runs/` is git-ignored; the JSONL records and OCR cache stay local.
 The full corpus takes roughly 1.5–2 hours on the first pass; the pilot is ~35–40 minutes.
 The summary script writes `runs/grounding/results_summary.md` with the outcome counts,
-per-application accuracy, near-miss rates, the CART metrics and rules, and the score-only
-reference each tree is compared against.
+per-application accuracy, near-miss rates, the CART metrics and rules, the score-only
+reference each tree is compared against, and the inference section (paired intervals under
+both designs, the refusal account, the band rerun, the splits of the request arm and the
+risk--coverage curve). It also writes `runs/grounding/figs/risk-coverage.png`.
+
+### Executing and exporting the notebook
+
+```bash
+uv run --frozen jupyter nbconvert --to notebook --execute \
+  --ExecutePreprocessor.kernel_name=isdm \
+  --output-dir runs/grounding --output 01-grounding-cart_full_executed.ipynb \
+  notebooks/01-grounding-cart.ipynb
+
+uv run --frozen jupyter nbconvert --to html --template classic \
+  --output-dir runs/grounding --output 01-grounding-cart_full.html \
+  runs/grounding/01-grounding-cart_full_executed.ipynb
+```
+
+Every figure is displayed through `plots.show(figure, alt=...)`, which puts a description of
+the figure on its PNG output. `--template classic` is what writes that description into the
+HTML `alt` attribute; the default `lab` template ignores it, and nbconvert then fills every
+image with "No description has been provided for this image". The classic template renders
+the page in the older Jupyter Notebook style (a centred page, `In [ ]:` prompts) rather than
+the JupyterLab one. Display a new figure the same way, not with `plt.show()`, or it reaches
+the HTML with no description.
+
+### Reproducing the paper
+
+The paper's analysis numbers and settings are not typed. Three commands rebuild them; the
+first two read the same records through the same modules, and the build reads what the second
+wrote:
+
+```bash
+uv run python scripts/summarize_grounding.py --records runs/grounding/records_all.jsonl
+uv run python scripts/export_paper_constants.py     # generated .tex files and the figure
+make -C tex/paper                                  # build, then check labels and citations
+```
+
+`scripts/export_paper_constants.py` writes the generated `.tex` files under `tex/paper/config/`
+and `runs/grounding/figs/risk-coverage.svg`, which the paper includes. Which files are
+generated, which are hand-kept and why: [`tex/paper/README.md`](../tex/paper/README.md), "Two
+rules this tree enforces".
 
 ### Windows notes
 
