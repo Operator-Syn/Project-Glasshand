@@ -3,7 +3,7 @@
 **Status:** Partially implemented. The static OCR grounding run and the CART failure analysis store
 request-level records as JSONL under `runs/`, and every number in the integrated study traces back to
 them. The capture, execution, and verification record groups below have no records yet, and the
-DuckDB/Parquet query layer is decided but not built ([ADR 0008](../decisions/0008_duckdb_parquet.md)).
+DuckDB/Parquet layer of [ADR 0008](../decisions/0008_duckdb_parquet.md) was not adopted: records are JSONL read into pandas ([ADR 0013](../decisions/0013_jsonl_pandas_analysis_layer.md)).
 
 ## Principle
 
@@ -42,22 +42,17 @@ it. `results/` and `models/` are not used: derived tables and figures live under
 
 ## Record Format and Retention
 
-**Status:** Accepted ([ADR 0008](../decisions/0008_duckdb_parquet.md)). No schema or record exists yet.
+**Status:** [ADR 0013](../decisions/0013_jsonl_pandas_analysis_layer.md) governs, and it supersedes [ADR 0008](../decisions/0008_duckdb_parquet.md). The table states what the repository does.
 
-| Concern | Decision | Reason |
+| Concern | As built | Reason |
 |---|---|---|
-| Run and event records | JSONL, append-only, one object per event or record. | Human-inspectable, streamable, avoids schema migration, and stays diff-friendly. |
-| Experiment configuration | TOML, one file per experiment, with the fully resolved configuration copied into the run record. | Explicit for humans; records do not depend on defaults changing. |
-| Query and feature assembly | DuckDB, reading JSONL and Parquet directly. | Embedded SQL engine; joins and aggregation over records without a server. |
-| Derived analysis tables | Parquet. | Compact, portable, and scanned directly by DuckDB. |
-| In-memory handoff | Arrow IPC when passing tables to pandas, Polars, or scikit-learn. | Zero-copy interchange; not the on-disk format. |
-| Image storage | Files under `data/`, referenced by relative path and SHA-256. | Records stay small; inputs remain verifiable. |
-| Small lookup index | Optional SQLite for identity or conflict lookups. | Local convenience only; never the source of truth. |
+| Run records | JSONL, one object per request, under `runs/`, read into pandas by `isdm.dm.features.load_records`. | Human-inspectable, streamable, avoids schema migration, and stays diff-friendly. |
+| Image storage | Files under `data/`, referenced by relative path (`img_filename`). Records store no SHA-256; the exploratory data analysis hashes images only to find duplicates. | Records stay small. |
 | Raw frames | Keep for runs cited by published results; prune exploratory frames after derived metrics are verified, recording the deletion. | Evidence is preserved where it matters without unbounded growth. |
 | Records and metadata | Keep indefinitely. | They are small and form the audit trail. |
 | Model artifacts | Keep only versions referenced by a result. | Weights are large and reproducible from their identifier. |
 
-The format is decided; no schema or record has been produced yet. Schema changes must be additive or recorded as a new decision.
+DuckDB, Parquet, Arrow IPC, per-experiment TOML files and a SQLite lookup index were not built; see [ADR 0013](../decisions/0013_jsonl_pandas_analysis_layer.md). Schema changes must be additive or recorded as a new decision.
 
 ## Immutability
 
@@ -73,17 +68,15 @@ The format is decided; no schema or record has been produced yet. Schema changes
 
 ## Open Questions
 
-1. Does DuckDB over JSONL remain fast enough at the upper end of the projected corpus?
-2. How are large image sets referenced without duplicating them per run?
-3. Does pruning exploratory raw frames conflict with later re-analysis?
-4. How is personal information redacted, and does redaction destroy evidence?
-5. What tolerance counts as a successful reproduction?
-6. Should analysis queries be stored as versioned SQL files alongside the results?
+1. How are large image sets referenced without duplicating them per run?
+2. Does pruning exploratory raw frames conflict with later re-analysis?
+3. How is personal information redacted, and does redaction destroy evidence?
+4. What tolerance counts as a successful reproduction?
 
 ## Related
 
 - [Components](../architecture/components.md)
 - [Evaluation questions](evaluation_questions.md)
-- [ADR 0008 — DuckDB and Parquet for the analysis layer](../decisions/0008_duckdb_parquet.md)
+- [ADR 0013 — JSON Lines and pandas for the analysis layer](../decisions/0013_jsonl_pandas_analysis_layer.md), which supersedes [ADR 0008 — DuckDB and Parquet for the analysis layer](../decisions/0008_duckdb_parquet.md)
 - [Phase 02 — Research design](../timeline/phases/02_research_design.md)
 - [Phase 09 — Experimental evaluation](../timeline/phases/09_experimental_evaluation.md)
