@@ -70,3 +70,9 @@ Scope the December paper to a static-screenshot grounding study:
 - 2026-11-21 — Accepted by the project owner. Route 3 selected: OCR baseline, CART
   failure model, Jev future work. Scope cuts confirmed: no capture, execution,
   verification, closed loop, from-scratch detector or fine-tuning.
+- 2026-12-06 — Superseded in part by [ADR 0012](0012_feature_group_ablation.md): the
+  Consequences on the model roles (all-target benchmark, text-only deployable predictor), on a
+  DM claim "predictive only for features available before grounding", and on a post-hoc
+  geometry model. Every feature now predates knowledge of the target box, matcher outputs are
+  features, and no reported model uses ground-truth geometry. The decision text above is
+  unchanged and the rest of the record stands.
