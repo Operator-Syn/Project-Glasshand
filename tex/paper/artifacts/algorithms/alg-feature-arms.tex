@@ -1,0 +1,21 @@
+% Algorithm artifact: evaluation procedure used for the paper's feature arms.
+\begin{paperalg}
+  {
+    label   = feature-arms ,
+    caption = Evaluate each CART feature arm on shared application-grouped folds ,
+    require = {Full and scored request tables, arm feature lists} ,
+    ensure  = {Fold means and standard deviations; fitted score+type+request rules} ,
+    size    = \small ,
+  }
+  \State For each target table, make \nFoldsWord{} application-grouped folds using seed \foldSeed{}; stratify by outcome when possible.
+  \For{each arm among \nArmsWord{} feature arms}
+    \For{each fold}
+      \State Fit imputers, categorical encoding, and a CART tree on training requests only.
+      \State Cap depth at \treeDepthWord{}; require \leafAll{} requests per leaf; balance class weights.
+      \State Predict failure for the held-out requests.
+      \State Compute accuracy, balanced accuracy, macro F1, and AUC on that fold.
+    \EndFor
+    \State Report each metric's mean and standard deviation across folds.
+  \EndFor
+  \State Fit the score+type+request tree on all scored requests and export its rules.
+\end{paperalg}
