@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#050806">
-  <meta name="description" content="Proposal deck: a model-agnostic Computer Vision framework for Windows desktop automation, evaluated on ScreenSpot-Pro and analyzed with a CART decision tree.">
+  <meta name="description" content="Proposal deck: one text-anchored OCR grounding baseline on static ScreenSpot-Pro Windows screenshots and an interpretable CART analysis of its failures. Capture, action and verification are out of scope.">
   <meta name="status" content="proposal">
-  <title>Computer Vision–Driven Desktop Automation — CSC 172</title>
+  <title>GUI Grounding and Failure Analysis for Desktop Automation — CSC 172</title>
   <link rel="icon" type="image/svg+xml" href="../favicon.svg">
   <link rel="stylesheet" href="../tokens.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -843,9 +843,9 @@
       <div class="cover-inner">
         <div class="cover-copy">
           <h1><span class="cover-line">See the <br>screen.</span> <span class="cover-line phosphor">Find the <br>target.</span> <span class="cover-line amber">Measure the <br>failure.</span></h1>
-          <p class="lead">A model-agnostic framework for visual grounding and failure analysis on Windows desktop applications.</p>
+          <p class="lead">One text-anchored optical character recognition (OCR) grounding baseline on static Windows screenshots, and an interpretable classification and regression tree (CART) analysis of when it fails.</p>
           <div class="cover-status">
-            <span class="status-chip">Proposal / no implementation results yet</span>
+            <span class="status-chip">Proposal / scope as built, no results on slides</span>
             <span class="status-line">Computer Vision / Windows desktop / ScreenSpot-Pro</span>
           </div>
         </div>
@@ -854,14 +854,14 @@
           <div class="panel-head"><span>SYSTEM CHECK / <b>GLASSHAND</b></span><span class="panel-actions"><span class="boot-signal" aria-hidden="true"><i></i><i></i><i></i><i></i></span><button id="boot-replay" type="button" aria-label="Replay boot sequence">[ RUN ]</button><span>CSC 172 / 2026</span></span></div>
           <div class="boot-body">
             <div class="boot-line cmd">glasshand / system check</div>
-            <div class="boot-line"><span>01 / capture</span><b>[ PLANNED ]</b></div>
-            <div class="boot-line"><span>02 / perceive</span><b>[ PLANNED ]</b></div>
-            <div class="boot-line"><span>03 / ground</span><b>[ PLANNED ]</b></div>
-            <div class="boot-line"><span>04 / decide</span><b>[ PLANNED ]</b></div>
-            <div class="boot-line"><span>05 / act</span><b>[ PLANNED ]</b></div>
-            <div class="boot-line pending"><span>06 / verify</span><b>[ OPEN ]</b></div>
-            <div class="boot-line pending"><span>07 / evidence</span><b>[ OPEN ]</b></div>
-            <div class="boot-line pending"><span>08 / report</span><b>[ OPEN ]</b></div>
+            <div class="boot-line"><span>01 / perceive (ocr)</span><b>[ BUILT ]</b></div>
+            <div class="boot-line"><span>02 / ground</span><b>[ BUILT ]</b></div>
+            <div class="boot-line"><span>03 / evidence</span><b>[ BUILT ]</b></div>
+            <div class="boot-line"><span>04 / cart analysis</span><b>[ BUILT ]</b></div>
+            <div class="boot-line"><span>05 / report</span><b>[ DRAFTED ]</b></div>
+            <div class="boot-line pending"><span>06 / capture</span><b>[ OUT OF SCOPE ]</b></div>
+            <div class="boot-line pending"><span>07 / decide · act</span><b>[ OUT OF SCOPE ]</b></div>
+            <div class="boot-line pending"><span>08 / verify</span><b>[ OUT OF SCOPE ]</b></div>
             <div class="boot-bar"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
             <form class="boot-console" id="boot-console">
               <span class="prompt" aria-hidden="true">glasshand&gt;</span>
@@ -884,10 +884,10 @@
             <div class="rows">
               <div class="row"><span class="n">01</span><div><h3>Perceive</h3><p>High-resolution screenshots, mixed DPI, small icons, and text at different scales.</p></div></div>
               <div class="row"><span class="n">02</span><div><h3>Ground</h3><p>Map a natural-language instruction to a target coordinate on the screen.</p></div></div>
-              <div class="row"><span class="n">03</span><div><h3>Act, then verify</h3><p>Click or type, then check whether the visible state actually changed.</p></div></div>
+              <div class="row"><span class="n">03</span><div><h3>Act, then verify</h3><p>Click or type, then check whether the visible state actually changed. Out of scope for this study.</p></div></div>
             </div>
           </div>
-          <aside class="panel loop-panel" role="img" aria-label="Three-stage closed loop: perceive pixels, ground a target, then act and verify state. A dashed benchmark cut after grounding marks where most benchmarks stop; a return path shows the full project loop.">
+          <aside class="panel loop-panel" role="img" aria-label="Three-stage loop a desktop agent needs: perceive pixels, ground a target, then act and verify state. A dashed cut after grounding marks where benchmarks stop, and where this study stops; act and verify are out of scope.">
             <div class="panel-head"><span>Inference loop</span><span>Pixels only</span></div>
             <svg class="loop-svg" viewBox="0 0 400 220" aria-hidden="true">
               <defs>
@@ -916,9 +916,9 @@
               <path class="loop-cut" d="M265 66 V96"/>
               <text class="loop-cut-label" x="265" y="110" text-anchor="middle">STOP HERE</text>
               <circle cx="27" cy="201" r="3" fill="#8aff5a"/>
-              <text class="loop-legend" x="38" y="205">PROJECT LOOP</text>
+              <text class="loop-legend" x="38" y="205">AGENT LOOP</text>
               <path d="M215 201 H235" stroke="#ffb000" stroke-width="1" stroke-dasharray="3 4"/>
-              <text class="loop-legend amber" x="244" y="205">BENCHMARKS STOP</text>
+              <text class="loop-legend amber" x="244" y="205">THIS STUDY STOPS</text>
             </svg>
           </aside>
         </div>
@@ -927,22 +927,22 @@
 
     <section class="slide" data-n="03" aria-label="Slide 3 of 11" aria-hidden="true">
       <div class="inner">
-        <h2>The pipeline has three boundaries.</h2>
-        <p class="lead">The framework separates perception, decision, and execution. The decision layer is not tied to any single model, so the architecture is not shaped around one vendor.</p>
+        <h2>The study builds two of six stages.</h2>
+        <p class="lead">A desktop agent would capture, perceive, ground, decide, act, and verify. This study builds the static middle: OCR perception and grounding on ScreenSpot-Pro screenshots. Capture, decision, action, and verification are out of scope.</p>
         <div class="pipeline">
-          <button class="node" type="button" data-stage="A.01" data-name="Capture" data-detail="Windows screen or browser surface" data-boundary="perception" aria-pressed="false"><span class="id">A.01</span><b>Capture</b><small>Windows screen or browser surface</small></button>
-          <button class="node" type="button" data-stage="A.02" data-name="Perceive" data-detail="Detection, OCR, element classification" data-boundary="perception" aria-pressed="false"><span class="id">A.02</span><b>Perceive</b><small>Detection, OCR, element classification</small></button>
-          <button class="node" type="button" data-stage="A.03" data-name="Ground" data-detail="Instruction to target coordinate" data-boundary="perception" aria-pressed="false"><span class="id">A.03</span><b>Ground</b><small>Instruction → target coordinate</small></button>
-          <button class="node" type="button" data-stage="A.04" data-name="Decide" data-detail="Model-agnostic action choice" data-boundary="decision" aria-pressed="false"><span class="id">A.04</span><b>Decide</b><small>Model-agnostic action choice</small></button>
-          <button class="node" type="button" data-stage="A.05" data-name="Act" data-detail="Mouse and keyboard execution" data-boundary="execution" aria-pressed="false"><span class="id">A.05</span><b>Act</b><small>Mouse and keyboard execution</small></button>
-          <button class="node" type="button" data-stage="A.06" data-name="Verify" data-detail="Visual state check" data-boundary="execution" aria-pressed="false"><span class="id">A.06</span><b>Verify</b><small>Visual state check</small></button>
+          <button class="node" type="button" data-stage="A.01" data-name="Capture" data-detail="Out of scope: static benchmark screenshots instead" data-boundary="perception" aria-pressed="false"><span class="id">A.01</span><b>Capture</b><small>Out of scope: static benchmark screenshots</small></button>
+          <button class="node" type="button" data-stage="A.02" data-name="Perceive" data-detail="Built: RapidOCR and Tesseract text boxes" data-boundary="perception" aria-pressed="false"><span class="id">A.02</span><b>Perceive</b><small>Built: RapidOCR + Tesseract text boxes</small></button>
+          <button class="node" type="button" data-stage="A.03" data-name="Ground" data-detail="Built: bilingual matcher, instruction to target point" data-boundary="perception" aria-pressed="false"><span class="id">A.03</span><b>Ground</b><small>Built: bilingual matcher → target point</small></button>
+          <button class="node" type="button" data-stage="A.04" data-name="Decide" data-detail="Out of scope: no decision model" data-boundary="decision" aria-pressed="false"><span class="id">A.04</span><b>Decide</b><small>Out of scope: no decision model</small></button>
+          <button class="node" type="button" data-stage="A.05" data-name="Act" data-detail="Out of scope: no input injection" data-boundary="execution" aria-pressed="false"><span class="id">A.05</span><b>Act</b><small>Out of scope: no input injection</small></button>
+          <button class="node" type="button" data-stage="A.06" data-name="Verify" data-detail="Out of scope: no state check" data-boundary="execution" aria-pressed="false"><span class="id">A.06</span><b>Verify</b><small>Out of scope: no state check</small></button>
           <div class="pipeline-beams" aria-hidden="true"><i></i><i></i></div>
           <div class="pipeline-relay" aria-hidden="true"><img class="relay-hand" src="assets/cursor-hand.svg" alt=""><img class="relay-click" src="assets/cursor-hand-click.svg" alt=""></div>
         </div>
         <div class="boundaries">
-          <div data-boundary="perception"><b>Perception / A.01–A.03</b>Capture, detection, OCR, grounding</div>
-          <div data-boundary="decision"><b>Decision / A.04</b>Model-agnostic boundary</div>
-          <div data-boundary="execution"><b>Execution / A.05–A.06</b>Act, then verify the change</div>
+          <div data-boundary="perception"><b>Perception / A.01–A.03</b>OCR and grounding built; capture out of scope</div>
+          <div data-boundary="decision"><b>Decision / A.04</b>Out of scope</div>
+          <div data-boundary="execution"><b>Execution / A.05–A.06</b>Out of scope: no act, no verify</div>
         </div>
         <p class="pipeline-readout" id="pipeline-readout" aria-live="polite"><b>Select a stage</b> — click a card to inspect its boundary.</p>
       </div>
@@ -965,8 +965,8 @@
           <div class="channel">
             <div class="ch-head"><span>Stage 2 / Failure conditions</span><b>02</b></div>
             <h3>When does grounding fail?</h3>
-            <p>Analyze the same request records with CART and application-grouped validation to describe conditions associated with failure.</p>
-            <ul><li>Request conditions</li><li>CART</li><li>Grouped validation</li></ul>
+            <p>Fit the same CART on eight feature arms with application-grouped validation, to see which information about a request predicts failure.</p>
+            <ul><li>Feature-group ablation</li><li>CART</li><li>Grouped validation</li></ul>
             <div class="channel-flow" aria-label="Failure analysis flow: grounding outcomes to request conditions to CART analysis">
               <span>Outcomes</span><i>→</i><span>Conditions</span><i>→</i><span>CART</span>
             </div>
@@ -982,7 +982,7 @@
     <section class="slide dataset" data-n="05" aria-label="Slide 5 of 11" aria-hidden="true">
       <div class="inner">
         <h2>Windows subset: 1,020 examples.</h2>
-        <p class="lead">A high-resolution GUI grounding benchmark: 1,581 examples across 23 professional applications and three operating systems. The Windows subset contains 1,020 examples, matching the framework's target platform.</p>
+        <p class="lead">A high-resolution benchmark for graphical user interface grounding (GUI grounding): 1,581 examples across 23 professional applications and three operating systems. The Windows subset contains 1,020 examples, matching the project's target platform.</p>
         <div class="readout">
           <div><b>1,581</b><span>Total examples</span></div>
           <div><b>1,020</b><span>Windows subset</span></div>
@@ -1043,7 +1043,7 @@
           <div class="queries">
             <article class="query">
               <div class="query-head"><b>Research question</b><span>Grounding and failure conditions</span></div>
-              <p>Measure point-in-box outcomes for each request, then use those same records to examine failure conditions and test whether a shallow CART model generalizes across held-out applications.</p>
+              <p>Measure point-in-box outcomes for each request, then use those same records to examine failure conditions, scoring every CART arm on applications held out of its training folds.</p>
             </article>
           </div>
           <aside class="panel evidence-panel" aria-label="Evidence chain for the integrated research question">
@@ -1062,8 +1062,8 @@
         </div>
         <div class="question-basis" aria-label="Operational definitions for the research question">
           <div><span>Unit</span><b>One grounding request</b><small>instruction + screenshot + target</small></div>
-          <div><span>Labels</span><b>Four outcomes</b><small>correct / mislocalized / not found / ambiguous</small></div>
-          <div><span>Validation</span><b>Grouped by application</b><small>report per application, not pooled</small></div>
+          <div><span>Labels</span><b>Three outcomes</b><small>correct / mislocalized / not found</small></div>
+          <div><span>Validation</span><b>Grouped by application</b><small>every arm scored on the same folds</small></div>
         </div>
       </div>
     </section>
@@ -1071,7 +1071,7 @@
     <section class="slide" data-n="07" aria-label="Slide 7 of 11" aria-hidden="true">
       <div class="inner">
         <h2>One row per request.</h2>
-        <p class="lead">Each grounding request becomes a record: instruction, screenshot, target box, predicted point, model, application, element type, and outcome. Labels are correct, mislocalized, not found, or ambiguous.</p>
+        <p class="lead">Each grounding request becomes a JSON Lines (JSONL) record: instruction, screenshot, target box, predicted point, OCR backend, application, target type, and outcome. Labels are correct, mislocalized, or not found.</p>
         <div class="split">
           <div class="panel">
             <div class="panel-head"><span>Record schema / JSONL</span><span>One row</span></div>
@@ -1079,24 +1079,24 @@
               <thead><tr><th>Field</th><th>Content</th></tr></thead>
               <tbody>
                 <tr><td>instruction</td><td>Natural-language task</td></tr>
-                <tr><td>screenshot</td><td>Screen or browser surface</td></tr>
+                <tr><td>screenshot</td><td>Benchmark screenshot file</td></tr>
                 <tr><td>target box</td><td>Ground-truth rectangle</td></tr>
-                <tr><td>predicted point</td><td>Model output coordinate</td></tr>
-                <tr><td>model</td><td>Adapter identity</td></tr>
+                <tr><td>predicted point</td><td>Baseline output coordinate</td></tr>
+                <tr><td>backend</td><td>OCR backend identity</td></tr>
                 <tr><td>application</td><td>Grouping key</td></tr>
-                <tr><td>element type</td><td>Icon, text, control</td></tr>
-                <tr><td>outcome</td><td>Correct, mislocalized, not found, ambiguous</td></tr>
+                <tr><td>target type</td><td>Icon or text</td></tr>
+                <tr><td>outcome</td><td>Correct, mislocalized, not found</td></tr>
               </tbody>
             </table>
           </div>
           <div>
             <div class="methods">
-              <div class="method"><h3>Primary metric</h3><p><strong>Point-in-box accuracy</strong> on the Windows subset. Secondary: distance to target, per-application accuracy, per-element-type accuracy.</p></div>
-              <div class="method"><h3>Validation</h3><p><strong>Grouped cross-validation by application.</strong> Report per-application results, not only the pooled average.</p></div>
-              <div class="method"><h3>Records</h3><p><strong>JSONL</strong> source of truth → <strong>DuckDB</strong> query and feature assembly → <strong>Parquet</strong> derived tables. Arrow only as an in-memory handoff.</p></div>
-              <div class="method"><h3>Sample target</h3><p>At least <strong>500 labeled requests</strong> and <strong>100 observed failures</strong> before fitting models. The target is a planning heuristic; it is not a formal power calculation.</p></div>
+              <div class="method"><h3>Primary metric</h3><p><strong>Point-in-box accuracy</strong> on the Windows subset. Secondary: distance to target, per-application accuracy, per-target-type accuracy.</p></div>
+              <div class="method"><h3>Validation</h3><p><strong>Grouped cross-validation by application.</strong> Every arm and the score threshold are scored on the same folds, so differences are paired.</p></div>
+              <div class="method"><h3>Records</h3><p><strong>JSONL</strong> source of truth, one object per request, loaded with pandas for scikit-learn. <strong>DuckDB</strong> and <strong>Parquet</strong> were planned for the analysis layer and are not used.</p></div>
+              <div class="method"><h3>Sample</h3><p><strong>All 1,020 Windows requests</strong>, not a sample. A <strong>300-request balanced pilot</strong> is a secondary check only.</p></div>
             </div>
-            <div class="note warn"><b>Rows are grouped by application.</b> Ground-truth target geometry does not enter the predictor.</div>
+            <div class="note warn"><b>Rows are grouped by application.</b> Ground-truth target geometry does not enter any model the paper reports.</div>
           </div>
         </div>
       </div>
@@ -1109,8 +1109,8 @@
         <div class="rows reasons">
           <div class="row"><span class="n">01</span><div><h3>Interpretable</h3><p>Each root-to-leaf path is a conjunction of conditions that leads to a success or failure.</p></div></div>
           <div class="row"><span class="n">02</span><div><h3>Mixed features</h3><p>Numeric and categorical predictors without manual pre-binning.</p></div></div>
-          <div class="row"><span class="n">03</span><div><h3>Interactions</h3><p>Small predicted target × icon type × low OCR confidence.</p></div></div>
-          <div class="row"><span class="n">04</span><div><h3>Controlled</h3><p>Depth 3–5, cost-complexity pruning, grouped validation.</p></div></div>
+          <div class="row"><span class="n">03</span><div><h3>Interactions</h3><p>Target type × matcher score × request features, read from one printed tree.</p></div></div>
+          <div class="row"><span class="n">04</span><div><h3>Controlled</h3><p>Depth 4, minimum leaf 5, no pruning, balanced class weights, grouped validation.</p></div></div>
         </div>
         <div class="note"><b>The rules describe; grouped validation tests.</b> Features must be available before the ground-truth box is consulted.</div>
       </div>
@@ -1121,15 +1121,15 @@
         <h2>CART is primary; four checks.</h2>
         <div class="support-grid">
           <div class="rows">
-            <div class="row"><span class="n">A</span><div><h3>Association rules</h3><p><strong>Descriptive co-occurrence.</strong> Report support, confidence, and lift for conditions such as small target + icon + low OCR confidence. Not a second predictor.</p></div><span class="state">Descriptive</span></div>
-            <div class="row"><span class="n">B</span><div><h3>Random forest</h3><p><strong>Accuracy benchmark and feature importance.</strong> Check whether the same features dominate under an ensemble. Not per-request rules.</p></div><span class="state">Benchmark</span></div>
-            <div class="row"><span class="n">C</span><div><h3>Logistic regression</h3><p><strong>Linear baseline.</strong> Test whether the tree's non-linear interactions actually buy predictive performance.</p></div><span class="state">Baseline</span></div>
-            <div class="row"><span class="n">D</span><div><h3>Clustering</h3><p><strong>Exploratory profiles.</strong> Describe failure subgroups and check whether tree leaves align with natural clusters. Not predictive.</p></div><span class="state">Exploratory</span></div>
-            <div class="check-rail" role="img" aria-label="Analysis order: fit CART, read rules, compare baselines, report by application.">
-              <span>Fit CART</span><i>→</i><span>Read rules</span><i>→</i><span>Compare</span><i>→</i><span>Report by app</span>
+            <div class="row"><span class="n">A</span><div><h3>Feature-group ablation</h3><p><strong>Eight arms, one learner.</strong> Same depth, leaf, folds, and class weights; only the feature set changes, so a difference belongs to the features.</p></div><span class="state">Attribution</span></div>
+            <div class="row"><span class="n">B</span><div><h3>Score threshold</h3><p><strong>One cut on the matcher's score.</strong> Fitted on each training fold: the floor a tree must beat to be more than the score.</p></div><span class="state">Floor</span></div>
+            <div class="row"><span class="n">C</span><div><h3>Paired confidence intervals (CI)</h3><p><strong>Same folds, paired differences.</strong> Naive and Nadeau–Bengio corrected intervals; a claim is bounded by the wider of the corrected and bootstrap intervals.</p></div><span class="state">Inference</span></div>
+            <div class="row"><span class="n">D</span><div><h3>Application bootstrap</h3><p><strong>Resample the 17 applications.</strong> One model per held-out application gives a second interval design. Not a second predictor.</p></div><span class="state">Sensitivity</span></div>
+            <div class="check-rail" role="img" aria-label="Analysis order: separate refusals, fit the arms, pair them on shared folds, print the tree.">
+              <span>Separate refusals</span><i>→</i><span>Fit arms</span><i>→</i><span>Pair on folds</span><i>→</i><span>Print tree</span>
             </div>
           </div>
-          <aside class="panel tri-panel" role="img" aria-label="CART is the primary model. Four supporting analyses check it as cross-checks, not model inputs: association rules describe, random forest benchmarks, logistic regression is a linear baseline, and clustering explores failure subgroups.">
+          <aside class="panel tri-panel" role="img" aria-label="CART is the primary model. Four checks surround it, none a model input: a feature-group ablation attributes the signal, a score threshold sets the floor, paired intervals carry the inference, and an application-level bootstrap gives a second interval design.">
             <div class="panel-head"><span>Supporting analyses</span><span>CART primary</span></div>
             <svg class="tri-svg" viewBox="0 0 400 260" aria-hidden="true">
               <path class="tri-link" d="M79 63 L200 132"/>
@@ -1137,17 +1137,17 @@
               <path class="tri-link" d="M79 221 L200 132"/>
               <path class="tri-link" d="M321 221 L200 132"/>
               <rect class="tri-satellite" x="20" y="15" width="118" height="48"/>
-              <text class="tri-label" x="79" y="35" text-anchor="middle">A / ASSOCIATION</text>
-              <text class="tri-role" x="79" y="51" text-anchor="middle">DESCRIBE</text>
+              <text class="tri-label" x="79" y="35" text-anchor="middle">A / ABLATION</text>
+              <text class="tri-role" x="79" y="51" text-anchor="middle">ATTRIBUTE</text>
               <rect class="tri-satellite" x="262" y="15" width="118" height="48"/>
-              <text class="tri-label" x="321" y="35" text-anchor="middle">B / RANDOM FOREST</text>
-              <text class="tri-role" x="321" y="51" text-anchor="middle">BENCHMARK</text>
+              <text class="tri-label" x="321" y="35" text-anchor="middle">B / THRESHOLD</text>
+              <text class="tri-role" x="321" y="51" text-anchor="middle">FLOOR</text>
               <rect class="tri-satellite" x="20" y="197" width="118" height="48"/>
-              <text class="tri-label" x="79" y="217" text-anchor="middle">C / LOGISTIC</text>
-              <text class="tri-role" x="79" y="233" text-anchor="middle">BASELINE</text>
+              <text class="tri-label" x="79" y="217" text-anchor="middle">C / PAIRED CI</text>
+              <text class="tri-role" x="79" y="233" text-anchor="middle">INFER</text>
               <rect class="tri-satellite" x="262" y="197" width="118" height="48"/>
-              <text class="tri-label" x="321" y="217" text-anchor="middle">D / CLUSTERS</text>
-              <text class="tri-role" x="321" y="233" text-anchor="middle">EXPLORE</text>
+              <text class="tri-label" x="321" y="217" text-anchor="middle">D / BOOTSTRAP</text>
+              <text class="tri-role" x="321" y="233" text-anchor="middle">SENSITIVITY</text>
               <rect class="tri-primary" x="145" y="99" width="110" height="66"/>
               <text class="tri-primary-label" x="200" y="128" text-anchor="middle">CART</text>
               <text class="tri-role tri-primary-role" x="200" y="146" text-anchor="middle">PRIMARY</text>
@@ -1164,14 +1164,14 @@
         <div class="claims">
           <div class="claim">
             <h3>Will claim</h3>
-            <ul><li>A model-agnostic, vision-only grounding pipeline.</li><li>Measured accuracy on the Windows subset of ScreenSpot-Pro.</li><li>Interpretable failure conditions with grouped validation.</li><li>A reproducible record schema for later work.</li></ul>
+            <ul><li>One text-anchored OCR baseline on static screenshots, not a framework.</li><li>Measured accuracy on the Windows subset of ScreenSpot-Pro.</li><li>Interpretable failure conditions with grouped validation.</li><li>A reproducible record schema for later work.</li></ul>
           </div>
           <div class="claim">
             <h3>Will not claim</h3>
-            <ul><li>Full autonomous computer use.</li><li>Live Windows control or end-to-end task success.</li><li>Browser coverage from ScreenSpot-Pro.</li><li>Causal effects or generalization beyond the benchmark.</li></ul>
+            <ul><li>Full autonomous computer use.</li><li>Live capture, action, verification, or end-to-end task success.</li><li>Browser coverage from ScreenSpot-Pro.</li><li>Causal effects or generalization beyond the benchmark.</li></ul>
           </div>
         </div>
-        <div class="risks"><b>Known risks.</b> Screenshot rights remain with application vendors · no browser tasks · static screenshots do not test capture or DPI · single-tree instability · small sample · ground-truth leakage if post-hoc features enter the predictor.</div>
+        <div class="risks"><b>Known risks.</b> Screenshot rights remain with application vendors · no browser tasks · static screenshots do not test capture or DPI · one learner at one capacity · small sample · ground-truth leakage if post-hoc features enter the predictor.</div>
         <div class="scope-map" role="img" aria-label="Scope: benchmark evidence, grounding accuracy, and failure conditions are in scope; live control and full autonomy are outside the claim.">
           <div class="scope-head"><span>In scope / out of scope</span><span>Benchmark evidence <b>≠</b> live control</span></div>
           <div class="scope-track">
@@ -1195,11 +1195,11 @@
           <li>Molnar, C. (2022). <em>Interpretable Machine Learning: A Guide for Making Black Box Models Explainable</em> (2nd ed.). <a href="https://christophm.github.io/interpretable-ml-book/">christophm.github.io/interpretable-ml-book</a> <span class="used">slide 8</span></li>
           <li>James, G., Witten, D., Hastie, T., &amp; Tibshirani, R. (2021). <em>An Introduction to Statistical Learning: with Applications in R</em> (2nd ed.). Springer. <a href="https://www.statlearning.com/">statlearning.com</a> <span class="used">slide 8</span></li>
           <li>Grinsztajn, L., Oyallon, E., &amp; Varoquaux, G. (2022). <em>Why do tree-based models still outperform deep learning on typical tabular data?</em> NeurIPS Datasets and Benchmarks. <a href="https://arxiv.org/abs/2207.08815">arxiv.org/abs/2207.08815</a> <span class="used">slide 8</span></li>
-          <li>Breiman, L. (2001). Random Forests. <em>Machine Learning, 45</em>(1), 5–32. <a href="https://doi.org/10.1023/A:1010933404324">doi.org/10.1023/A:1010933404324</a> <span class="used">slide 9</span></li>
-          <li>Han, J., Kamber, M., &amp; Pei, J. (2022). <em>Data Mining: Concepts and Techniques</em> (4th ed.). Morgan Kaufmann. <span class="used">slide 9</span></li>
+          <li>Nadeau, C., &amp; Bengio, Y. (1999). Inference for the Generalization Error. <em>Advances in Neural Information Processing Systems 12</em>, 307–313. MIT Press. <span class="used">slide 9</span></li>
+          <li>Geifman, Y., &amp; El-Yaniv, R. (2017). <em>Selective Classification for Deep Neural Networks</em>. arXiv:1705.08500. <a href="https://arxiv.org/abs/1705.08500">arxiv.org/abs/1705.08500</a> <span class="used">slide 9</span></li>
         </ol>
-        <div class="artifact-chain" role="img" aria-label="Planned artifact chain: ScreenSpot-Pro to JSONL records to DuckDB to Parquet to CART.">
-          <span>ScreenSpot-Pro</span><i>→</i><span>JSONL</span><i>→</i><span>DuckDB</span><i>→</i><span>Parquet</span><i>→</i><span>CART</span>
+        <div class="artifact-chain" role="img" aria-label="Artifact chain as built: ScreenSpot-Pro screenshots to the OCR baseline to JSONL request records to CART to the paper.">
+          <span>ScreenSpot-Pro</span><i>→</i><span>OCR baseline</span><i>→</i><span>JSONL</span><i>→</i><span>CART</span><i>→</i><span>Paper</span>
         </div>
         <div class="note"><b>Proposal deck.</b> No experimental results are reported. Dataset: <a href="https://huggingface.co/datasets/likaixin/ScreenSpot-Pro">huggingface.co/datasets/likaixin/ScreenSpot-Pro</a>.</div>
       </div>
@@ -1340,7 +1340,7 @@
               typeOutput('John-Ronan Beira');
               break;
             case 'status':
-              typeOutput('proposal / no implementation results yet');
+              typeOutput('proposal deck / baseline and cart analysis built / results not shown here');
               break;
             case 'target':
               typeOutput('pixels in -> target coordinate out');
