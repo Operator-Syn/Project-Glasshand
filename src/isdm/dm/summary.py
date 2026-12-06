@@ -2,12 +2,32 @@
 
 from __future__ import annotations
 
+from typing import Protocol, cast
+
 import pandas as pd
+
+from isdm.frames import column, numeric_column
+
+
+class ModelResult(Protocol):
+    """The part of a fitted-model result :func:`model_summary` reads.
+
+    Both :class:`isdm.dm.cart.CartResult` and :class:`isdm.dm.baseline.BaselineResult`
+    satisfy it.
+    """
+
+    @property
+    def summary(self) -> pd.DataFrame: ...
+
+    @property
+    def failure_rate(self) -> float: ...
 
 
 def label_counts(records: pd.DataFrame) -> pd.DataFrame:
     """Count outcome labels by target type."""
-    return records.groupby(["ui_type", "label"]).size().unstack(fill_value=0).sort_index()
+    # Grouping a frame and taking ``size()`` returns a Series (as_index defaults to True).
+    counts = cast(pd.Series, records.groupby(["ui_type", "label"]).size())
+    return counts.unstack(fill_value=0).sort_index()
 
 
 def accuracy_by(records: pd.DataFrame, by: str) -> pd.DataFrame:
@@ -23,13 +43,13 @@ def accuracy_by(records: pd.DataFrame, by: str) -> pd.DataFrame:
 
 def overall_accuracy(records: pd.DataFrame) -> float:
     """Return the point-in-box accuracy over all records."""
-    return float((records["label"] == "correct").mean())
+    return float((column(records, "label") == "correct").mean())
 
 
 def relaxed_accuracy(records: pd.DataFrame, tolerance_px: float = 50.0) -> float:
     """Treat a mislocalized point within ``tolerance_px`` as a near miss."""
-    distance = pd.to_numeric(records["distance_px"], errors="coerce")
-    success = (records["label"] == "correct") | (distance <= tolerance_px)
+    distance = numeric_column(records, "distance_px", errors="coerce")
+    success = (column(records, "label") == "correct") | (distance <= tolerance_px)
     return float(success.mean())
 
 
@@ -74,11 +94,11 @@ def corpus_weighted_accuracy(records: pd.DataFrame, tolerance_px: float | None =
 
 def error_distance_summary(records: pd.DataFrame) -> pd.DataFrame:
     """Describe pixel distance for mislocalized predictions by target type."""
-    misses = records[records["label"] == "mislocalized"].copy()
-    return misses.groupby("ui_type")["distance_px"].describe()
+    misses = records[column(records, "label") == "mislocalized"].copy()
+    return pd.DataFrame(misses.groupby("ui_type")["distance_px"].describe())
 
 
-def model_summary(*results: tuple[str, object]) -> pd.DataFrame:
+def model_summary(*results: tuple[str, ModelResult]) -> pd.DataFrame:
     """Stitch several model summaries into one comparison table.
 
     Each column is one model. Besides the cross-validated metrics, every column carries
@@ -95,9 +115,9 @@ def model_summary(*results: tuple[str, object]) -> pd.DataFrame:
     Returns:
         A frame indexed by metric with one column per model, rounded to three decimals.
     """
-    columns = {}
+    columns: dict[str, pd.Series] = {}
     for name, result in results:
-        column = result.summary["mean"].copy()
-        column["base_failure_rate"] = result.failure_rate
-        columns[name] = column
+        values = column(result.summary, "mean").copy()
+        values["base_failure_rate"] = result.failure_rate
+        columns[name] = values
     return pd.DataFrame(columns).round(3)
