@@ -13,14 +13,50 @@ not this module's.
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Protocol, cast
 
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import seaborn as sns
+from matplotlib.axes import Axes
 
 # Marker colour used for the median line on every distribution figure.
 MEDIAN_COLOUR = "darkred"
+
+
+class _SeriesHistogram(Protocol):
+    """The slice of ``seaborn.histplot``'s signature this module calls.
+
+    seaborn plots a Series passed as ``data`` as one flat vector, named after the Series;
+    the bundled stub types ``data`` as a frame, mapping, sequence or ndarray only, which a
+    pandas Series is none of.
+    """
+
+    def __call__(
+        self,
+        data: pd.Series,
+        *,
+        kde: bool = ...,
+        bins: int | range = ...,
+        ax: Axes,
+        color: str,
+    ) -> Axes: ...
+
+
+# The cast restates histplot's documented signature; it is the same function object.
+_histplot = cast(_SeriesHistogram, sns.histplot)
+
+
+def _column(frame: pd.DataFrame, name: str) -> pd.Series:
+    """``frame[name]``, typed as the Series it is.
+
+    pandas annotates ``DataFrame.__getitem__`` as returning a Series or a DataFrame,
+    because a list key or a label repeated in the columns selects a frame. The tables
+    plotted here have unique column labels, so one label selects a Series; the cast
+    states that, and changes nothing at run time.
+    """
+    return cast(pd.Series, frame[name])
 
 
 def plot_distributions(frame: pd.DataFrame, specs: list[tuple[str, str, bool]]) -> plt.Figure:
@@ -45,9 +81,10 @@ def plot_distributions(frame: pd.DataFrame, specs: list[tuple[str, str, bool]]) 
     for row, (column, label, log_scale) in enumerate(specs):
         # Zero cannot be placed on a log axis, and a zero distance means the target is
         # flush with the edge rather than missing; such rows are excluded from the log view.
-        values = frame[column].replace(0, np.nan) if log_scale else frame[column]
+        series = _column(frame, column)
+        values = series.replace(0, np.nan) if log_scale else series
 
-        sns.histplot(values.dropna(), kde=not log_scale, ax=axes[row, 0], color="steelblue")
+        _histplot(values.dropna(), kde=not log_scale, ax=axes[row, 0], color="steelblue")
         sns.boxplot(x=values.dropna(), ax=axes[row, 1], color="lightsteelblue")
 
         for axis in axes[row]:
@@ -81,7 +118,9 @@ def plot_correlation(frame: pd.DataFrame, columns: list[str]) -> plt.Figure:
     targets. Annotations are printed so a cell can be read without a colour legend, and
     the diverging palette is centred at zero so the sign is visible at a glance.
     """
-    correlation = frame[columns].corr(method="spearman")
+    # A list key selects a frame; pandas annotates ``__getitem__`` for every key kind, and
+    # only a frame's ``corr`` takes no ``other``.
+    correlation = cast(pd.DataFrame, frame[columns]).corr(method="spearman")
 
     figure, axis = plt.subplots(figsize=(8.5, 6.5))
     sns.heatmap(
@@ -211,7 +250,9 @@ def plot_area_by_application(frame: pd.DataFrame) -> plt.Figure:
     inside each application shows whether the icon/text gap is consistent or produced by
     one application's composition.
     """
-    order = frame.groupby("application")["target_area_pct"].median().sort_values().index
+    # One grouped column reduces to a Series; pandas annotates the reduction for frames too.
+    medians = cast(pd.Series, frame.groupby("application")["target_area_pct"].median())
+    order = medians.sort_values().index
 
     figure, axis = plt.subplots(figsize=(11, 5.6))
     sns.boxplot(
@@ -319,7 +360,8 @@ def plot_instruction_length(frame: pd.DataFrame) -> plt.Figure:
     """
     figure, axes = plt.subplots(1, 2, figsize=(12, 4.2))
 
-    sns.histplot(frame["instruction_words"], bins=range(1, 18), ax=axes[0], color="steelblue")
+    words = _column(frame, "instruction_words")
+    _histplot(words, bins=range(1, 18), ax=axes[0], color="steelblue")
     axes[0].set_title("Instruction length in words")
     axes[0].set_xlabel("Words per instruction")
     axes[0].set_ylabel("Grounding requests (count)")
@@ -327,7 +369,8 @@ def plot_instruction_length(frame: pd.DataFrame) -> plt.Figure:
         frame["instruction_words"].median(), color=MEDIAN_COLOUR, linestyle="--", linewidth=1
     )
 
-    sns.histplot(frame["instruction_chars"], bins=30, ax=axes[1], color="seagreen")
+    characters = _column(frame, "instruction_chars")
+    _histplot(characters, bins=30, ax=axes[1], color="seagreen")
     axes[1].set_title("Instruction length in characters")
     axes[1].set_xlabel("Characters per instruction")
     axes[1].set_ylabel("Grounding requests (count)")
@@ -455,7 +498,8 @@ def plot_pairplot(
     """
     sample = frame.sample(min(sample_size, len(frame)), random_state=seed)
     grid = sns.pairplot(
-        sample[columns],
+        # A list key selects a frame; pandas annotates ``__getitem__`` for every key kind.
+        cast(pd.DataFrame, sample[columns]),
         hue=hue,
         palette="Set2",
         corner=True,
