@@ -14,9 +14,12 @@ from __future__ import annotations
 import difflib
 import re
 from collections.abc import Iterable
+from typing import TypedDict, cast
 
 import numpy as np
 import pandas as pd
+
+from isdm.frames import column
 
 STOPWORDS = {
     "a",
@@ -63,6 +66,29 @@ POSITION_TERMS = (
 _NON_ALNUM = re.compile(r"[^a-z0-9一-鿿]+")
 _CJK = re.compile(r"[一-鿿]")
 _ASCII_TOKEN = re.compile(r"^[a-z0-9]+$")
+
+
+class MatchResult(TypedDict):
+    """What :func:`match_instruction` reports for one instruction."""
+
+    found: bool
+    pred_x: float | None
+    pred_y: float | None
+    candidate_id: int | None
+    candidate_text: str
+    candidate_type: str
+    score: float
+    score_en: float
+    score_zh: float
+    matched_language: str
+    second_score: float
+    score_margin: float
+    n_candidates: int
+    candidate_conf: float
+    candidate_n_words: int
+    candidate_text_len: int
+    query_tokens: list[str]
+    query_cjk: str
 
 
 def normalize_text(text: object) -> str:
@@ -168,7 +194,7 @@ def match_instruction(
     application: str | None = None,
     min_score: float = 0.30,
     instruction_cn: str | None = None,
-) -> dict[str, object]:
+) -> MatchResult:
     """Choose the best OCR candidate for one instruction.
 
     Args:
@@ -181,7 +207,7 @@ def match_instruction(
     Returns:
         A mapping with the predicted point, candidate details and score diagnostics.
     """
-    empty = {
+    empty: MatchResult = {
         "found": False,
         "pred_x": None,
         "pred_y": None,
@@ -205,11 +231,16 @@ def match_instruction(
         return empty
 
     prepared = prepare_candidates(candidates)
-    prepared = prepared[
-        (prepared["text_len"] >= 2)
-        & (prepared["text_len"] <= 120)
-        & ((prepared["cand_tokens"].map(len) > 0) | (prepared["cand_cjk"].str.len() > 0))
-    ].reset_index(drop=True)
+    # A boolean Series mask selects rows, so the result is always a DataFrame; pandas
+    # annotates ``__getitem__`` for every key kind, hence the cast.
+    prepared = cast(
+        pd.DataFrame,
+        prepared[
+            (prepared["text_len"] >= 2)
+            & (prepared["text_len"] <= 120)
+            & ((prepared["cand_tokens"].map(len) > 0) | (prepared["cand_cjk"].str.len() > 0))
+        ],
+    ).reset_index(drop=True)
     if prepared.empty:
         return empty
 
@@ -223,19 +254,19 @@ def match_instruction(
 
     english_scores: list[float] = []
     chinese_scores: list[float] = []
-    for row in prepared.itertuples(index=False):
+    for norm_text, cand_tokens, conf, cand_cjk in zip(
+        column(prepared, "norm_text"),
+        column(prepared, "cand_tokens"),
+        column(prepared, "conf"),
+        column(prepared, "cand_cjk"),
+        strict=True,
+    ):
         english_scores.append(
-            score_candidate(
-                query_tokens,
-                query_norm,
-                row.norm_text,
-                row.cand_tokens,
-                row.conf,
-            )
+            score_candidate(query_tokens, query_norm, norm_text, cand_tokens, conf)
             if query_tokens
             else 0.0
         )
-        chinese_scores.append(score_cjk(query_cjk, row.cand_cjk) if query_cjk else 0.0)
+        chinese_scores.append(score_cjk(query_cjk, cand_cjk) if query_cjk else 0.0)
 
     english = np.asarray(english_scores, dtype=float)
     chinese = np.asarray(chinese_scores, dtype=float)
