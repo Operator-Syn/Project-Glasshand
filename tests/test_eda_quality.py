@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import struct
 from pathlib import Path
+from typing import TypedDict
 
 import pandas as pd
 from PIL import Image
@@ -16,7 +17,22 @@ from PIL import Image
 from isdm.eda.quality import audit_images, requests_vs_annotations
 
 
-def _record(identifier: str, instruction: str = "Open the file") -> dict[str, object]:
+class _RawRecord(TypedDict):
+    """One raw ScreenSpot-Pro annotation record, as published."""
+
+    id: str
+    application: str
+    group: str
+    platform: str
+    ui_type: str
+    instruction: str
+    instruction_cn: str
+    img_filename: str
+    img_size: list[int]
+    bbox: list[int]
+
+
+def _record(identifier: str, instruction: str = "Open the file") -> _RawRecord:
     """Build one raw ScreenSpot-Pro record with every field used by the merged CSV."""
     return {
         "id": identifier,
@@ -32,7 +48,7 @@ def _record(identifier: str, instruction: str = "Open the file") -> dict[str, ob
     }
 
 
-def _merged_row(record: dict[str, object]) -> dict[str, object]:
+def _merged_row(record: _RawRecord) -> dict[str, object]:
     """Flatten one raw fixture into the request-table column layout."""
     return {
         **{key: value for key, value in record.items() if key not in {"img_size", "bbox"}},
