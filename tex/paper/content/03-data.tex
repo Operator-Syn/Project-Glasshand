@@ -1,51 +1,53 @@
 \section{Data}
 \label{sec:data}
 
-The corpus is the Windows subset of ScreenSpot-Pro \cite{li2025}, a benchmark of
-instructions paired with the screen coordinates that answer them. The subset holds
-\nRequests{} requests over \nApplications{} applications; \nText{} requests target
-text and \nIcon{} target icons.
-\nDuplicatePairs{} pairs of screenshots are byte-identical, so \nRequests{} files
-hold \nDistinctContents{} distinct file contents. Both requests of each pair stay
-in the analysis, and the duplication is one reason validation groups by
-application rather than treating rows as independent. Resolution and application
-are also confounded, since most applications were captured at a single resolution,
-so no resolution effect is estimated anywhere in this paper.
+The dataset is the Windows subset of ScreenSpot-Pro \cite{li2025}, a benchmark of
+instructions paired with the screen coordinates that answer them. It holds
+\nRequests{} requests over \nApplications{} applications. Of these, \nText{} requests
+target text and \nIcon{} target icons. \nDuplicatePairs{} pairs of screenshots are
+byte-identical, so the \nRequests{} files hold \nDistinctContents{} distinct file
+contents. We keep both requests of each pair. That duplication is one reason we group
+validation by application and do not treat rows as independent. Resolution and
+application are also confounded, since most applications were captured at one
+resolution, so we do not estimate a resolution effect anywhere.
 
-\subsection{Labels and their provenance}
+\subsection{Where the labels come from}
 \label{sec:data-labels}
 
-Every request is labelled by the outcome of one baseline on it: correct when the
-predicted point falls inside the annotated box, and a failure otherwise, whether
-the point was placed on the wrong element or the matcher rejected every candidate.
-\nCorrect{} of \nRequests{} requests are labelled correct and \nFailures{} are
-labelled failure, which puts the base rate at \baseAllPct{}; the rate is
-\baseTextPct{} among text targets. This provenance defines the target and limits
-every claim that can be made about it. The task is to predict whether \emph{this}
-baseline fails on a request, not whether the request is intrinsically difficult,
-and a model that predicts failure well has not shown that failure is a property of
-the request.
+Every request is labelled by the outcome of one baseline on it. It is correct when the
+predicted point falls inside the annotated box, and a failure otherwise, whether the
+point was placed on the wrong element or the matcher rejected every candidate.
+\nCorrect{} of \nRequests{} requests are labelled correct and \nFailures{} are labelled
+failure, which puts the base rate at \baseAllPct{}. Among text targets the rate is
+\baseTextPct{}. This labelling defines the target and limits every claim we can make
+about it. The task is to predict whether \emph{this} baseline fails on a request. It is
+not to predict whether the request is intrinsically difficult. A model that predicts
+failure well has not shown that failure is a property of the request.
 
 \subsection{Three kinds of feature}
 \label{sec:data-features}
 
-\emph{Request features} describe the request and exist before the matcher scores any candidate:
-the application, the application group, the screen area in megapixels, the
+\emph{Request features} describe the request and exist before the matcher scores any
+candidate: the application, the application group, the screen area in megapixels, the
 instruction length in characters and in words, whether the instruction names a
 position, whether it names the application, and the number of text boxes the optical
-character recognition (OCR) pass found.
+character recognition (OCR) pass found. OCR is software that reads the text in a
+screenshot and returns the boxes around the text it finds.
 
-\emph{Matcher outputs} exist only after the baseline has run: its score for the
-chosen candidate, its margin over the runner-up, the chosen candidate's OCR
-confidence, the number of candidates it considered, and the candidate's text
-length and word count.
+\emph{Matcher outputs} exist only after the baseline has run: its score for the chosen
+candidate, its margin over the runner-up, the chosen candidate's OCR confidence, the
+number of candidates it considered, and the candidate's text length and word count.
 
-\emph{The target type} is a benchmark annotation stating whether the target
-carries text or is an icon. It is neither a request property nor a matcher
-output: it comes from the annotation that defines the task.
+\emph{The target type} is a benchmark annotation stating whether the target carries
+text or is an icon. It is neither a request property nor a matcher output. It comes
+from the annotation that defines the task.
 
-The full set is \nCategoricalFeatures{} categorical and \nNumericFeatures{}
-numeric columns. Ground-truth geometry is absent throughout, because the box is unknown when a
-prediction would have to be made. Nothing in this paper is claimed to be
-available before the baseline runs. The condition that holds is weaker: every feature
-predates knowledge of the target box, and that is the condition the ablation tests.
+There are \nCategoricalFeatures{} categorical and \nNumericFeatures{} numeric columns in
+the full set. Ground-truth geometry is absent throughout, because the box is unknown
+when a prediction would have to be made. We do not claim that any feature is available
+before the baseline runs. The condition that holds is weaker. Every feature predates
+knowledge of the target box, and that is the condition the ablation tests.
+
+\noindent\emph{Reflection.} The byte-identical screenshots are easy to miss in a row count.
+Two rows that look like two observations can be one. The takeaway is to check what a
+single observation really is before you count observations.
