@@ -4,21 +4,21 @@
 \subsection{Two targets}
 \label{sec:method-target}
 
-The \emph{full target} is failure, defined as any outcome other than a correct
-point-in-box hit. It keeps refusals and misplacements together. A deployed system
-faces the same mix, because a request it cannot answer and one it answers wrongly both
-count against it. On the full target the score is also partly a matter of definition,
-since refusal is decided by the score's own threshold.
+The \emph{full target} is failure, meaning any outcome other than a correct point-in-box
+hit. Refusals and misplacements both go in. We think that is the right choice, because a
+deployed system gets hurt by both kinds: it either cannot answer, or it answers wrong. The
+score matters here in a slightly awkward way. The threshold on the score decides what
+counts as a refusal, so part of the score is built into the definition of the target.
 
-The \emph{scored target} removes the refused requests. It asks whether the matcher
-placed the answer wrongly when it chose to answer at all. The threshold still leaves a
-trace. \nBand{} answered requests score below the lowest score any correct request
-achieves, so failure is certain for them, for a second and weaker reason. That reason
-holds in this sample but not in the matcher's rule. We repeat the contrasts without
-them in Section~\ref{sec:results-scored}.
+The \emph{scored target} drops the refused requests. What it asks is this: when the matcher
+did answer, did it point to the wrong place? The threshold still leaks into this target.
+\nBand{} answered requests have scores below the lowest score any correct request gets.
+Those fail no matter what, and for a second reason that is weaker than the first. This holds
+in our sample, but the matcher's rule does not promise it. We run the same contrasts without
+these requests in Section~\ref{sec:results-scored}.
 
-We fill missing categorical values with the most frequent value and one-hot encode
-them. Missing numeric values are median-imputed.
+For missing values, we fill categorical columns with the most common value and then one-hot
+encode them. For numeric columns we use the median.
 
 \subsection{Model}
 \label{sec:method-model}
