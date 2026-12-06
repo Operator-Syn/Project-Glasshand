@@ -18,13 +18,13 @@ A second surface serves a different audience: the CSC 173 instructor and classma
 
 ## Product Purpose
 
-The proposal deck presents one study of GUI grounding in the context of a proposed model-agnostic Windows desktop automation framework. It explains the problem, the six-stage loop, the ScreenSpot-Pro corpus, one integrated research question, the request-level record schema, and how grounding outcomes support the CART failure analysis. It remains a proposal deck and does not report measured results.
+The proposal deck presents one text-anchored OCR grounding baseline on static ScreenSpot-Pro Windows screenshots and an interpretable CART analysis of its failures. It explains the problem, the six-stage loop and the two stages the study builds, the ScreenSpot-Pro corpus, the research question, the request-level record schema, and the checks around the CART analysis. It remains a proposal deck and does not report measured results.
 
 The EDA deck reports measured findings from the same corpus: corpus composition, data quality, the repairs applied, and five findings about target size, target type, application, resolution, and instruction text. It states what the data supports and what it does not. It is a report, not a proposal.
 
 ## Positioning
 
-One integrated study: measure grounding outcomes on the Windows subset, then analyze failure conditions from the same request-level records. Course-specific mapping stays in internal notes; the deck follows one question and one evidence chain. It is explicit about the vision-only inference boundary, the model-agnostic decision layer, and the limits of a static benchmark.
+One integrated study: measure grounding outcomes on the Windows subset, then analyze failure conditions from the same request-level records. Course-specific mapping stays in internal notes; the deck follows one question and one evidence chain, as the Architecture Decision Record (ADR) 0011 scope and the ADR 0012 analysis design set out. It is explicit that the work is one baseline and not a framework, that capture, decision, action and verification are out of scope, and about the limits of a static benchmark.
 
 The EDA deck's position is measurement honesty: every number it prints is reproduced by a script that asserts it against the source table, and every claim it cannot support is named as such on the slide that would tempt it.
 
@@ -38,12 +38,12 @@ The EDA deck is presented in CSC 173 and published as a second GitHub Pages page
 
 - 11 slides: cover, problem, architecture, integrated study, dataset, research question, method, CART, supporting analyses, scope, references.
 - Static HTML/CSS/JS; no framework, no build step, no server-side code.
-- Proposal-only. No experimental results, measured performance, or completed implementation claims.
+- Proposal deck. No experimental results or measured performance; it states what was built and what is out of scope.
 - ScreenSpot-Pro: 1,581 total examples, 1,020 Windows examples, 23 professional applications, 3 operating systems.
-- Primary algorithm: CART decision tree. Supporting analyses: association rules, random forest, logistic regression, clustering.
-- Data layer: JSONL source of truth → DuckDB → Parquet; Arrow only as an in-memory handoff.
+- Primary algorithm: CART decision tree. Checks around it: feature-group ablation, score threshold, paired intervals, application-level bootstrap.
+- Data layer: JSONL source of truth loaded with pandas; the deck names DuckDB and Parquet as planned and not used.
 - License: MIT for the dataset and project repository; screenshot rights remain with application vendors.
-- Required content and forbidden placeholder phrases are enforced by `presentation/check.py`.
+- Required content and forbidden placeholder phrases are enforced by `presentation/pitch/check.py`.
 - Must keep keyboard navigation, swipe navigation, visible focus, and a print stylesheet. Motion is intentionally not reduced on this presentation surface.
 - Ongoing motion and interaction: scanline sweep, pipeline signal and status lights, the phosphor hand relay between cards, system-check replay, loop packet, evidence-flow scans, dataset scan, the record-format state cycle and its `Replay`, evidence pulses, scope marker, artifact-chain scan, and the auto-advancing pipeline sequence.
 - One integrated evidence flow: `Instruction + Screenshot → Grounding Outcome → Failure Conditions → CART Analysis`. The analysis uses the same request-level records as the grounding metrics.
@@ -62,7 +62,7 @@ The EDA deck inherits the same world and is CSC 173. It is a report surface, so 
 
 - `docs/overview/project.md` — authoritative project definition.
 - `docs/research/intelligent_systems.md`, `docs/research/data_mining.md` — internal course-mapping notes; do not expose their split in the deck.
-- `docs/decisions/0001`–`0010` — scope, model boundary, integrated study narrative, analysis unit, accessibility boundary, and data layer.
+- `docs/decisions/0001`–`0013` — scope, model boundary, analysis unit, accessibility boundary, the Data Mining paper scope (0011), the feature-group ablation (0012) and the JSON Lines and pandas analysis layer (0013). Records 0003, 0004, 0007, 0008 and 0010 are superseded; 0002 is deprecated.
 - `docs/experiments/reproducibility.md`, `docs/experiments/evaluation_questions.md` — record format and measurement questions.
 - Existing `presentation/index.html` — prior paper/ink deck and content source.
 - This proposal deck does not present the separate static OCR baseline results documented in the research notebook.
