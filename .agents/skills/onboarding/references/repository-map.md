@@ -22,8 +22,8 @@ This is a navigation aid, not a specification or a status snapshot. Each route n
 | Experiments, metrics, or evaluation | `docs/timeline/phases/09_experimental_evaluation.md` | `docs/experiments/reproducibility.md`, `docs/experiments/evaluation_questions.md`; run outputs and records belong under `runs/` (git-ignored). |
 | Data Mining analysis or failure patterns | `docs/timeline/phases/10_failure_pattern_mining.md` | `docs/research/data_mining.md`, `docs/decisions/0005_analysis_unit.md`; inputs belong under `data/`, generated artifacts and records under `runs/`. |
 | Dataset sourcing or annotation | `docs/timeline/phases/02_research_design.md` | `docs/research/intelligent_systems.md`, `docs/research/data_mining.md`; datasets belong under `data/`. What the current candidate corpus actually contains, measured: `notebooks/EDA_Beira_John-Ronan.ipynb`. |
-| Record format, storage, or retention | `docs/experiments/reproducibility.md` | `docs/decisions/0008_duckdb_parquet.md`, `docs/timeline/phases/02_research_design.md`. |
-| Paper structure or writing | `docs/research/combined_paper_outline.md` | `docs/decisions/0004_one_combined_paper.md`, `docs/decisions/0010_integrated_study_narrative.md`, `docs/research/intelligent_systems.md`, `docs/research/data_mining.md`. |
+| Record format, storage, or retention | `docs/experiments/reproducibility.md` | `docs/decisions/0013_jsonl_pandas_analysis_layer.md`, `docs/timeline/phases/02_research_design.md`. |
+| Paper structure or writing | `docs/research/combined_paper_outline.md` | `docs/decisions/0011_data_mining_paper_scope.md`, `docs/decisions/0012_feature_group_ablation.md`, `docs/research/intelligent_systems.md`, `docs/research/data_mining.md`. |
 | External sources or citation rules | `docs/references/README.md` | `docs/timeline/phases/01_research_foundations.md`; do not cite an unread source. |
 | Workspace layout | `README.md` | The workspace table below; verify contents before assuming an implementation. |
 | Notebook environment, execution, or export | `notebooks/README.md` | `pyproject.toml`, `scripts/README.md`; committed notebooks stay output-free and generated artifacts land in `runs/`. |
@@ -39,9 +39,12 @@ Status lives in `docs/decisions/README.md`; read it rather than copying a status
 - `docs/decisions/0005_analysis_unit.md` — grounding request as the unit of analysis.
 - `docs/decisions/0006_accessibility_boundary.md` — accessibility and browser DOM boundary.
 - `docs/decisions/0007_record_format.md` — record format; superseded, retained as history.
-- `docs/decisions/0008_duckdb_parquet.md` — DuckDB and Parquet analysis layer.
-- `docs/decisions/0009_december_baseline_scope.md` — December static-baseline scope: one adapter, CART mandatory, no framework claim.
-- `docs/decisions/0010_integrated_study_narrative.md` — one integrated study and narrative; course mapping stays in internal notes.
+- `docs/decisions/0008_duckdb_parquet.md` — DuckDB and Parquet analysis layer; superseded by 0013, retained as history.
+- `docs/decisions/0009_december_baseline_scope.md` — December static-baseline scope: one adapter, CART mandatory, no framework claim; superseded in part by 0012.
+- `docs/decisions/0010_integrated_study_narrative.md` — one integrated study and narrative; superseded by 0011, retained as history.
+- `docs/decisions/0011_data_mining_paper_scope.md` — this repository is the Data Mining submission; superseded in part by 0012.
+- `docs/decisions/0012_feature_group_ablation.md` — the Data Mining analysis is a feature-group ablation.
+- `docs/decisions/0013_jsonl_pandas_analysis_layer.md` — JSON Lines and pandas analysis layer.
 
 ## Phase index
 
@@ -82,5 +85,5 @@ Phase status lives in `docs/timeline/README.md` and in each phase document. This
 - **File-first data layer.** JSONL is the source of truth, DuckDB queries it, Parquet holds derived tables, Arrow is only an in-memory handoff. Do not introduce Postgres for the research loop.
 - **Browser is a target, not a DOM input.** The vision pipeline never receives DOM data; the DOM is a baseline and an offline label source.
 - **No decision-model integration, and no model-agnostic claim.** ADR 0009 scopes the work to one baseline adapter and an evaluation harness; ADR 0002 is deprecated.
-- **One integrated study.** ADR 0010: one research question and one narrative, not two course-labelled contributions.
+- **One study, the Data Mining submission.** ADR 0011 sets the paper's scope and ADR 0012 defines its analysis as a feature-group ablation; the computer-vision study is separate.
 - **Roadmap phase 00 is project definition**, not the repository-initialization task.
