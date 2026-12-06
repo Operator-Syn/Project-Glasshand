@@ -88,31 +88,34 @@ so it is the floor for the matcher's own output.
 \subsection{Metrics and paired differences}
 \label{sec:method-metrics}
 
-We report accuracy, balanced accuracy, macro F1 and ROC-AUC for every arm, together
-with the base failure rate \cite{saito2015,brodersen2010}. With \baseAllPct{} failures,
-the majority-class rule reaches \baseAll{} accuracy. So an accuracy above the base rate
-is not by itself a result, and an accuracy below it is not by itself a failure. Every
-table figure is a mean over the \nFoldsWord{} test folds, with its standard deviation
-beside it.
+We report accuracy, balanced accuracy, macro F1 and ROC-AUC for every arm, along with the
+base failure rate \cite{saito2015,brodersen2010}. Failures make up \baseAllPct{} of the
+requests, so a rule that always predicts failure already reaches \baseAll{} accuracy. That
+changes how the numbers should be read. An accuracy above the base rate is not a result by
+itself, and an accuracy below it does not automatically mean the model failed. Each table
+figure is a mean over the \nFoldsWord{} test folds, with its standard deviation next to it.
 
-Comparing two arms by their marginal standard deviations would overstate the noise.
-Since the arms share folds, the relevant spread is that of the per-fold difference.
-That difference is still not independent across folds, because every training set
-shares most of its rows with every other. The usual $t$ interval on \nFoldsWord{} fold
-differences is therefore too narrow \cite{dietterich1998}. We correct the interval with
-the Nadeau--Bengio variance correction \cite{nadeau1999}, which adds the ratio of test
-to training size to the variance term. Here that ratio is \nFoldTest{} test rows
-against \nFoldTrain{} training rows, or \foldRatio{}, and it widens the interval by a
-factor of \corrFactor{}. The bootstrap interval drops the folds altogether. A cluster
-bootstrap resamples the \nApplications{} applications and keeps each application's rows
-together. Predictions come from one model per held-out application, the draws number
-\nBoot{}, and the interval is the \ciLowPercentile{} to \ciHighPercentile{} percentile
-of the resampled differences. Each fitted model is held fixed across draws, so this
-bootstrap captures variation in the test rows and not in the training set. Where the
-two intervals differ, we bound a claim by the wider of them and report the narrower as
-a sensitivity check, so we never claim more than the noisier design allows. The
-procedure is summarized in \refalg{paired-intervals}, which follows.
+Comparing two arms by their separate standard deviations would exaggerate the noise. The
+arms are scored on the same folds, so the spread that matters is the spread of the per-fold
+difference between them. That spread is still not independent from one fold to the next,
+because every training set shares most of its rows with every other one. The usual $t$
+interval on \nFoldsWord{} fold differences is consequently too narrow \cite{dietterich1998}.
 
+We correct for this with the Nadeau--Bengio variance correction \cite{nadeau1999}. The
+correction adds the ratio of test size to training size to the variance term. In our folds
+that ratio is \nFoldTest{} test rows against \nFoldTrain{} training rows, which is
+\foldRatio{}, and the correction widens the interval by a factor of \corrFactor{}.
+
+The bootstrap interval takes a different route and does not use the folds. It resamples the
+\nApplications{} applications and keeps each application's rows together. Each held-out
+application gets its own model, the bootstrap runs \nBoot{} draws, and the interval runs from
+the \ciLowPercentile{} to the \ciHighPercentile{} percentile of the resampled differences.
+A fitted model stays fixed across draws, so the bootstrap reflects variation in the test rows
+and not variation in the training set.
+
+When the two intervals disagree, we use the wider one as the bound for a claim and report the
+narrower one as a sensitivity check. That way we never claim more than the noisier design can
+support. The procedure is summarized in \refalg{paired-intervals}, which follows.
 \input{artifacts/algorithms/alg-paired-intervals}
 
 We fixed the equivalence margin at $\pm\eqMargin{}$ AUC and $\pm\eqMargin{}$ balanced
