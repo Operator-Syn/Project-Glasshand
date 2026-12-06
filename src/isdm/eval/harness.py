@@ -155,49 +155,51 @@ def run_request(
 ) -> dict[str, object]:
     """Run OCR + matching for one request and return a flat record."""
     start = time.perf_counter()
-    image_path = images_dir / str(row["img_filename"])
+    request = row.to_dict()
+    image_path = images_dir / str(request["img_filename"])
     candidates, was_cached = load_or_run_candidates(
         image_path,
-        str(row["img_filename"]),
+        str(request["img_filename"]),
         cache_dir,
         backend=backend,
         tesseract_psm=tesseract_psm,
     )
     prediction = match.match_instruction(
-        str(row["instruction"]),
+        str(request["instruction"]),
         candidates,
-        application=str(row["application"]),
+        application=str(request["application"]),
         min_score=min_score,
-        instruction_cn=str(row.get("instruction_cn", "")),
+        instruction_cn=str(request.get("instruction_cn", "")),
     )
 
+    bbox_x1 = int(request["bbox_x1"])
+    bbox_y1 = int(request["bbox_y1"])
+    bbox_x2 = int(request["bbox_x2"])
+    bbox_y2 = int(request["bbox_y2"])
+    img_size_w = int(request["img_size_w"])
+    img_size_h = int(request["img_size_h"])
     label, distance_px = score_point(
-        prediction["pred_x"],
-        prediction["pred_y"],
-        int(row["bbox_x1"]),
-        int(row["bbox_y1"]),
-        int(row["bbox_x2"]),
-        int(row["bbox_y2"]),
+        prediction["pred_x"], prediction["pred_y"], bbox_x1, bbox_y1, bbox_x2, bbox_y2
     )
 
-    bbox_w = int(row["bbox_x2"]) - int(row["bbox_x1"])
-    bbox_h = int(row["bbox_y2"]) - int(row["bbox_y1"])
-    screen_area = int(row["img_size_w"]) * int(row["img_size_h"])
+    bbox_w = bbox_x2 - bbox_x1
+    bbox_h = bbox_y2 - bbox_y1
+    screen_area = img_size_w * img_size_h
 
     return {
-        "id": str(row["id"]),
-        "application": str(row["application"]),
-        "group": str(row["group"]),
-        "ui_type": str(row["ui_type"]),
-        "instruction": str(row["instruction"]),
-        "instruction_cn": str(row.get("instruction_cn", "")),
-        "img_filename": str(row["img_filename"]),
-        "img_size_w": int(row["img_size_w"]),
-        "img_size_h": int(row["img_size_h"]),
-        "bbox_x1": int(row["bbox_x1"]),
-        "bbox_y1": int(row["bbox_y1"]),
-        "bbox_x2": int(row["bbox_x2"]),
-        "bbox_y2": int(row["bbox_y2"]),
+        "id": str(request["id"]),
+        "application": str(request["application"]),
+        "group": str(request["group"]),
+        "ui_type": str(request["ui_type"]),
+        "instruction": str(request["instruction"]),
+        "instruction_cn": str(request.get("instruction_cn", "")),
+        "img_filename": str(request["img_filename"]),
+        "img_size_w": img_size_w,
+        "img_size_h": img_size_h,
+        "bbox_x1": bbox_x1,
+        "bbox_y1": bbox_y1,
+        "bbox_x2": bbox_x2,
+        "bbox_y2": bbox_y2,
         "target_area_pct": bbox_w * bbox_h / screen_area * 100,
         "pred_x": prediction["pred_x"],
         "pred_y": prediction["pred_y"],
@@ -244,6 +246,7 @@ def run_harness(
     sample = sample_requests(requests, per_type=per_type, n=n, seed=seed)
     output_path.parent.mkdir(parents=True, exist_ok=True)
     records: list[dict[str, object]] = []
+    record: dict[str, object]
 
     with output_path.open("w", encoding="utf-8") as handle:
         for index, (_, row) in enumerate(sample.iterrows(), start=1):
