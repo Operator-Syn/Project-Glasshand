@@ -1,0 +1,259 @@
+% =============================================================================
+% style/paper-api.sty -- authoring API for modular IEEEtran papers.
+% -----------------------------------------------------------------------------
+% Content files call these; they never hand-write float, table or algorithm
+% boilerplate. Compiles against a two-column IEEEtran conference document.
+% Recompile after any change to a key definition or float wrapper.
+%
+% Requires: expl3 (kernel), booktabs, algorithm, algpseudocode, svg, graphicx,
+% xcolor, siunitx. `svg` needs -shell-escape.
+%
+% Two design rules, both learned the hard way:
+%
+%  1. Defaults are re-primed per call, never inherited from load time. A local
+%     assignment made while loading a .sty is unwound when \begin{document}
+%     closes the preamble group, so an inherited default reads back empty.
+%
+%  2. Numbers have exactly one formatter. siunitx owns grouping and decimal
+%     alignment; \pct and \pp build on \num. A second hand-rolled grouper would
+%     eventually disagree with the S columns in the same table.
+% =============================================================================
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesExplPackage{paper-api}{2026/11/15}{0.2}{Authoring API for modular IEEEtran papers}
+
+\RequirePackage{booktabs}
+\RequirePackage{algorithm}
+\RequirePackage{algpseudocode}
+\RequirePackage{svg}
+\RequirePackage{graphicx}
+\RequirePackage{xcolor}
+\RequirePackage{siunitx}
+
+% ==== metadata ==============================================================
+\tl_new:N \g__paper_course_tl
+\tl_new:N \g__paper_title_tl
+\tl_new:N \g__paper_keywords_tl
+
+\keys_define:nn { paper/meta }
+  {
+    course .tl_gset:N = \g__paper_course_tl ,
+    title  .tl_gset:N = \g__paper_title_tl ,
+  }
+
+% \papermeta{ course = {...}, title = {...} }
+\NewDocumentCommand \papermeta { m }
+  { \keys_set:nn { paper/meta } {#1} }
+
+% Emits the \title declaration and the PDF's Title field; call \maketitle
+% yourself. The title must therefore expand to plain text: no \num inside it.
+\NewDocumentCommand \papertitledecl { }
+  {
+    \title {
+      { \normalfont \normalsize \color{gray} \g__paper_course_tl } \\[2.2em]
+      \g__paper_title_tl
+    }
+    \hypersetup { pdftitle = { \g__paper_title_tl } }
+  }
+
+% \keywords{VQC, ZNE, ...} in config; \printkeywords inside IEEEkeywords.
+\NewDocumentCommand \keywords { m } { \tl_gset:Nn \g__paper_keywords_tl {#1} }
+\NewDocumentCommand \printkeywords { } { \tl_use:N \g__paper_keywords_tl }
+
+% ==== numbers and units =====================================================
+% Grouping and decimal alignment come from siunitx:
+%   \num{18000} -> 18,000     \num{1.45} -> 1.45
+% IEEE closes the percent sign to the number (no SI thin space), and a delta
+% on a percent-valued metric is percentage points, never percent.
+\NewDocumentCommand \pct { m } { \num{#1}\% }
+\NewDocumentCommand \pp  { m } { \num{#1}~pp }
+
+% ==== float placement ======================================================
+% `place` is a per-call key so a float can be pinned when order is
+% semantically load-bearing. Default is [t]: [H] in two-column IEEEtran is a
+% reliable source of overfull vboxes.
+%
+% The key is declared in each module rather than shared, so an unknown key
+% reports "paper/fig/label" instead of silently matching a common module.
+\tl_new:N \l__paper_place_tl
+
+% Opens a float with the stored placement. The placement token list must be
+% expanded BEFORE the float package parses its options; handing it an
+% unexpanded control sequence reports "Unknown float option \l__paper_place_tl".
+% The V variant passes the whole expansion as one argument, so multi-token
+% placements such as !ht survive.
+\cs_new_protected:Npn \__paper_float_begin:nn #1#2
+  { \begin{#1}[#2] }
+\cs_generate_variant:Nn \__paper_float_begin:nn { nV }
+
+% ==== figures ===============================================================
+\tl_new:N \g__paper_fig_dir_tl
+\tl_new:N \l__paper_fig_dir_tl
+\tl_new:N \l__paper_fig_label_tl
+\tl_new:N \l__paper_fig_caption_tl
+\tl_new:N \l__paper_fig_width_tl
+
+\keys_define:nn { paper/fig }
+  {
+    place   .tl_set:N  = \l__paper_place_tl ,
+    dir     .tl_set:N = \l__paper_fig_dir_tl ,
+    width   .tl_set:N = \l__paper_fig_width_tl ,
+    label   .tl_set:N = \l__paper_fig_label_tl ,
+    caption .tl_set:N = \l__paper_fig_caption_tl ,
+  }
+
+% Document-level figure directory. Global on purpose: see design rule 1.
+\NewDocumentCommand \figdir { m } { \tl_gset:Nn \g__paper_fig_dir_tl {#1} }
+
+% \paperfig[label=..., caption={...}, width=..., place=t]{<file stem>}
+\NewDocumentCommand \paperfig { O{} m }
+  {
+    \tl_set:Nx \l__paper_fig_dir_tl   { \g__paper_fig_dir_tl }
+    \tl_set:Nn \l__paper_fig_width_tl { \columnwidth }
+    \tl_set:Nn \l__paper_place_tl     { t }
+    \tl_clear:N \l__paper_fig_label_tl
+    \tl_clear:N \l__paper_fig_caption_tl
+    \keys_set:nn { paper/fig }    {#1}
+    \__paper_float_begin:nV {figure} \l__paper_place_tl
+      \centering
+      \includesvg [ width = \l__paper_fig_width_tl ] { \l__paper_fig_dir_tl / #2 }
+      \caption { \l__paper_fig_caption_tl }
+      \label { fig:\l__paper_fig_label_tl }
+    \end{figure}
+  }
+
+% ==== tables ================================================================
+\tl_new:N \l__paper_tab_label_tl
+\tl_new:N \l__paper_tab_caption_tl
+\tl_new:N \l__paper_tab_size_tl
+\tl_new:N \l__paper_tab_cols_tl
+\tl_new:N \l__paper_tab_stretch_tl
+\dim_new:N \l__paper_tab_colsep_dim
+\seq_new:N \l__paper_head_in_seq
+\seq_new:N \l__paper_head_out_seq
+
+\keys_define:nn { paper/tab }
+  {
+    place   .tl_set:N  = \l__paper_place_tl ,
+    label   .tl_set:N  = \l__paper_tab_label_tl ,
+    caption .tl_set:N  = \l__paper_tab_caption_tl ,
+    % Column specs are stored as a brace group so that the emitters can strip
+    % exactly one level. That makes `cols=c`, `cols=crSSS` and
+    % `cols={crS[table-format=2.2]}` all work, including a braced spec that
+    % contains a comma (which would otherwise split the key list).
+    cols    .code:n    = { \tl_set:Nn \l__paper_tab_cols_tl { {#1} } } ,
+    size    .tl_set:N  = \l__paper_tab_size_tl ,
+    stretch .tl_set:N  = \l__paper_tab_stretch_tl ,
+    colsep  .dim_set:N = \l__paper_tab_colsep_dim ,
+  }
+
+% Opens the tabular with the stored column spec. The n argument strips the
+% brace group added above, so the spec reaches tabular as plain tokens.
+\cs_new_protected:Npn \__paper_tabular_begin:n #1
+  { \begin{tabular}{#1} \toprule }
+
+% \tabhead{Noise & Shots & Raw (\%)} -- header row plus the mid rule.
+%
+% Algorithm: split the row on '&', wrap every cell in a brace group, then
+% rejoin. siunitx S columns parse their contents as numbers and choke on header
+% text; the braces mark each cell as literal, so headers work in any column
+% type without the author remembering to protect them.
+\NewDocumentCommand \tabhead { m }
+  {
+    \seq_set_split:Nnn \l__paper_head_in_seq { & } {#1}
+    \seq_set_map:NNn \l__paper_head_out_seq \l__paper_head_in_seq { {##1} }
+    \seq_use:Nn \l__paper_head_out_seq { & } \\ \midrule
+  }
+
+% \begin{papertab}{label=, caption=, cols=crSS, size=\scriptsize, stretch=1.35,
+%                  colsep=10pt, place=t}
+%   \tabhead{...}
+%   row & row & row \\
+% \end{papertab}
+%
+% Column note: S columns take raw decimal literals (60.79), because siunitx
+% parses them to align the decimal point. Grouped integers (10,000) belong in
+% an r/l/c column via \num.
+\NewDocumentEnvironment { papertab } { m }
+  {
+    \group_begin:
+    \tl_clear:N \l__paper_tab_label_tl
+    \tl_clear:N \l__paper_tab_caption_tl
+    \tl_set:Nn \l__paper_tab_cols_tl { {c} }
+    \tl_set:Nn \l__paper_tab_size_tl { \scriptsize }
+    \tl_set:Nn \l__paper_tab_stretch_tl { 1.2 }
+    \tl_set:Nn \l__paper_place_tl { t }
+    \dim_set:Nn \l__paper_tab_colsep_dim { 6pt }
+    \keys_set:nn { paper/tab }    {#1}
+    \__paper_float_begin:nV {table} \l__paper_place_tl
+      \centering
+      \l__paper_tab_size_tl
+      \renewcommand { \arraystretch } { \l__paper_tab_stretch_tl }
+      \setlength { \tabcolsep } { \l__paper_tab_colsep_dim }
+      \caption { \l__paper_tab_caption_tl }
+      \label { tab:\l__paper_tab_label_tl }
+      \exp_args:NV \__paper_tabular_begin:n \l__paper_tab_cols_tl
+  }
+  {
+        \bottomrule
+      \end{tabular}
+    \end{table}
+    \group_end:
+  }
+
+% ==== algorithms ============================================================
+\tl_new:N \l__paper_alg_label_tl
+\tl_new:N \l__paper_alg_caption_tl
+\tl_new:N \l__paper_alg_require_tl
+\tl_new:N \l__paper_alg_ensure_tl
+\tl_new:N \l__paper_alg_size_tl
+
+\keys_define:nn { paper/alg }
+  {
+    place   .tl_set:N  = \l__paper_place_tl ,
+    label   .tl_set:N = \l__paper_alg_label_tl ,
+    caption .tl_set:N = \l__paper_alg_caption_tl ,
+    require .tl_set:N = \l__paper_alg_require_tl ,
+    ensure  .tl_set:N = \l__paper_alg_ensure_tl ,
+    size    .tl_set:N = \l__paper_alg_size_tl ,
+  }
+
+% \begin{paperalg}{label=, caption=, require={...}, ensure={...}, place=t}
+%   \State ...
+% \end{paperalg}
+\NewDocumentEnvironment { paperalg } { m }
+  {
+    \group_begin:
+    \tl_clear:N \l__paper_alg_label_tl
+    \tl_clear:N \l__paper_alg_caption_tl
+    \tl_clear:N \l__paper_alg_require_tl
+    \tl_clear:N \l__paper_alg_ensure_tl
+    \tl_clear:N \l__paper_alg_size_tl
+    \tl_set:Nn \l__paper_place_tl { t }
+    \keys_set:nn { paper/alg }    {#1}
+    \__paper_float_begin:nV {algorithm} \l__paper_place_tl
+      \caption { \l__paper_alg_caption_tl }
+      \label { alg:\l__paper_alg_label_tl }
+      \begin{algorithmic}[1]
+        % Size goes inside the body, after the caption: shrinking the whole
+        % float would shrink the caption too, and IEEE captions have a fixed
+        % relative size.
+        \l__paper_alg_size_tl
+        \tl_if_empty:NF \l__paper_alg_require_tl
+          { \Require \l__paper_alg_require_tl }
+        \tl_if_empty:NF \l__paper_alg_ensure_tl
+          { \Ensure \l__paper_alg_ensure_tl }
+  }
+  {
+      \end{algorithmic}
+    \end{algorithm}
+    \group_end:
+  }
+
+% ==== semantic cross-references =============================================
+% \reffig{k} -> Figure~N ; \reftab{k} -> Table~N ; \refalg{k} -> Algorithm~N
+\NewDocumentCommand \reffig { m } { Figure~\ref { fig:#1 } }
+\NewDocumentCommand \reftab { m } { Table~\ref  { tab:#1 } }
+\NewDocumentCommand \refalg { m } { Algorithm~\ref { alg:#1 } }
+\NewDocumentCommand \refsec { m } { Section~\ref { sec:#1 } }
+
+\ExplSyntaxOff
