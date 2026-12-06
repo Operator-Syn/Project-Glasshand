@@ -2,82 +2,83 @@
 \label{sec:limitations}
 
 \textbf{The labels belong to one baseline.} Every label is a statement about one OCR
-ensemble and its bilingual matcher, so the target is the failure of that baseline,
-not the difficulty of the request. No second matcher was run, and the tree in
-Section~\ref{sec:results-rules} describes this baseline rather than desktop grounding
-in general. Every request also comes from one benchmark on one operating system, the
-Windows subset of ScreenSpot-Pro (Section~\ref{sec:data}), so no result here has
-been checked on another benchmark or platform.
+ensemble and its bilingual matcher, so the target is the failure of that baseline, not
+the difficulty of the request. We ran no second matcher. The tree in
+Section~\ref{sec:results-rules} describes this baseline and not desktop grounding in
+general. Every request also comes from one benchmark on one operating system, the
+Windows subset of ScreenSpot-Pro (Section~\ref{sec:data}). No result here has been
+checked on another benchmark or platform.
 
 \textbf{The score grades the baseline, not the request.} The leading feature is the
 matcher's own confidence in the candidate it chose, so a model built on it partly
-restates the baseline's self-assessment. The ablation is arranged so that the
-comparison against the score alone is visible. No feature here is independent
-evidence that a request is hard in any other sense.
+restates the baseline's self-assessment. We arranged the ablation so that the comparison
+against the score alone is visible. No feature here is independent evidence that a
+request is hard in any other sense.
 
-\textbf{The target type is annotation metadata, and it is not predicted.} The column
-that carries the gain against the score tree comes from the ground-truth annotation,
-not from the request, and against the raw-score threshold that gain is not resolved.
-A deployed system would have to infer the type from the instruction or from pixels,
-and no experiment here tests how well it could. The model is an upper bound for a
-deployment that already knows the type and an overstatement for one that does not.
+\textbf{The target type is annotation metadata, and it is not predicted.} The column that
+carries the gain against the score tree comes from the ground-truth annotation, not from
+the request. Against the raw-score threshold, that gain is not resolved. A deployed
+system would have to infer the type from the instruction or from pixels, and no
+experiment here tests how well it could. The model is an upper bound for a deployment
+that already knows the type, and an overstatement for one that does not.
 
-\textbf{Text anchoring cannot reach a target that carries no text.} The baseline can only choose among the text
-boxes the OCR pass returns. An icon carrying no text cannot be matched however the
-request is worded: \nIconCorrect{} of \nIcon{} icon requests are correct and
-\nIconRefused{} are refused outright, and a text target the OCR pass misses fails the
-same way. That is a property of anchoring on text rather than a difficulty the request
-features could express, and the scored-target analysis does not turn it into a
+\textbf{Text anchoring cannot reach a target that carries no text.} The baseline can
+only choose among the text boxes the OCR pass returns. An icon carrying no text cannot be
+matched, however the request is worded. \nIconCorrect{} of \nIcon{} icon requests are
+correct and \nIconRefused{} are refused outright. A text target the OCR pass misses fails
+in the same way. That is a property of anchoring on text. It is not a difficulty the
+request features could express, and the scored-target analysis does not turn it into a
 learnable problem.
 
 \textbf{The accuracy is below the base rate, by design.} Every model is fitted with
 balanced class weights, so the accuracies (\armAllAcc{} for the all-feature arm) sit
 below the \baseAll{} base rate. An unweighted fit would report a higher accuracy by
-predicting the majority class, and the comparisons rest on the balanced figures.
+predicting the majority class. The comparisons rest on the balanced figures.
 
-\textbf{\nFoldsWordCap{} folds, one seed, and the equivalence margin.} \nFoldsWordCap{} application-grouped
-folds over \nApplications{} applications put \foldTestApps{} applications in each test
-fold, so a fold metric depends on which applications land together. Every
-fold-based figure comes from a single seed. The application-level bootstrap holds
-each fitted model fixed across draws (Section~\ref{sec:method-metrics}), so the
-bounds taken from it, among them the balanced-accuracy drop in
+\textbf{\nFoldsWordCap{} folds, one seed, and the equivalence margin.} \nFoldsWordCap{}
+application-grouped folds over \nApplications{} applications put \foldTestApps{}
+applications in each test fold, so a fold metric depends on which applications land
+together. Every fold-based figure comes from a single seed. The application-level
+bootstrap holds each fitted model fixed across draws (Section~\ref{sec:method-metrics}).
+Bounds taken from it, among them the balanced-accuracy drop in
 Section~\ref{sec:results-paired}, reflect test-row variation alone and leave out the
-variation that refitting would add. For the request step, the wider interval falls
-within the pre-stated margin on \nReqMarginMet{} of \nMetrics{} metrics; the paper
-claims equivalence only on those and otherwise reports the bound the wider interval
-supports.
+variation that refitting would add. For the request step, the wider interval falls within
+the pre-stated margin on \nReqMarginMet{} of \nMetrics{} metrics. We claim equivalence
+only on those, and otherwise report the bound the wider interval supports.
 
-\textbf{One learner at one capacity.} Every arm is a depth-\treeDepthWord{} CART with the same
-minimum leaf, so an arm offered more columns has more chances to fit noise, and the
+\textbf{One learner at one capacity.} Every arm is a depth-\treeDepthWord{} CART with the
+same minimum leaf, so an arm offered more columns has more chances to fit noise. The
 \emph{score+request} arm ranking below the score arm alone is consistent with that. A
 different learner could extract signal this one does not. A regularised logistic
 regression with a spline basis on the score, or leaf sizes tuned per arm inside each
-training fold, would test whether the bound survives either change, and neither is
-run here.
+training fold, would test whether the bound survives either change. We ran neither.
 
-\textbf{Screen area is a partial proxy for application.} Because of the
-resolution--application confound in Section~\ref{sec:data}, screen area, which enters
-every arm that includes request features, cannot separate a resolution effect from the
-application behind it; application identity itself cannot be tested under grouped
-folds (Section~\ref{sec:method-validation}).
+\textbf{Screen area is a partial proxy for application.} Screen area enters every arm that
+includes request features. Because of the resolution--application confound in
+Section~\ref{sec:data}, it cannot separate a resolution effect from the application behind
+it. Application identity itself cannot be tested under grouped folds
+(Section~\ref{sec:method-validation}).
 
-\textbf{No precision--recall curve, and no calibration.} The ranking figures are
-ROC-AUC, which can flatter a classifier when the class of interest is rare
-\cite{saito2015}. Here the rare class is success, \nCorrect{} of \nRequests{}
-requests, and a precision--recall curve on success would be the better summary; it is
-not reported. The leaf proportions are counts rather than probabilities, and no
-reliability curve or Brier score was computed, so no model here may be described as
-calibrated \cite{niculescu2005}.
+\textbf{No precision--recall curve, and no calibration.} The ranking figures are ROC-AUC,
+which can flatter a classifier when the class of interest is rare \cite{saito2015}. Here
+the rare class is success, \nCorrect{} of \nRequests{} requests. A precision--recall curve
+on success would be the better summary, and we do not report it. Leaf proportions are
+counts and not probabilities. We computed no reliability curve or Brier score, so no
+model here may be described as calibrated \cite{niculescu2005}.
 
-\textbf{Split selection bias, and unmeasured label error.} CART's choice of split
-favours columns with many candidate cut points \cite{strobl2007}, which may be part of
-why the tree spends splits on instruction length and OCR box count; permutation
-importance would measure their contribution without that bias and is not reported
-\cite{fisher2019}. The annotations come from a single annotator set and were not
-re-checked, so no inter-annotator agreement can be claimed and label error is neither
-measured nor corrected.
+\textbf{Split selection bias, and unmeasured label error.} CART's choice of split favours
+columns with many candidate cut points \cite{strobl2007}. That may be part of why the tree
+spends splits on instruction length and OCR box count. Permutation importance would
+measure their contribution without that bias, and we do not report it \cite{fisher2019}.
+Annotations come from a single annotator set and were not re-checked. So no inter-annotator
+agreement can be claimed, and label error is neither measured nor corrected.
 
-\textbf{Strict point-in-box.} A prediction a few pixels outside a small target counts
-as failure, so the labels overstate failure relative to a tolerance-based criterion.
+\textbf{Strict point-in-box.} A prediction a few pixels outside a small target counts as
+failure, so the labels overstate failure relative to a tolerance-based criterion.
 Relabelling with a tolerance and re-running the ablation would show whether the bound
-survives a more forgiving target, and that run is not in this paper.
+survives a more forgiving target. We did not make that run.
+
+\noindent\emph{Reflection.} Writing these limits was more useful than I expected. Each one is a
+place where a sentence in the results could have claimed more than the data allows. The
+takeaway is that a limitation belongs in the paper when it changes what the results let us
+say, and each of these does.
