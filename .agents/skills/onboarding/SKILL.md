@@ -67,10 +67,10 @@ Run commands from the repository root unless a step says otherwise.
 ## Repository boundaries
 
 - **Decisions are binding; plans are not.** Check status in `docs/decisions/README.md`. A superseded record is history, not current guidance.
-- **The data layer is file-first.** JSONL is the source of truth, DuckDB queries it, Parquet holds derived tables, and Arrow is only an in-memory handoff. Postgres is not adopted for the research loop; see ADR 0008 for the condition that would reopen it.
+- **The data layer is file-first.** JSON Lines (JSONL) is the source of truth and is read into pandas; DuckDB, Parquet and Arrow inter-process communication were never adopted ([ADR 0013](../../../docs/decisions/0013_jsonl_pandas_analysis_layer.md)). Postgres is not adopted for the research loop; adding any database layer needs a new decision record, as ADR 0013 says for DuckDB and Parquet.
 - **Browser is a first-class target, not a DOM pipeline.** The vision pipeline never receives DOM data; the DOM is a baseline and an offline label source.
 - **No decision-model integration, and no model-agnostic claim.** ADR 0009 scopes the work to one baseline adapter and an evaluation harness; [ADR 0002](../../../docs/decisions/0002_model_agnostic_decision_boundary.md) is deprecated.
-- **One integrated study.** ADR 0010: one research question and one narrative, not two course-labelled contributions.
+- **One study, the Data Mining submission.** [ADR 0011](../../../docs/decisions/0011_data_mining_paper_scope.md) sets the paper's scope, and [ADR 0012](../../../docs/decisions/0012_feature_group_ablation.md) defines its analysis as a feature-group ablation; the computer-vision study is separate.
 - **Roadmap phase 00 is project definition**, not the repository-initialization task.
 - **Workspaces are created on first write.** `data/` and `runs/` carry no placeholder files, so a clone legitimately lacks them and the checker reports them as deferred rather than missing. There is no separate results or models directory; result tables and figures live under `runs/`. `notebooks/README.md` governs the notebook tree: cells configure and call `src/isdm/`, committed notebooks stay output-free, and generated artifacts go to `runs/`.
 
@@ -85,7 +85,7 @@ Run commands from the repository root unless a step says otherwise.
 
 - A phase document existing is not evidence that the phase is complete. Plans describe intent.
 - A fresh checkout may have no commits; `git diff --check` then covers nothing because every file is untracked. Inspect untracked content separately.
-- `docs/decisions/0003_two_papers.md` and `docs/decisions/0007_record_format.md` are superseded. Follow their replacements, 0004 and 0008.
+- `docs/decisions/0003_two_papers.md` and `docs/decisions/0007_record_format.md` are superseded. Follow the chain in `docs/decisions/README.md` to the current records: 0003 ends at 0011 (and 0012 in part), 0007 at 0013.
 - The map indexes entry points and document families, not every source file. Once code exists, use `search_files` to trace symbols and tests.
 - Do not run dependency installation, model calls, or dataset downloads to onboard. Those are explicit workloads.
 - The reference index is empty by design until phase 01; do not invent citations.
