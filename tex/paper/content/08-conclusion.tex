@@ -1,0 +1,22 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+We asked which information about a request predicts the failure of a text-anchored
+grounding baseline, and answered by holding the learner fixed and changing only the
+features. On \nRequests{} Windows requests, \nRejected{} failures are refusals that the
+matcher's own threshold decides and the score recovers without prediction. On the
+\nScored{} requests it answered, the target-type annotation adds \dTypeAuc{} AUC to the
+depth-\treeDepthWord{} score tree with a corrected interval that excludes zero. Its gain over a
+threshold on the raw score is not resolved. Every request feature together adds
+\dReqAuc{} AUC, and the wider interval for that step ends \wideReqAucOverHi{} past
+the pre-stated $\pm\eqMargin{}$ margin, so the paper claims the bound that interval
+supports, an improvement no larger than \wideReqAucHi{}, rather than equivalence.
+
+For a failure predictor built on this baseline and this corpus, separate the
+refusals first, because they are a threshold setting rather than a prediction. What
+remains predictable is the baseline's own score and one annotation. In a depth-\treeDepthWord{}
+CART, modelling the request improves on neither (Section~\ref{sec:limitations} names
+the learners not tried). A model that drops the annotation may lose AUC, with a
+corrected interval reaching \corrDepAucLo{}. The experiment that would most change
+that reading is a second baseline on the same corpus, which would test whether the
+structure found here replicates on another matcher.
