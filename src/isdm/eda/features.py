@@ -11,8 +11,21 @@ and the log returned with the cleaned frame is the audit trail the report render
 
 from __future__ import annotations
 
+from typing import cast
+
 import numpy as np
 import pandas as pd
+
+
+def _column(frame: pd.DataFrame, name: str) -> pd.Series:
+    """``frame[name]``, typed as the Series it is.
+
+    pandas annotates ``DataFrame.__getitem__`` as returning a Series or a DataFrame,
+    because a list key or a label repeated in the columns selects a frame. The tables
+    built here have unique column labels, so one label selects a Series; the cast
+    states that, and changes nothing at run time.
+    """
+    return cast(pd.Series, frame[name])
 
 
 def add_derived_features(frame: pd.DataFrame) -> pd.DataFrame:
@@ -151,7 +164,9 @@ def clean_requests(
     # ships no `matlab_windows.json`. Sampled screenshots show a Windows 10 taskbar,
     # right-hand window controls and a `D:\annotation` working directory, and the paper's
     # application table lists MATLAB as Windows, so the label is wrong for these rows.
-    mislabelled = cleaned["application"].eq("matlab") & cleaned["platform"].ne("windows")
+    application = _column(cleaned, "application")
+    platform = _column(cleaned, "platform")
+    mislabelled = application.eq("matlab") & platform.ne("windows")
     if mislabelled.any():
         affected = int(mislabelled.sum())
         cleaned.loc[mislabelled, "platform"] = "windows"
@@ -167,7 +182,7 @@ def clean_requests(
 
     # Change 3: a coordinate outside the screen rectangle. Clamp it to the first valid
     # pixel; the target itself is unambiguous, only the corner is off by one.
-    off_screen = cleaned["bbox_y1"] < 0
+    off_screen = _column(cleaned, "bbox_y1") < 0
     if off_screen.any():
         affected = int(off_screen.sum())
         identifiers = ", ".join(cleaned.loc[off_screen, "id"].head(3))
@@ -216,10 +231,11 @@ def variance_share(frame: pd.DataFrame, value: str, groups: str) -> dict[str, fl
     """
     # 1. Work on a log scale; zero or negative values cannot be logged and indicate a
     #    caller error rather than something to silently drop.
-    values = frame[value]
+    values = _column(frame, value)
     if (values <= 0).any():
         raise ValueError(f"{value} must be strictly positive to decompose on a log scale")
-    logged = np.log10(values)
+    # A ufunc on a Series returns a Series; numpy annotates it as an ndarray, hence via object.
+    logged = cast(pd.Series, cast(object, np.log10(values)))
 
     # 2. Total sum of squares around the grand mean.
     grand_mean = logged.mean()
@@ -233,5 +249,5 @@ def variance_share(frame: pd.DataFrame, value: str, groups: str) -> dict[str, fl
     return {
         "between_pct": round(between / total * 100, 2),
         "within_pct": round((1 - between / total) * 100, 2),
-        "n_groups": int(frame[groups].nunique()),
+        "n_groups": int(_column(frame, groups).nunique()),
     }
