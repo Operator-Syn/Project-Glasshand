@@ -24,6 +24,8 @@ from pathlib import Path
 
 import pandas as pd
 
+from isdm.frames import column
+
 WORD_COLUMNS = [
     "text",
     "conf",
@@ -52,7 +54,7 @@ CANDIDATE_COLUMNS = [
 # Windows users can set TESSERACT_CMD to the full path, e.g.
 # C:\Program Files\Tesseract-OCR\tesseract.exe, if it is not on PATH.
 TESSERACT_BINARY = os.environ.get("TESSERACT_CMD", "tesseract")
-_RAPID_ENGINE = None
+_rapid_engine = None
 
 
 def tesseract_available() -> bool:
@@ -186,17 +188,25 @@ def build_candidates(words: pd.DataFrame, max_phrase_words: int = 3) -> pd.DataF
     candidates: list[dict[str, object]] = []
 
     # Individual words are the most precise candidates.
-    for row in ordered.itertuples(index=False):
+    for text, conf, left, top, width, height in zip(
+        column(ordered, "text"),
+        column(ordered, "conf"),
+        column(ordered, "left"),
+        column(ordered, "top"),
+        column(ordered, "width"),
+        column(ordered, "height"),
+        strict=True,
+    ):
         candidates.append(
             _candidate_row(
-                text=row.text,
+                text=text,
                 candidate_type="word",
                 n_words=1,
-                conf=row.conf,
-                left=row.left,
-                top=row.top,
-                right=row.left + row.width,
-                bottom=row.top + row.height,
+                conf=conf,
+                left=left,
+                top=top,
+                right=left + width,
+                bottom=top + height,
             )
         )
 
@@ -207,11 +217,11 @@ def build_candidates(words: pd.DataFrame, max_phrase_words: int = 3) -> pd.DataF
                 text=" ".join(line["text"].astype(str)),
                 candidate_type="line",
                 n_words=len(line),
-                conf=float(line["conf"].mean()),
-                left=int(line["left"].min()),
-                top=int(line["top"].min()),
-                right=int((line["left"] + line["width"]).max()),
-                bottom=int((line["top"] + line["height"]).max()),
+                conf=float(column(line, "conf").mean()),
+                left=int(column(line, "left").min()),
+                top=int(column(line, "top").min()),
+                right=int((column(line, "left") + column(line, "width")).max()),
+                bottom=int((column(line, "top") + column(line, "height")).max()),
             )
         )
 
@@ -253,13 +263,13 @@ def rapid_candidates(image_path: Path, min_conf: float = 0.4) -> pd.DataFrame:
     Returns:
         Candidate rows in the same schema as :func:`build_candidates`.
     """
-    global _RAPID_ENGINE
+    global _rapid_engine
     from rapidocr_onnxruntime import RapidOCR
 
-    if _RAPID_ENGINE is None:
-        _RAPID_ENGINE = RapidOCR()
+    if _rapid_engine is None:
+        _rapid_engine = RapidOCR()
 
-    result, _ = _RAPID_ENGINE(str(image_path))
+    result, _ = _rapid_engine(str(image_path))
     rows: list[dict[str, object]] = []
     for box, text, score in result or []:
         text = " ".join(str(text).split())
