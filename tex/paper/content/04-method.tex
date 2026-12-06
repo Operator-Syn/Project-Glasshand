@@ -1,0 +1,120 @@
+\section{Method}
+\label{sec:method}
+
+\subsection{Two targets}
+\label{sec:method-target}
+
+The \emph{full target} is failure, defined as any outcome other than a correct
+point-in-box hit. It keeps refusals and misplacements together. A deployed system
+faces the same mix: a request it cannot answer and one it answers
+wrongly both count against it. The full target is also the one on which the score is partly definitional, because
+refusal is decided by the score's own threshold.
+
+The \emph{scored target} removes the refused requests and asks whether the matcher
+placed the answer wrongly when it chose to answer at all. A trace of the threshold
+survives: \nBand{} answered requests score below the lowest score any correct request
+achieves, so they are certain failures for a second, weaker reason, one that holds in
+this sample rather than in the matcher's rule. Section~\ref{sec:results-scored}
+reports the contrasts again without them.
+
+Categorical columns are imputed with the most frequent value and one-hot encoded;
+numeric columns are median-imputed.
+
+\subsection{Model}
+\label{sec:method-model}
+
+CART is fitted with depth capped at \treeDepth{} and a minimum leaf of \leafAll{} rows in
+every arm, the same values throughout \cite{loh2011}. Depth and leaf size are the
+only regularisation, and they keep the tree printable as rules. Pruning was
+not applied on top of them; pruning methods are the alternative when a tree is
+too large to read \cite{esposito1997}. Every model is fitted with
+\texttt{class\_weight="balanced"}. The unweighted alternative reports a higher
+accuracy, but that accuracy comes from predicting the majority class and makes
+the arms incomparable. The weighted fit is therefore used throughout, and the accuracy cost
+is stated wherever a figure is quoted.
+
+
+\subsection{Validation}
+\label{sec:method-validation}
+
+Folds are grouped by application and stratified on the outcome: \nFolds{} splits
+at seed \foldSeed{}. The corpus forces grouping. Requests are nested within applications,
+\nApplications{} of them, and \nDuplicatePairs{} pairs of screenshots are duplicated,
+so a random split would
+let a model memorise an application and be scored on another row from the same one
+\cite{roberts2017,kapoor2023}. The splitter falls back to unstratified grouped
+folds if a stratification cannot be formed; no fold in the reported runs needed the
+fallback. Every arm and every reference is scored on exactly these folds, because
+two different splits would make the comparison meaningless.
+
+An application absent from a training fold is
+also absent from the encoder, so its indicator is zero on that fold's test rows. The
+ablation therefore tests the remaining request features, not application identity,
+which cannot be learned under this design at all.
+
+\subsection{Feature arms}
+\label{sec:method-arms}
+
+\nArmsWordCap{} arms are fitted, and only the feature set changes between them:
+
+\begin{itemize}
+  \item \emph{type}: the target-type annotation alone, no continuous feature;
+  \item \emph{score}: the matcher's score alone, no categorical column;
+  \item \emph{score+type}: the score plus the annotation;
+  \item \emph{score+type+request}: score and type plus the request features, with
+        every other matcher output removed;
+  \item \emph{score+type+matcher}: score and type plus the remaining matcher
+        outputs, with the request features removed;
+  \item \emph{request}: the request features alone, no score and no matcher output;
+  \item \emph{score+request}: the score and the request features, no type;
+  \item \emph{all}: every feature, which is the model a practitioner would fit.
+\end{itemize}
+
+The ladder exists so that each step changes one group. Reading \emph{score} against
+\emph{score+type} isolates the annotation; \emph{score+type+request} against
+\emph{score+type} isolates the request features; \emph{score+type+matcher} against
+\emph{score+type} isolates the remaining matcher outputs; and \emph{all} against
+\emph{score+type+request} shows what the matcher outputs add once the request
+features are present.
+
+\subsection{Score-only reference}
+\label{sec:method-baseline}
+
+Every arm fits a tree, which discretises the score and can lose ranking resolution.
+To separate that loss from the information the score carries, a single threshold on
+the score is also fitted on each training fold and applied unchanged to the test
+fold, a one-parameter selective classifier in the sense of Geifman and El-Yaniv
+\cite{geifman2017}. It has no categorical feature and no depth, so it is the floor
+for the matcher's own output.
+
+\subsection{Metrics and paired differences}
+\label{sec:method-metrics}
+
+Accuracy, balanced accuracy, macro F1 and ROC-AUC are reported for every arm,
+together with the base failure rate \cite{saito2015,brodersen2010}. With
+\baseAllPct{} failures, the majority-class rule reaches \baseAll{} accuracy, so an
+accuracy above the base rate is not by itself a result and an accuracy below it is
+not by itself a failure. Every table figure is a mean over the \nFoldsWord{} test folds with
+its standard deviation beside it.
+
+Comparing two arms by their marginal standard deviations would overstate the noise:
+the arms share folds, so the relevant spread is that of the per-fold difference.
+That difference is still not independent across folds, because every training set
+shares most of its rows with every other, and the usual $t$ interval on \nFoldsWord{} fold
+differences is therefore too narrow \cite{dietterich1998}. The corrected interval applies
+the Nadeau--Bengio variance correction \cite{nadeau1999}, which adds the ratio of
+test to training size to the variance term. Here that ratio is \nFoldTest{} test rows
+against \nFoldTrain{} training rows, or \foldRatio{}, which widens the interval by a
+factor of \corrFactor{}. The bootstrap interval drops the folds altogether: a cluster bootstrap resamples the
+\nApplications{} applications, keeping each application's rows together. The
+predictions come from one model per held-out application, the draws number
+\nBoot{}, and the interval is the \ciLowPercentile{} to \ciHighPercentile{} percentile of the resampled
+differences. Because each fitted model is held fixed across draws, this bootstrap captures
+variation in the test rows only and not in the training set. Where the two intervals
+differ, a claim is bounded by the wider of them and the narrower is reported as a
+sensitivity check, so the paper never claims more than the noisier design allows.
+
+The equivalence margin is fixed at $\pm\eqMargin{}$ AUC and $\pm\eqMargin{}$ balanced accuracy
+before any interval is consulted. The margin is not satisfied by
+construction: where the interval is wider than the margin, the paper says so and
+reports the bound the interval actually supports.
