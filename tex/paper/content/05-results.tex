@@ -4,59 +4,61 @@
 \subsection{Outcomes, and the requests the matcher refused}
 \label{sec:results-prevalence}
 
-Of the \nRequests{} requests, \nCorrect{} are correct and \nFailures{} are
-failures: \nRejected{} were refused outright and \nMislocalized{} were placed on
-the wrong element, giving a base failure rate of \baseAllPct{}.
+Of the \nRequests{} requests, \nCorrect{} are correct and \nFailures{} are failures.
+\nRejected{} were refused outright, and \nMislocalized{} were placed on the wrong
+element. That gives a base failure rate of \baseAllPct{}.
 
-Refusal is deterministic: the matcher rejects scores below its fixed
-command-line default, \minScore{}. We use that default unchanged, not tuned on
-this corpus. The heuristic score is not a calibrated probability. The separation
-is total: the
-highest score among refused requests is \rejMaxScore{}, the lowest among answered
-requests is \refAnsMin{}, and \refAnsBelow{} answered requests score at or below the
-refused maximum. A model given the score recovers all \nRejected{} refusals without
-predicting anything; they are \rejAllPct{} of the corpus and \rejFailPct{} of the failures.
-Among the \nScored{} answered requests, \baseScoredPct{} were mislocalized, and that
-target is the one the definition of refusal does not decide.
+Refusal is deterministic. The matcher rejects scores below its fixed command-line
+default, \minScore{}, and we use that default unchanged. We did not tune it on these
+requests. The matcher's score is a heuristic, not a calibrated probability, but the
+separation between refused and answered requests is total. Among refused requests the
+highest score is \rejMaxScore{}. Among answered requests the lowest is \refAnsMin{},
+and \refAnsBelow{} answered requests score at or below the refused maximum. A model
+given the score recovers all \nRejected{} refusals without predicting anything. Those
+refusals are \rejAllPct{} of the requests and \rejFailPct{} of the failures. Among the
+\nScored{} answered requests, \baseScoredPct{} were mislocalized. The scored target is
+the one that the definition of refusal does not decide.
 
 \subsection{What the threshold buys}
 \label{sec:results-threshold}
 
-The paper measures the effect of the acceptance threshold instead of leaving the refusal
+We measure the effect of the acceptance threshold, rather than treating the refusal
 rate as an unexplained property of the baseline.
 Figure~\ref{fig:risk-coverage} plots the failure rate among answered requests against
-the share of the corpus answered, for all targets and for text targets alone.
+the share of requests answered, for all targets and for text targets alone.
 
 \paperfig[label=risk-coverage, caption={Risk against coverage as the acceptance
 threshold rises. Each point answers the requests at or above that score; the markers
 are the threshold this run used (\minScore{}) and the lowest score any correct request
-reached (\okMinScore{}).}, place=t]{risk-coverage}
+reached (\okMinScore{}).}, place=H]{risk-coverage}
 
-At \minScore{} the baseline answers \rcAllCovStart{} of the corpus and \rcAllRiskStart{}
+At \minScore{} the baseline answers \rcAllCovStart{} of the requests, and \rcAllRiskStart{}
 of those answers are wrong. Raising the threshold to \okMinScore{} refuses \nBand{}
-further requests, every one of them a failure, and costs no correct answer at all.
-The failure rate among the survivors still only reaches \rcAllRiskEdge{}, because
-\nBand{} requests are a small share of the answers even when every one of them is
-wrong. Text targets behave the same way, \rcTextRiskStart{} to \rcTextRiskEdge{} for
-a coverage cost of \rcTextCovStart{} to \rcTextCovEdge{}. Any threshold above
-\okMinScore{} refuses a correct request as well, so refusal is treated
-here as a property of the baseline to be reported, not a setting to be tuned.
+more requests. Every one of them is a failure, and none of the correct answers is lost.
+Among the answers that remain, the failure rate still reaches \rcAllRiskEdge{}. That
+is because \nBand{} requests are a small share of the answers, even though every one of
+them is wrong. Text targets behave the same way: \rcTextRiskStart{} to \rcTextRiskEdge{}
+risk, for a coverage cost of \rcTextCovStart{} to \rcTextCovEdge{}. Any threshold above
+\okMinScore{} also refuses correct requests. So we treat refusal as a property of the
+baseline to be reported, not a setting to be tuned.
 
 \subsection{Full target}
 \label{sec:results-full}
 
-Table~\ref{tab:arms} reports the \nArmsWord{} arms of Section~\ref{sec:method-arms} on the
-full target.
+Table~\ref{tab:arms} reports the \nArmsWord{} arms of Section~\ref{sec:method-arms} on
+the full target.
 
-\begin{table*}[t]
+\begin{table}[H]
   \centering
   \caption{Feature arms on the full target (\nRequests{} requests, \baseAllPct{}
     failures including \nRejected{} refusals). Every arm uses the same tree, folds
     and \texttt{class\_weight="balanced"}. Figures are mean $\pm$ standard
-    deviation over the \nFoldsWord{} test folds.}
+    deviation over the \nFoldsWord{} test folds. Bal. acc. is balanced accuracy and
+    ROC-AUC is AUC.}
   \label{tab:arms}
   \footnotesize
   \setlength{\tabcolsep}{5pt}
+  \resizebox{\columnwidth}{!}{%
   \begin{tabular}{lcccc}
     \toprule
     Arm & Accuracy & Bal. acc. & Macro F1 & ROC-AUC \\
@@ -65,44 +67,45 @@ full target.
     \midrule
     Threshold (one cut on the score) & \thrAllAcc $\pm$ \thrAllAccSd & \thrAllBal $\pm$ \thrAllBalSd & \thrAllF $\pm$ \thrAllFSd & \thrAllAuc $\pm$ \thrAllAucSd \\
     \bottomrule
-  \end{tabular}
-\end{table*}
+  \end{tabular}}
+\end{table}
 
-A one-bit lookup on the target type, with no continuous feature at all, reaches
-\armTypeBal{} balanced accuracy, level with the score arm's \armScoreBal{}. The score
-still ranks better than the type does, so adding the type to the score is
-the largest single step in the table against the score arm: \armScoreAuc{} to
-\armTypeAuc{}. The threshold row reaches \thrAllAuc{} on its own, above the score
-tree, because a depth-\treeDepthWord{} tree quantises a continuous score into leaves; that is
-the anchor Section~\ref{sec:results-paired} returns to.
+A lookup on the target type alone, with no continuous feature at all, reaches
+\armTypeBal{} balanced accuracy. That is level with the score arm's \armScoreBal{}. The
+score still ranks better than the type does, so adding the type to the score is the
+largest single step in the table against the score arm, from \armScoreAuc{} to
+\armTypeAuc{} AUC. On its own, the threshold row reaches \thrAllAuc{}, above the score
+tree, because a depth-\treeDepthWord{} tree quantises a continuous score into leaves.
+Section~\ref{sec:results-paired} returns to that anchor.
 
-Neither the request features nor the remaining matcher outputs, added on top of score
-and type, move any metric by more than its fold spread. The \emph{score+request} row
-shows the cost of offering a fixed-capacity tree columns it cannot use: its
-\armScoreReqAuc{} AUC sits below the score arm alone. A single row therefore cannot
-show that a group contributes nothing, and the paired analysis on the scored target
-decides the claim.
+Added on top of score and type, neither the request features nor the remaining matcher
+outputs move any metric by more than its fold spread. The \emph{score+request} row
+shows the cost of giving a fixed-capacity tree columns it cannot use. Its
+\armScoreReqAuc{} AUC sits below the score arm alone. A single row cannot show that a
+group contributes nothing, so the paired analysis on the scored target decides the
+claim.
 
 \subsection{Scored target}
 \label{sec:results-scored}
 
-Table~\ref{tab:scored} repeats the comparison on the \nScored{} requests the
-matcher answered. The refusal confound is largely gone, so the figures here are
-predictions rather than definitions, with one trace of it left: \bandCount{} of those
-requests score below every correct request and are therefore certain failures for a
-second, weaker reason. Dropping them and repeating the contrasts leaves the request
-step where it was, \bandBal{} balanced accuracy and \bandAuc{} AUC, and only widens
-the AUC interval to $[\bandAucLo{}, \bandAucHi{}]$, a half-width of \bandAucHalf{}.
-The band does not carry the result. On that subset, however, the bound this paper can
-defend is \bandAucHi{} rather than \corrReqAucHi{}.
+Table~\ref{tab:scored} repeats the comparison on the \nScored{} requests the matcher
+answered. The refusal confound is largely gone, so the figures here are predictions and
+not definitions. One trace of it is left. \bandCount{} of those requests score below
+every correct request, so they are certain failures for a second, weaker reason.
+Repeating the contrasts without those requests leaves the request step where it was, at
+\bandBal{} balanced accuracy and \bandAuc{} AUC. Dropping them only widens the AUC
+interval to $[\bandAucLo{}, \bandAucHi{}]$, a half-width of \bandAucHalf{}. The band
+does not carry the result. On that subset, however, the bound we can defend is
+\bandAucHi{}, not \corrReqAucHi{}.
 
-\begin{table*}[t]
+\begin{table}[H]
   \centering
   \caption{The same arms on the \nScored{} requests the matcher answered
     (\baseScoredPct{} mislocalized). Same folds, depth, leaf size and weighting.}
   \label{tab:scored}
   \footnotesize
   \setlength{\tabcolsep}{5pt}
+  \resizebox{\columnwidth}{!}{%
   \begin{tabular}{lcccc}
     \toprule
     Arm & Accuracy & Bal. acc. & Macro F1 & ROC-AUC \\
@@ -111,30 +114,32 @@ defend is \bandAucHi{} rather than \corrReqAucHi{}.
     \midrule
     Threshold (one cut on the score) & \thrScoredAcc $\pm$ \thrScoredAccSd & \thrScoredBal $\pm$ \thrScoredBalSd & \thrScoredF $\pm$ \thrScoredFSd & \thrScoredAuc $\pm$ \thrScoredAucSd \\
     \bottomrule
-  \end{tabular}
-\end{table*}
+  \end{tabular}}
+\end{table}
 
-The ordering is the same: the type lookup reaches \sArmTypeOnlyBal{} balanced
-accuracy, adding the type to the score takes the tree from \sArmScoreAuc{} to
-\sArmTypeAuc{} AUC, and adding the request features leaves it at \sArmReqAuc{}.
+The ordering is the same. The type lookup reaches \sArmTypeOnlyBal{} balanced accuracy.
+Adding the type to the score takes the tree from \sArmScoreAuc{} to \sArmTypeAuc{}
+AUC, and adding the request features leaves it at \sArmReqAuc{}.
 
 \subsection{Paired differences}
 \label{sec:results-paired}
 
-Table~\ref{tab:paired} gives the paired differences on the scored target with the
-naive and corrected intervals of Section~\ref{sec:method-metrics}; the leave-one-
-application-out bootstrap is quoted beside them in the text, and a claim is bounded
-by the wider interval.
+Table~\ref{tab:paired} gives the paired differences on the scored target, with the naive
+and corrected intervals of Section~\ref{sec:method-metrics}. We quote the leave-one-
+application-out bootstrap beside them in the text, and a claim is bounded by the wider
+interval.
 
-\begin{table*}[t]
+\begin{table}[H]
   \centering
   \caption{Paired differences on the scored target, arm A minus arm B, with naive
     and Nadeau--Bengio corrected \ciLevel{} intervals over \nFoldsWord{} folds. The
-    naive confidence interval (CI) treats folds as independent and is optimistic. The last \nMetricsWord{} rows
+    naive confidence interval (CI), a range of values for the difference between the two arms
+    that the data cannot rule out at that level, treats folds as independent and is optimistic. The last \nMetricsWord{} rows
     compare the score+type tree against the threshold rule on the same folds.}
   \label{tab:paired}
   \footnotesize
   \setlength{\tabcolsep}{5pt}
+  \resizebox{\columnwidth}{!}{%
   \begin{tabular}{llccc}
     \toprule
     Comparison & Metric & $\Delta$ & Naive CI & Corrected CI \\
@@ -143,73 +148,76 @@ by the wider interval.
     \midrule
     \rowsTablePairedAnchor
     \bottomrule
-  \end{tabular}
-\end{table*}
+  \end{tabular}}
+\end{table}
 
 The type step is resolved against the score tree under both designs. Corrected,
-$\Delta$ balanced accuracy is $[\corrTypeBalLo{}, \corrTypeBalHi{}]$ and $\Delta$
-AUC is $[\corrTypeAucLo{}, \corrTypeAucHi{}]$, neither spanning zero. The
-application-level bootstrap, which resamples the \nApplications{} applications rather
-than the folds, gives $\Delta$ balanced accuracy \bootTypeBal{} with
-$[\bootTypeBalLo{}, \bootTypeBalHi{}]$ and $\Delta$ AUC \bootTypeAuc{} with
-$[\bootTypeAucLo{}, \bootTypeAucHi{}]$. The wider interval's lower end
-clears the $\eqMargin{}$ margin on \nTypeMarginMet{} of \nMetrics{} metrics. Excluding zero
-shows an effect; clearing the margin shows one of at least margin size. The same bootstrap run on the \nFoldsWord{}-fold
-predictions instead returns \oofTypeBal{} balanced accuracy and \oofTypeAuc{} AUC, so
-the spread between the three figures is the design and not the corpus. The size depends on
-the anchor. Against the depth-\treeDepthWord{} score tree the gain is the figure above;
-against the threshold floor the same model gains \gainThrBal{}
+$\Delta$ balanced accuracy is $[\corrTypeBalLo{}, \corrTypeBalHi{}]$ and $\Delta$ AUC
+is $[\corrTypeAucLo{}, \corrTypeAucHi{}]$. Neither spans zero. The application-level
+bootstrap resamples the \nApplications{} applications, not the folds. It gives $\Delta$
+balanced accuracy \bootTypeBal{} with $[\bootTypeBalLo{}, \bootTypeBalHi{}]$, and
+$\Delta$ AUC \bootTypeAuc{} with $[\bootTypeAucLo{}, \bootTypeAucHi{}]$. On the wider
+interval the lower end clears the $\eqMargin{}$ margin on \nTypeMarginMet{} of
+\nMetrics{} metrics. Excluding zero shows an effect, and clearing the margin shows one
+of at least margin size. Run on the \nFoldsWord{}-fold predictions instead, the same
+bootstrap returns \oofTypeBal{} balanced accuracy and \oofTypeAuc{} AUC. So the spread
+between the three figures comes from the design, not the data.
+
+The size depends on the anchor. Against the depth-\treeDepthWord{} score tree the gain
+is the figure above. Against the threshold floor, the same model gains \gainThrBal{}
 balanced accuracy, $[\gainThrBalLo{}, \gainThrBalHi{}]$, and \gainThrAuc{} AUC,
-$[\gainThrAucLo{}, \gainThrAucHi{}]$. Both intervals span zero, so the type's
-advantage is resolved against a tree that quantises the score and unresolved
-against the raw score itself. Part of what the annotation adds is what the tree
-lost.
+$[\gainThrAucLo{}, \gainThrAucHi{}]$. Both intervals span zero. So the type's advantage
+is resolved against a tree that quantises the score, and unresolved against the raw
+score itself. Part of what the annotation adds is what the tree lost.
 
-Under the rule in Section~\ref{sec:method-metrics} the wider of the two intervals
-decides, and on the request step it lies inside the pre-stated $\pm\eqMargin{}$ margin
-on \nReqMarginMet{} of \nMetrics{} metrics. Each interval in this paragraph is followed by how far
-its ends lie past the margin, negative where they stay inside. Corrected, $\Delta$ AUC is
-$[\corrReqAucLo{}, \corrReqAucHi{}]$, at \corrReqAucOverLo{} and \corrReqAucOverHi{};
-the bootstrap gives $[\bootReqAucLo{}, \bootReqAucHi{}]$, at \bootReqAucOverLo{} and
-\bootReqAucOverHi{}. What each design supports is a bound: no improvement larger than
-\corrReqAucHi{} on the \nFoldsWord{}-fold design, and none larger than \bootReqAucHi{} on the
-application-level one. On balanced accuracy the corrected interval is
-$[\corrReqBalLo{}, \corrReqBalHi{}]$, at \corrReqBalOverLo{} and \corrReqBalOverHi{},
-and the bootstrap $[\bootReqBalLo{}, \bootReqBalHi{}]$, at \bootReqBalOverLo{} and
-\bootReqBalOverHi{}. The wider of the two has a lower end of \wideReqBalLo{}: a
-possible drop, not the absence of one.
+Under the rule in Section~\ref{sec:method-metrics}, the wider of the two intervals
+decides. On the request step, it lies inside the pre-stated $\pm\eqMargin{}$ margin on
+\nReqMarginMet{} of \nMetrics{} metrics. Each interval in this paragraph is followed by
+how far its ends lie past the margin, negative where they stay inside. Corrected,
+$\Delta$ AUC is $[\corrReqAucLo{}, \corrReqAucHi{}]$, at \corrReqAucOverLo{} and
+\corrReqAucOverHi{}. By the bootstrap it is $[\bootReqAucLo{}, \bootReqAucHi{}]$, at
+\bootReqAucOverLo{} and \bootReqAucOverHi{}. Each design supports a bound: no
+improvement larger than \corrReqAucHi{} on the \nFoldsWord{}-fold design, and none
+larger than \bootReqAucHi{} on the application-level one. On balanced accuracy, the
+corrected interval is $[\corrReqBalLo{}, \corrReqBalHi{}]$, at \corrReqBalOverLo{} and
+\corrReqBalOverHi{}, and the bootstrap is $[\bootReqBalLo{}, \bootReqBalHi{}]$, at
+\bootReqBalOverLo{} and \bootReqBalOverHi{}. The wider of the two has a lower end of
+\wideReqBalLo{}. That is a possible drop, not the absence of one.
 
-The two designs disagree about the operating point. Corrected \nFoldsWord{}-fold, $\Delta$ balanced accuracy is
-$[\corrReqBalLo{}, \corrReqBalHi{}]$ around \dReqBal{}; the leave-one-application-out
-bootstrap gives \bootReqBal{} with $[\bootReqBalLo{}, \bootReqBalHi{}]$, a drop that
-excludes zero. Running the same bootstrap on the \nFoldsWord{}-fold out-of-fold predictions
-returns \oofReqBal{} with $[\oofReqBalLo{}, \oofReqBalHi{}]$, which reproduces the
-fold mean. The cause is therefore not how predictions are pooled but the models: a
-leave-one-application-out fit trains on \nLoaoTrainApps{} applications, a fold fit on
-\foldTrainApps{}, so the trees
-differ. With a single seed the paper cannot separate that from fold assignment
-entirely and does not claim to. Neither design shows a gain, and both agree on the
-ranking.
+The two designs disagree about the operating point. Corrected, on the \nFoldsWord{}-fold
+design, $\Delta$ balanced accuracy is $[\corrReqBalLo{}, \corrReqBalHi{}]$ around
+\dReqBal{}. Under leave-one-application-out, the bootstrap gives \bootReqBal{} with
+$[\bootReqBalLo{}, \bootReqBalHi{}]$, a drop that excludes zero. Running the same
+bootstrap on the \nFoldsWord{}-fold out-of-fold predictions returns \oofReqBal{} with
+$[\oofReqBalLo{}, \oofReqBalHi{}]$, and that reproduces the fold mean. So the cause is
+not how predictions are pooled. It is the models. A leave-one-application-out fit
+trains on \nLoaoTrainApps{} applications, and a fold fit on \foldTrainApps{}, so the
+trees differ. With a single seed we cannot separate that from fold assignment entirely,
+and we do not claim to. Neither design shows a gain, and both agree on the ranking.
 
 The annotation is not available at deployment. Without it, \emph{score+request} against
-\emph{score} gives a corrected
-$\Delta$ AUC of $[\corrDepAucLo{}, \corrDepAucHi{}]$ and a bootstrap one of
-$[\bootDepAucLo{}, \bootDepAucHi{}]$. The wider of the two reaches \wideDepAucLo{},
-so the deployable model may cost AUC as well as fail to gain it, and no
-equivalence claim rests on it. The bound above therefore
-applies only to a model that already has the type.
+\emph{score} gives a corrected $\Delta$ AUC of $[\corrDepAucLo{}, \corrDepAucHi{}]$ and a
+bootstrap one of $[\bootDepAucLo{}, \bootDepAucHi{}]$. The wider of the two reaches
+\wideDepAucLo{}, so the deployable model may cost AUC as well as fail to gain it, and no
+equivalence claim rests on it. The bound above applies only to a model that already has
+the type.
+
+\noindent\emph{Reflection.} The paired table is the part I kept rereading. The type result
+holds under both designs, while the request result shows no gain under either. The
+takeaway is that an interval excluding zero is not the same as a large effect, and an
+interval including zero is not the same as no effect. The margin is what tells us which
+of the two we can say.
 
 \subsection{The fitted tree}
 \label{sec:results-rules}
 
-Figure~\ref{fig:tree} prints the \emph{score+type+request} tree fitted once on the
-whole scored target, exactly as the learner reports it. Its first split is the
-target type. On text targets the score does the work: the lowest band fails, and the
-bands above it succeed unless a request column overrides them. On icon targets every
-leaf predicts failure except the one for Office applications whose score clears a
-cut.
+Figure~\ref{fig:tree} prints the \emph{score+type+request} tree, fitted once on the whole
+scored target, exactly as the learner reports it. Its first split is the target type.
+On text targets the score does the work. The lowest band fails, and the bands above it
+succeed unless a request column overrides them. On icon targets, every leaf predicts
+failure except the one for Office applications whose score clears a cut.
 
-\begin{figure}[t]
+\begin{figure}[!htb]
   \centering
   \scriptsize
   \input{config/tree-rules}
@@ -221,10 +229,14 @@ cut.
 \end{figure}
 
 The tree spends \nRequestSplits{} of its \nSplits{} splits on request columns, and
-\nInertRequestSplits{} of them change no prediction: every leaf beneath them predicts
+\nInertRequestSplits{} of them change no prediction. Every leaf beneath them predicts
 the same class, so they only re-weight leaf proportions. The \nDecisiveRequestSplits{}
 that do change a prediction are the OCR box count, a long instruction on a confident
-text match, and the Office group, and together they leave the paired differences at
+text match, and the Office group. Together they leave the paired differences at
 \dReqBal{} balanced accuracy and \dReqAuc{} AUC. A tree offered columns it cannot use
-still spends splits on them, so the paper reads neither split counts nor
-importances as a measure of what a feature is worth.
+still spends splits on them. So we read neither split counts nor importances as a
+measure of what a feature is worth.
+
+\noindent\emph{Reflection.} The request splits look busy on the page, but most of them
+change no prediction. The takeaway is that a split count tells you what the tree was
+offered, not what a feature is worth.
