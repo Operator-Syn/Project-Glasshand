@@ -1,23 +1,23 @@
 A text-anchored graphical user interface (GUI) grounding baseline answers an instruction
 by matching it against recognised text, so its failures are mechanical enough to be worth
-predicting. This paper asks which of the information available about a request actually
-predicts that failure, and answers it with a feature-group ablation in which the
-learner, the folds and the class weighting are held fixed. The corpus is the
-Windows subset of ScreenSpot-Pro: \nRequests{} requests over \nApplications{}
-applications, of which \nFailures{} are failures. \nRejected{} of those failures need
-no prediction at all. The matcher refuses a request when no candidate reaches its
-acceptance threshold, so every refused request scores at or below \rejMaxScore{} and every
-answered one at or above \refAnsMin{}, with no overlap. The question the refused requests
-cannot answer is put to the \nScored{} requests the matcher was willing to answer. There,
-adding the target-type annotation to the score moves the area under the receiver operating
-characteristic curve (AUC) by \dTypeAuc{} with a corrected interval of $[\corrTypeAucLo{}, \corrTypeAucHi{}]$, and adding
-every request feature moves it by \dReqAuc{} with
-$[\corrReqAucLo{}, \corrReqAucHi{}]$. The target type, an annotation rather
-than a request property, carries that gain against the score tree. Against the raw score
-the same gain is not resolved. Given the score and the target type, request
-metadata does not improve the ranking of a depth-\treeDepthWord{} tree. The intervals put
-any undetected improvement at no more than \corrReqAucHi{} AUC on a corrected
-\nFoldsWord{}-fold design and \bootReqAucHi{} on an application-level bootstrap.
-The two designs disagree on the operating point, not on the ranking. The predictable part
-of this baseline's failure is its own score and one annotation, and in this tree the request
-features add to neither.
+predicting. We ask which of the information available about a request actually predicts
+that failure. We answer it with a feature-group ablation in which the learner, the folds and
+the class weighting stay fixed. The dataset is the Windows subset of ScreenSpot-Pro. It
+has \nRequests{} requests over \nApplications{} applications, and \nFailures{} of them are
+failures. Of those, \nRejected{} need no prediction at all. A request is refused when no
+candidate reaches the matcher's acceptance threshold, so every refused request scores at or
+below \rejMaxScore{} and every answered one at or above \refAnsMin{}, with no overlap.
+Refused requests cannot answer our question, so we put it to the \nScored{} requests the
+matcher was willing to answer. There, adding the target-type annotation to the score moves
+the area under the receiver operating characteristic curve (AUC) by \dTypeAuc{}, with a
+corrected interval of $[\corrTypeAucLo{}, \corrTypeAucHi{}]$. AUC is a score from 0.5 for no
+better than chance to 1 for a perfect ranking of failing requests above succeeding ones.
+Adding every request feature moves it by \dReqAuc{}, with $[\corrReqAucLo{}, \corrReqAucHi{}]$.
+The target type carries the gain against the score tree, and it is an annotation, not a
+request property. Against the raw score the same gain is not resolved. Given the score and
+the target type, request metadata does not improve the ranking of a
+depth-\treeDepthWord{} tree. The intervals put any undetected improvement at no more than
+\corrReqAucHi{} AUC on a corrected \nFoldsWord{}-fold design and \bootReqAucHi{} on an
+application-level bootstrap. The two designs disagree on the operating point, not on the
+ranking. The predictable part of this baseline's failure is its own score and one
+annotation, and in this tree the request features add to neither.
