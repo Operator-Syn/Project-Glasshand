@@ -1,0 +1,31 @@
+% =============================================================================
+% config/metadata.tex -- identity of this paper.
+% -----------------------------------------------------------------------------
+% These calls write GLOBAL values on purpose: LaTeX closes a group at
+% \begin{document}, so a local assignment made here reads back empty later.
+%
+% The course code is unconfirmed. The EDA deck footer carries CSC 173; put the
+% code the Data Mining submission actually requires before the first submission.
+% =============================================================================
+
+% The title is also the PDF's Title field, where \num cannot run, so the request
+% count is \nRequestsText: the generated count as plain grouped digits.
+\papermeta{
+  course = {CSC 173 -- Data Mining},
+  title  = {What Predicts the Failure of a Text-Anchored GUI Grounding Baseline?
+            A Feature-Group Ablation on \nRequestsText{} Windows Requests},
+}
+
+% Front matter identity is written once per paper, so it stays literal LaTeX
+% rather than a function: there is no repetition to remove.
+\author{
+  \IEEEauthorblockN{John-Ronan S. Beira}
+  \IEEEauthorblockA{
+    \href{mailto:john-ronan.beira@g.msuiit.edu.ph}{john-ronan.beira@g.msuiit.edu.ph} /
+    \href{mailto:johnronanbeira100404@gmail.com}{johnronanbeira100404@gmail.com}
+  }
+}
+
+\keywords{GUI grounding, failure prediction, feature ablation, classification and
+  regression trees, interpretable models, grouped cross-validation, class imbalance,
+  ScreenSpot-Pro}
