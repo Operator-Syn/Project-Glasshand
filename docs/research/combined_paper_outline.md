@@ -1,9 +1,11 @@
 # Integrated Study Outline — GUI Grounding Outcomes and Failure Conditions
 
-**Status:** Draft — results filled from the full 1,020-request run. Prose, related work and
-tables still need revision. Numbers come from
+**Status:** Source, not target ([ADR 0011](../decisions/0011_data_mining_paper_scope.md)) — the
+integrated outline written before the papers split. The Data Mining paper as built is `tex/paper/`,
+and its analysis is the feature-group ablation in
+[ADR 0012](../decisions/0012_feature_group_ablation.md). Numbers here came from
 [`01-grounding-cart.ipynb`](../../notebooks/01-grounding-cart.ipynb) and
-`runs/grounding/results_summary.md`.
+`runs/grounding/results_summary.md`; the paper's own numbers are generated into `tex/paper/config/`.
 
 ## Working title
 
