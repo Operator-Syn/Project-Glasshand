@@ -1,0 +1,51 @@
+% =============================================================================
+% style/paper-setup.tex -- the venue recipe.
+% -----------------------------------------------------------------------------
+% Every package here earns its place. Change ONE at a time and rebuild; the
+% working preamble is the spec, and "improving" it is how a caption starts
+% printing the literal word "twocolumn".
+%
+% Deliberately absent:
+%   cite        -- incompatible with biblatex, and useless over a bib list
+%   hyphenat    -- cost is measurable (see references/ieee-house-style.md);
+%                  add it only if the author asks for no hyphenation
+% =============================================================================
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+
+\usepackage{amsmath, amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}       % \toprule/\midrule/\bottomrule, no vertical rules
+\usepackage{newtxtext, newtxmath}
+
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+
+\usepackage{svg}            % needs -shell-escape; writes svg-inkscape/
+\usepackage{xcolor}
+\usepackage{float}          % only for place=H; remove if no float uses it
+
+\usepackage{siunitx}        % \num, and S columns for decimal alignment
+\sisetup{
+  group-separator   = {,},  % IEEE: 18,000 not 18 000
+  group-minimum-digits = 4, % 100 stays 100; 1000 becomes 1,000
+  group-digits      = integer, % decimals stay whole: 0.0082, not 0.008,2
+  detect-all        = true,
+}
+
+\usepackage[none]{hyphenat}  % the author's choice: no hyphenation, measured
+\usepackage{microtype}       % protrusion buys back most of the loose lines
+
+\usepackage[hidelinks]{hyperref}
+
+\usepackage[backend=biber, style=ieee]{biblatex}
+\addbibresource{refs/refs.bib}
+
+% biblatex's default prints a bare "doi: 10.x/y", which is a number you retype
+% rather than a citation you can follow. Emit the full https://doi.org/ form,
+% which is how every entry in the original reference list was written.
+\DeclareFieldFormat{doi}{%
+  \ifhyperref
+    {\href{https://doi.org/#1}{\nolinkurl{https://doi.org/#1}}}
+    {\nolinkurl{https://doi.org/#1}}}
