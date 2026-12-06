@@ -8,10 +8,13 @@ then look good on another row from the same application.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Literal, Protocol, cast
 
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from numpy.typing import ArrayLike
+from sklearn.base import BaseEstimator
 from sklearn.compose import ColumnTransformer
 from sklearn.impute import SimpleImputer
 from sklearn.metrics import (
@@ -27,6 +30,29 @@ from sklearn.preprocessing import OneHotEncoder
 from sklearn.tree import DecisionTreeClassifier, export_text, plot_tree
 
 from isdm.dm.features import text_only
+from isdm.frames import column
+
+
+class MacroF1(Protocol):
+    """The slice of ``sklearn.metrics.f1_score``'s signature this module and baseline call.
+
+    scikit-learn ships no annotations, so basedpyright infers ``zero_division: str``
+    from the ``"warn"`` default; the documented parameter also takes 0.0, 1.0 and nan.
+    With ``average="macro"`` the function returns one float (a ``numpy.float64``).
+    """
+
+    def __call__(
+        self,
+        y_true: ArrayLike,
+        y_pred: ArrayLike,
+        *,
+        average: Literal["macro"],
+        zero_division: float,
+    ) -> float: ...
+
+
+# The cast restates f1_score's documented signature; it is the same function object.
+_f1_score = cast(MacroF1, f1_score)
 
 
 @dataclass
@@ -51,28 +77,35 @@ def _make_pipeline(
     seed: int,
     class_weight: str | None,
 ) -> Pipeline:
-    """Build the preprocessing + CART pipeline."""
-    categorical_pipeline = Pipeline(
-        [
-            ("impute", SimpleImputer(strategy="most_frequent")),
-            ("onehot", OneHotEncoder(handle_unknown="ignore", sparse_output=False)),
-        ]
-    )
+    """Build the preprocessing + CART pipeline.
+
+    The categorical branch is skipped when the feature set has no categorical
+    columns, which is what the score-only arm of the feature ablation needs: a
+    ``ColumnTransformer`` with an empty column list raises at fit time.
+    """
     numeric_pipeline = Pipeline([("impute", SimpleImputer(strategy="median"))])
-    preprocessing = ColumnTransformer(
-        [
-            ("cat", categorical_pipeline, categorical),
-            ("num", numeric_pipeline, numeric),
-        ],
-        remainder="drop",
-    )
+    transformers: list[tuple[str, Pipeline, list[str]]] = []
+    if categorical:
+        categorical_pipeline = Pipeline(
+            [
+                ("impute", SimpleImputer(strategy="most_frequent")),
+                ("onehot", OneHotEncoder(handle_unknown="ignore", sparse_output=False)),
+            ]
+        )
+        transformers.append(("cat", categorical_pipeline, categorical))
+    if numeric:
+        transformers.append(("num", numeric_pipeline, numeric))
+    preprocessing = ColumnTransformer(transformers, remainder="drop")
     tree = DecisionTreeClassifier(
         max_depth=max_depth,
         min_samples_leaf=min_samples_leaf,
         class_weight=class_weight,
         random_state=seed,
     )
-    return Pipeline([("prep", preprocessing), ("tree", tree)])
+    # An explicit element type: inferring one from the mixed literal fails against
+    # Pipeline's unannotated ``steps`` parameter.
+    steps: list[tuple[str, BaseEstimator]] = [("prep", preprocessing), ("tree", tree)]
+    return Pipeline(steps)
 
 
 def _feature_names(model: Pipeline) -> list[str]:
@@ -100,6 +133,60 @@ def grouped_folds(
     except ValueError:
         splitter = GroupKFold(n_splits=n_splits)
         return list(splitter.split(frame, frame[target], groups))
+
+
+def fit_and_predict(
+    frame: pd.DataFrame,
+    categorical: list[str],
+    numeric: list[str],
+    train_index,
+    test_index,
+    target: str = "failure",
+    max_depth: int | None = 4,
+    min_samples_leaf: int = 20,
+    seed: int = 42,
+    class_weight: str | None = "balanced",
+) -> tuple[np.ndarray, np.ndarray]:
+    """Fit the CART pipeline on one split and return test scores and predictions.
+
+    Exposed so that hold-out designs (leave-one-application-out, nested tuning)
+    reuse exactly the pipeline the cross-validated results use, instead of a copy
+    that can drift.
+
+    Args:
+        frame: feature table.
+        categorical: categorical columns.
+        numeric: numeric columns.
+        train_index: row positions for fitting.
+        test_index: row positions to predict.
+        target: binary target column.
+        max_depth: tree depth cap.
+        min_samples_leaf: minimum rows per leaf.
+        seed: random seed.
+        class_weight: class weighting.
+
+    Returns:
+        ``(scores, predictions)`` for the test rows. ``scores`` is the predicted
+        probability of the positive class, which is 1 for failure.
+    """
+    data = frame.copy()
+    for name in categorical:
+        data[name] = data[name].fillna("unknown").astype(str)
+    for name in numeric:
+        data[name] = pd.to_numeric(data[name], errors="coerce")
+
+    model = _make_pipeline(categorical, numeric, max_depth, min_samples_leaf, seed, class_weight)
+    x = data[categorical + numeric]
+    y = data[target].astype(int)
+    model.fit(x.iloc[train_index], y.iloc[train_index])
+
+    classes = list(getattr(model, "classes_", []))
+    if 1 in classes:
+        scores = model.predict_proba(x.iloc[test_index])[:, classes.index(1)]
+    else:
+        scores = np.zeros(len(test_index), dtype=float)
+    predictions = model.predict(x.iloc[test_index])
+    return np.asarray(scores, dtype=float), np.asarray(predictions, dtype=int)
 
 
 def evaluate_cart(
@@ -134,13 +221,13 @@ def evaluate_cart(
     """
     features = categorical + numeric
     data = frame.dropna(subset=[target, group_col]).copy()
-    for column in categorical:
-        data[column] = data[column].fillna("unknown").astype(str)
-    for column in numeric:
-        data[column] = pd.to_numeric(data[column], errors="coerce")
+    for name in categorical:
+        data[name] = data[name].fillna("unknown").astype(str)
+    for name in numeric:
+        data[name] = pd.to_numeric(data[name], errors="coerce")
 
     x = data[features]
-    y = data[target].astype(int)
+    y = column(data, target).astype(int)
     folds = grouped_folds(data, target, group_col, n_splits, seed)
 
     rows: list[dict[str, float | int]] = []
@@ -172,7 +259,7 @@ def evaluate_cart(
                 "n_test": len(test_index),
                 "accuracy": float(accuracy_score(y_test, predictions)),
                 "balanced_accuracy": float(balanced_accuracy_score(y_test, predictions)),
-                "f1_macro": float(f1_score(y_test, predictions, average="macro", zero_division=0)),
+                "f1_macro": float(_f1_score(y_test, predictions, average="macro", zero_division=0)),
                 "roc_auc": auc,
                 "tn": int(tn),
                 "fp": int(fp),
