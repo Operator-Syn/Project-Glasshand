@@ -1,0 +1,59 @@
+% =============================================================================
+% main.tex -- root document. Composition only: no packages, no layout, no prose.
+% -----------------------------------------------------------------------------
+% Order matters:
+%   1. class options (venue)
+%   2. style/paper-setup.tex   package set + IEEEtran fixups
+%   3. config/                  metadata and experiment constants (global writes)
+%   4. paper-api.sty            the authoring API content files call
+%   5. content/                 one file per section, prose + one-line calls
+% =============================================================================
+\documentclass[conference]{IEEEtran}
+
+\input{style/paper-setup}
+
+% The API lives at the root: a local .sty in a subdirectory makes \usepackage
+% warn that the requested name differs from the provided one, and silencing
+% that warning costs more than the tidiness of style/ is worth.
+\usepackage{paper-api}
+
+% The API must be loaded before any file that calls it: config/metadata uses
+% \papermeta and \keywords, which do not exist until the package is in scope.
+\input{config/metadata}
+\input{config/constants}
+\input{config/corpus-facts}
+
+% Table bodies are generated macros, not files to \input inside a tabular:
+% TeX's alignment scanner cannot read a file mid-alignment.
+\input{config/table-arms}
+\input{config/table-scored}
+\input{config/table-paired}
+
+% Artifact roots. Only the stem appears in a call; the path lives here.
+\figdir{../../runs/grounding/figs}
+
+\begin{document}
+\raggedbottom
+\papertitledecl
+\maketitle
+
+\begin{abstract}
+  \input{content/abstract}
+\end{abstract}
+
+\begin{IEEEkeywords}
+  \printkeywords
+\end{IEEEkeywords}
+
+\input{content/01-introduction}
+\input{content/02-related-work}
+\input{content/03-data}
+\input{content/04-method}
+\input{content/05-results}
+\input{content/06-discussion}
+\input{content/07-limitations}
+\input{content/08-conclusion}
+
+\printbibliography
+
+\end{document}
