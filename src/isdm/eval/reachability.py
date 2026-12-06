@@ -16,6 +16,7 @@ from pathlib import Path
 import pandas as pd
 
 from isdm.eval.harness import candidate_cache_path
+from isdm.frames import column
 
 
 def load_cached_candidates(
@@ -68,8 +69,22 @@ def candidate_reachability(
     rows: list[dict[str, object]] = []
     cache: dict[str, pd.DataFrame | None] = {}
 
-    for record in records.itertuples(index=False):
-        filename = record.img_filename
+    # A frame with no rows has no requests to check. Returning before the column lookups
+    # keeps an empty frame with no columns valid input, as it is for any zero-row frame.
+    if len(records) == 0:
+        return pd.DataFrame(rows)
+
+    for request_id, ui_type, label, filename, bbox_x1, bbox_y1, bbox_x2, bbox_y2 in zip(
+        column(records, "id"),
+        column(records, "ui_type"),
+        column(records, "label"),
+        column(records, "img_filename"),
+        column(records, "bbox_x1"),
+        column(records, "bbox_y1"),
+        column(records, "bbox_x2"),
+        column(records, "bbox_y2"),
+        strict=True,
+    ):
         if filename not in cache:
             cache[filename] = load_cached_candidates(cache_dir, filename, backend, tesseract_psm)
         candidates = cache[filename]
@@ -87,19 +102,19 @@ def candidate_reachability(
             centre_x = candidates["left"] + candidates["width"] / 2
             centre_y = candidates["top"] + candidates["height"] / 2
             inside = (
-                (centre_x >= record.bbox_x1)
-                & (centre_x <= record.bbox_x2)
-                & (centre_y >= record.bbox_y1)
-                & (centre_y <= record.bbox_y2)
+                (centre_x >= bbox_x1)
+                & (centre_x <= bbox_x2)
+                & (centre_y >= bbox_y1)
+                & (centre_y <= bbox_y2)
             )
             reachable = bool(inside.any())
             n_candidates = int(len(candidates))
 
         rows.append(
             {
-                "id": record.id,
-                "ui_type": record.ui_type,
-                "label": record.label,
+                "id": request_id,
+                "ui_type": ui_type,
+                "label": label,
                 "n_candidates": n_candidates,
                 "reachable": reachable,
             }
