@@ -460,7 +460,7 @@
       "name": "Query Block",
       "kind": "custom",
       "description": "A research question presented as a terminal query.",
-      "html": "<article class=\"ds-query\"><header><b>RQ1 / Grounding</b><span>Perception</span></header><p>&gt; How accurately can a model-agnostic, vision-only pipeline ground natural-language instructions to GUI targets?</p></article>",
+      "html": "<article class=\"ds-query\"><header><b>Research question</b><span>Grounding and failure conditions</span></header><p>Measure point-in-box outcomes for each request, then use those same records to examine failure conditions, scoring every CART arm on applications held out of its training folds.</p></article>",
       "css": ".ds-query{border:1px solid var(--line,#1f3a29);background:rgba(7,16,10,.78);padding:16px 18px;color:var(--body,#c7d5c9)}.ds-query header{display:flex;justify-content:space-between;gap:16px;margin-bottom:7px;font:500 10px/1.4 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--muted,#7f9a86)}.ds-query header b{color:var(--amber,#ffb000);font-weight:500}.ds-query p{margin:0;font:400 16px/1.6 'JetBrains Mono',monospace}.ds-query p::before{content:'> ';color:var(--phosphor,#8aff5a);animation:promptBlink 1.8s steps(2,end) infinite}"
     },
     {
