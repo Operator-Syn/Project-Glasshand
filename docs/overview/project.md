@@ -30,7 +30,7 @@ The live capture, action, verification, and model-integration capabilities in th
 
 ## Research Framing
 
-The study follows one request-level evidence path: score whether the baseline grounds each instructed target, then examine the same records for conditions associated with failure and test whether those conditions generalize across applications. It is one question, one corpus, and one narrative; course-specific mapping is kept in internal subject notes, not in project-facing materials. See [ADR 0010](../decisions/0010_integrated_study_narrative.md).
+The study follows one request-level evidence path: score whether the baseline grounds each instructed target, then examine the same records for conditions associated with failure, with every classification and regression tree (CART) arm scored on applications held out of its training folds. It is one question and one corpus, and this repository is the Data Mining submission; the computer-vision study is handled separately. See [Architecture Decision Record (ADR) 0011](../decisions/0011_data_mining_paper_scope.md) for the scope and [ADR 0012](../decisions/0012_feature_group_ablation.md) for the analysis design.
 
 ## Scope
 
