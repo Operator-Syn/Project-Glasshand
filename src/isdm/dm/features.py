@@ -11,10 +11,12 @@ from __future__ import annotations
 import json
 import re
 from pathlib import Path
+from typing import cast
 
 import numpy as np
 import pandas as pd
 
+from isdm.frames import column, numeric_column
 from isdm.grounding.match import POSITION_TERMS, normalize_text
 
 CATEGORICAL_FEATURES = ["ui_type", "application", "group"]
@@ -61,22 +63,27 @@ def add_request_features(records: pd.DataFrame) -> pd.DataFrame:
     """Add instruction, geometry and screen features to a record table."""
     frame = records.copy()
     if "label" in frame:
-        frame = frame[frame["label"] != "error"].copy()
+        # A boolean Series mask selects rows, so the result is always a DataFrame;
+        # pandas annotates ``__getitem__`` for every key kind, hence the cast.
+        frame = cast(pd.DataFrame, frame[column(frame, "label") != "error"]).copy()
 
-    frame["instruction"] = frame["instruction"].astype(str)
+    frame["instruction"] = column(frame, "instruction").astype(str)
     if "instruction_cn" not in frame:
         frame["instruction_cn"] = ""
-    frame["instruction_cn"] = frame["instruction_cn"].fillna("").astype(str)
-    frame["instruction_chars"] = frame["instruction"].str.len()
-    frame["instruction_cn_chars"] = frame["instruction_cn"].str.len()
-    frame["instruction_words"] = frame["instruction"].str.split().str.len()
+    frame["instruction_cn"] = column(frame, "instruction_cn").fillna("").astype(str)
+    frame["instruction_chars"] = column(frame, "instruction").str.len()
+    frame["instruction_cn_chars"] = column(frame, "instruction_cn").str.len()
+    frame["instruction_words"] = column(frame, "instruction").str.split().str.len()
     if "matched_language" not in frame:
         frame["matched_language"] = "none"
-    frame["matched_language"] = frame["matched_language"].fillna("none").astype(str)
+    frame["matched_language"] = column(frame, "matched_language").fillna("none").astype(str)
     frame["mentions_position"] = (
-        frame["instruction"].str.lower().str.contains(_POSITION_PATTERN, regex=True).astype(int)
+        column(frame, "instruction")
+        .str.lower()
+        .str.contains(_POSITION_PATTERN, regex=True)
+        .astype(int)
     )
-    application_text = frame["application"].astype(str).str.replace("_", " ", regex=False)
+    application_text = column(frame, "application").astype(str).str.replace("_", " ", regex=False)
     frame["mentions_application"] = [
         int(normalize_text(app) in normalize_text(instruction))
         for app, instruction in zip(application_text, frame["instruction"], strict=True)
@@ -89,7 +96,7 @@ def add_request_features(records: pd.DataFrame) -> pd.DataFrame:
     frame["bbox_h"] = frame["bbox_y2"] - frame["bbox_y1"]
     frame["bbox_w_pct"] = frame["bbox_w"] / frame["img_size_w"] * 100
     frame["bbox_h_pct"] = frame["bbox_h"] / frame["img_size_h"] * 100
-    frame["bbox_aspect"] = frame["bbox_w"] / frame["bbox_h"].replace(0, np.nan)
+    frame["bbox_aspect"] = frame["bbox_w"] / column(frame, "bbox_h").replace(0, np.nan)
     frame["target_area_pct"] = (
         frame["bbox_w"] * frame["bbox_h"] / (frame["img_size_w"] * frame["img_size_h"]) * 100
     )
@@ -103,7 +110,7 @@ def add_request_features(records: pd.DataFrame) -> pd.DataFrame:
     ).min(axis=1)
     frame["edge_distance_pct"] = edge_gaps / frame[["img_size_w", "img_size_h"]].min(axis=1) * 100
 
-    for column in (
+    for name in (
         "score",
         "score_en",
         "score_zh",
@@ -111,19 +118,19 @@ def add_request_features(records: pd.DataFrame) -> pd.DataFrame:
         "score_margin",
         "candidate_conf",
     ):
-        if column not in frame:
-            frame[column] = 0.0
-        frame[column] = pd.to_numeric(frame[column], errors="coerce").fillna(0.0)
-    for column in (
+        if name not in frame:
+            frame[name] = 0.0
+        frame[name] = numeric_column(frame, name, errors="coerce").fillna(0.0)
+    for name in (
         "ocr_words",
         "ocr_boxes",
         "n_candidates",
         "candidate_n_words",
         "candidate_text_len",
     ):
-        if column not in frame:
-            frame[column] = 0
-        frame[column] = pd.to_numeric(frame[column], errors="coerce").fillna(0).astype(int)
+        if name not in frame:
+            frame[name] = 0
+        frame[name] = numeric_column(frame, name, errors="coerce").fillna(0).astype(int)
 
     frame["failure"] = (frame["label"] != "correct").astype(int)
     frame["correct"] = 1 - frame["failure"]
@@ -154,4 +161,5 @@ def model_frame(
 
 def text_only(frame: pd.DataFrame) -> pd.DataFrame:
     """Return the text-target subset, where OCR has a chance to succeed."""
-    return frame[frame["ui_type"] == "text"].copy()
+    # A boolean Series mask selects rows, so the result is always a DataFrame.
+    return cast(pd.DataFrame, frame[column(frame, "ui_type") == "text"]).copy()
