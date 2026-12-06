@@ -21,6 +21,7 @@ from __future__ import annotations
 import math
 import sys
 from pathlib import Path
+from typing import cast
 
 import matplotlib
 
@@ -37,6 +38,7 @@ OUT = Path(__file__).resolve().parents[1] / "assets" / "figs"
 
 sys.path.insert(0, str(ROOT / "src"))
 from isdm.eda import features  # noqa: E402
+from isdm.frames import column  # noqa: E402
 
 # Deck palette, inherited from presentation/tokens.css: CRT glass, phosphor for
 # measured values, dim phosphor for bulk marks, amber for a limit or a blocked claim.
@@ -80,44 +82,55 @@ def load() -> pd.DataFrame:
 
 def check(frame: pd.DataFrame) -> None:
     """Assert every number the deck prints. Raise on the first disagreement."""
-    area = frame["target_area_pct"]
-    icon = frame[frame["ui_type"] == "icon"]["target_area_pct"].median()
-    text = frame[frame["ui_type"] == "text"]["target_area_pct"].median()
-    apps = frame.groupby("application")["target_area_pct"].median()
-    words = frame["instruction_words"]
-    strings = frame["instruction"].value_counts()
+    area = column(frame, "target_area_pct")
+    ui_type = column(frame, "ui_type")
+    group = column(frame, "group")
+    width = column(frame, "img_size_w")
+    height = column(frame, "img_size_h")
+    # A boolean mask on a Series selects a Series; pandas annotates the selection more
+    # broadly (an ndarray too), which the cast narrows.
+    icon = cast(pd.Series, area[ui_type == "icon"]).median()
+    text = cast(pd.Series, area[ui_type == "text"]).median()
+    # One column grouped by application reduces to a Series; pandas annotates the column
+    # selection as a Series or a DataFrame group-by, which the cast narrows.
+    apps = cast(pd.Series, frame.groupby("application")["target_area_pct"].median())
+    resolutions_per_app = cast(pd.Series, frame.groupby("application")["img_size_w"].nunique())
+    words = column(frame, "instruction_words")
+    strings = column(frame, "instruction").value_counts()
+    # A Series reduces to one scalar; pandas annotates skew for DataFrames too (a Series).
+    skew = cast(float, area.skew())
 
     checks = [
         ("requests", len(frame), 1020),
-        ("applications", frame["application"].nunique(), 17),
-        ("groups", frame["group"].nunique(), 6),
+        ("applications", column(frame, "application").nunique(), 17),
+        ("groups", group.nunique(), 6),
         ("median area", round(area.median(), 4), 0.0382),
         ("area p25", round(area.quantile(0.25), 3), 0.014),
         ("area p75", round(area.quantile(0.75), 3), 0.081),
         ("area min", round(area.min(), 4), 0.0021),
         ("area max", round(area.max(), 2), 4.73),
-        ("area skew", round(area.skew(), 1), 20.3),
+        ("area skew", round(skew, 1), 20.3),
         ("icon median", round(icon, 4), 0.0144),
         ("text median", round(text, 4), 0.0684),
         ("type ratio", round(text / icon, 1), 4.7),
-        ("icon count", int((frame["ui_type"] == "icon").sum()), 398),
-        ("creative", int((frame["group"] == "Creative").sum()), 297),
-        ("dev", int((frame["group"] == "Dev").sum()), 45),
+        ("icon count", int((ui_type == "icon").sum()), 398),
+        ("creative", int((group == "Creative").sum()), 297),
+        ("dev", int((group == "Dev").sum()), 45),
         ("app ratio", round(apps.max() / apps.min(), 1), 11.8),
         ("app min", round(apps.min(), 4), 0.0067),
         ("app max", round(apps.max(), 4), 0.0783),
         (
             "single-resolution apps",
-            int((frame.groupby("application")["img_size_w"].nunique() == 1).sum()),
+            int((resolutions_per_app == 1).sum()),
             15,
         ),
         (
             "requests at 1920x1080",
-            int(((frame["img_size_w"] == 1920) & (frame["img_size_h"] == 1080)).sum()),
+            int(((width == 1920) & (height == 1080)).sum()),
             19,
         ),
         ("median words", int(words.median()), 4),
-        ("median chars", int(frame["instruction_chars"].median()), 20),
+        ("median chars", int(column(frame, "instruction_chars").median()), 20),
         ("reused strings", int((strings > 1).sum()), 25),
         ("requests in reused strings", int(strings[strings > 1].sum()), 60),
     ]
@@ -144,7 +157,7 @@ def area_histogram(frame: pd.DataFrame) -> None:
     so the mean is not a useful summary. Bars are counts per log bin; the median line
     and the shaded IQR band sit on the same axis as those counts.
     """
-    values = frame["target_area_pct"].dropna()
+    values = column(frame, "target_area_pct").dropna()
     bins = np.logspace(math.log10(values.min()) - 0.05, math.log10(values.max()) + 0.05, 58)
 
     fig, ax = plt.subplots(figsize=(9.4, 2.5))
@@ -201,10 +214,13 @@ def type_boxes(frame: pd.DataFrame) -> None:
     values are printed at the row ends so the 4.7x gap is readable without a legend.
     """
     groups = [("text", INK), ("icon", TEAL)]
+    area = column(frame, "target_area_pct")
+    ui_type = column(frame, "ui_type")
     fig, ax = plt.subplots(figsize=(9.4, 2.2))
 
     for row, (kind, colour) in enumerate(groups):
-        values = frame[frame["ui_type"] == kind]["target_area_pct"].dropna()
+        # A boolean mask on a Series selects a Series; the cast narrows pandas' annotation.
+        values = cast(pd.Series, area[ui_type == kind]).dropna()
         q1, med, q3 = values.quantile([0.25, 0.5, 0.75])
         lo, hi = values.quantile([0.05, 0.95])
         y = 1 - row
@@ -273,8 +289,8 @@ def application_dots(frame: pd.DataFrame) -> None:
 
     left.hlines(y, 0.005, stats["median"], color=RULE, linewidth=0.9)
     left.scatter(stats["median"], y, s=46, color=INK, zorder=3)
-    peak = stats["median"].idxmax()
-    low = stats["median"].idxmin()
+    peak = column(stats, "median").idxmax()
+    low = column(stats, "median").idxmin()
     for name in (peak, low):
         left.scatter(
             [stats.loc[name, "median"]],
@@ -287,7 +303,7 @@ def application_dots(frame: pd.DataFrame) -> None:
         left.text(
             0.0048,
             i,
-            name.replace("_", " "),
+            str(name).replace("_", " "),
             ha="right",
             va="center",
             fontsize=9.5,
@@ -370,15 +386,15 @@ def instruction_bars(frame: pd.DataFrame) -> None:
     Instructions cluster at 3–5 words. The median line makes the 4-word summary
     visible; a few long instructions stretch the tail without changing it.
     """
-    counts = frame["instruction_words"].value_counts().sort_index()
+    counts = column(frame, "instruction_words").value_counts().sort_index()
     fig, ax = plt.subplots(figsize=(9.4, 2.2))
     colours = [INK if value == 4 else TEAL for value in counts.index]
-    ax.bar(counts.index, counts.values, width=0.62, color=colours, alpha=1.0, linewidth=0)
-    for x, value in counts.items():
+    ax.bar(counts.index, counts.to_numpy(), width=0.62, color=colours, alpha=1.0, linewidth=0)
+    for x, value in zip(counts.index.tolist(), counts.tolist(), strict=True):
         ax.text(x, value + 6, f"{value}", ha="center", fontsize=9.5, color=INK_SOFT)
 
     ax.set_xticks(list(counts.index))
-    ax.set_xlim(0.2, counts.index.max() + 0.8)
+    ax.set_xlim(0.2, counts.index.to_numpy().max() + 0.8)
     ax.set_ylim(0, counts.max() * 1.18)
     ax.set_xlabel("words per instruction")
     ax.set_ylabel("requests")
