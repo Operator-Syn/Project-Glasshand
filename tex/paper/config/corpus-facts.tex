@@ -1,0 +1,14 @@
+% =============================================================================
+% config/corpus-facts.tex -- corpus facts that do not come from the grounding run.
+% -----------------------------------------------------------------------------
+% Everything derivable from runs/grounding/records_all.jsonl, and every analysis
+% setting from src/isdm/dm/inference.py that the paper prints (fold count, tree
+% depth, minimum leaf size, fold seed, bootstrap draws, equivalence margin), is
+% generated into config/constants.tex by
+% scripts/export_paper_constants.py. What remains here comes from the EDA notebook
+% and is edited by hand only when that notebook's result changes.
+% =============================================================================
+
+% --- corpus composition (EDA notebook, section 3) -------------------------
+\newcommand{\nDuplicatePairs}{\num{14}}
+\newcommand{\nDistinctContents}{\num{1006}}
