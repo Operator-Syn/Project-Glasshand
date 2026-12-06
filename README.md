@@ -1,19 +1,19 @@
 # GUI Grounding and Failure Analysis for Desktop Automation
 
-Research project evaluating a text-anchored OCR grounding baseline on the ScreenSpot-Pro
+Research project evaluating a text-anchored optical character recognition (OCR) grounding baseline on the ScreenSpot-Pro
 Windows corpus, and analyzing the request conditions associated with its failures.
 
 **Status:** Research foundation — a uv-backed notebook workspace, an EDA of the ScreenSpot-Pro
-Windows corpus, and a static OCR grounding analysis with CART-based failure analysis on the full
+Windows corpus, and a static OCR grounding analysis with classification and regression tree (CART) failure analysis on the full
 1,020-request corpus. Live capture, desktop execution, closed-loop verification, and model
 integration remain unimplemented.
 
 ## Research Focus
 
-This is one study of GUI grounding: evaluate how a text-anchored baseline locates instructed
+This is one study of graphical user interface (GUI) grounding: evaluate how a text-anchored baseline locates instructed
 targets in Windows screenshots, then use the same request-level outcomes to examine and predict
 when grounding fails. The corpus, measurements, and failure analysis form one continuous account;
-course-specific mapping stays in internal notes (see [ADR 0010](docs/decisions/0010_integrated_study_narrative.md)).
+the paper is its Data Mining part ([Architecture Decision Record (ADR) 0011](docs/decisions/0011_data_mining_paper_scope.md)), a feature-group ablation over those outcomes ([ADR 0012](docs/decisions/0012_feature_group_ablation.md)).
 
 The scope is one baseline adapter and an evaluation harness, not a model-agnostic framework.
 
@@ -23,7 +23,8 @@ The scope is one baseline adapter and an evaluation harness, not a model-agnosti
 |---|---|---|
 | `src/isdm/` | Notebook-support package: paths, environment, dataset fetch, EDA, OCR grounding baseline, evaluation harness, and CART failure models | Implemented |
 | `notebooks/` | Jupyter workspace managed by `uv`: environment check, ScreenSpot-Pro EDA, and the integrated grounding and failure analysis | Implemented |
-| `tests/` | Automated tests for the package and for notebook/module sync | 28 passing |
+| `tex/paper/` | The paper: `make` builds it, `make check` verifies labels, references and citations | Drafted |
+| `tests/` | Automated tests for the package, the ablation and the inference the paper reports | Implemented; `uv run pytest -q` |
 | `scripts/` | Run and summarise the grounding evaluation; notebook and git-hook setup | Implemented |
 | `runs/` | Executed notebooks, request records, result tables and figures for every reported number | Generated locally, git-ignored |
 | `data/` | ScreenSpot-Pro Windows benchmark (downloaded, never committed) | Git-ignored |
@@ -50,8 +51,8 @@ validates both decks and publishes them to one site; see
 uv sync                                              # create the environment
 uv run python scripts/setup_git_hooks.py             # enable the committed pre-commit hook
 uv run python scripts/setup_notebook_filters.py      # route notebooks through the output stripper
-uv run python scripts/fetch_literature.py            # download the 63 reference PDFs (git-ignored)
-uv run pytest -q                                     # 28 tests
+uv run python scripts/fetch_literature.py            # download the PDFs in docs/literature/manifest.tsv (git-ignored)
+uv run pytest -q                                     # run the test suite
 ```
 
 The reference PDFs are git-ignored because they are large binaries under mixed licences.
