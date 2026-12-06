@@ -2,7 +2,10 @@
 
 The abstract is read on its own, so an acronym it uses must be expanded there; the body
 (sections 1 to 8) must expand it again at its own first use. The title uses GUI, so the
-abstract must use and expand it (read from ``config/metadata.tex``). A second test fails on
+abstract must use and expand it (read from ``config/metadata.tex``). The expansion alone
+does not say what the quantity is, so the sentence holding each first expansion, or the very
+next sentence, must also hold a keyword for what the name means and one for what the quantity
+does in this paper (``GLOSS``). A further test fails on
 any all-capital word, plural or not, in the content or in ``metadata.tex`` that is neither in
 the table nor on a short allowlist.
 ``PAPER_CONTENT`` and ``PAPER_METADATA`` point the test at another copy of
@@ -30,6 +33,18 @@ ACRONYMS = {
     "SHAP": "Shapley additive explanations",
     "CI": "confidence interval",
     "macro F1": "macro-averaged F1 score",
+}
+# Acronym -> (keywords for what the name means, keywords for what it does here). One of each
+# must appear after the first expansion, in its sentence or the next. GUI has none: its expansion
+# already says what it is. Keywords are words a bare expansion would not bring with it.
+GLOSS = {
+    "AUC": (("score",), ("chance",)),
+    "ROC": (("plots",), ("wrongly",)),
+    "CART": (("decision tree",), ("splitting",)),
+    "OCR": (("reads",), ("screenshot",)),
+    "SHAP": (("game",), ("credit",)),
+    "CI": (("range",), ("difference",)),
+    "macro F1": (("averages",), ("equally",)),
 }
 # All-capital words that are not acronyms to expand, each with the reason. CSC is the course
 # code in the title block. TABLE and the roman numerals are generated, not typed.
@@ -83,6 +98,33 @@ def test_first_use_is_expanded(acronym: str, part: str) -> None:
     context = text[max(0, first.start() - 60) : first.end() + 20]
     assert first.group("full"), f"{part}: first {acronym} is bare: ...{context}..."
     assert len(re.findall(full, text, re.IGNORECASE)) == 1, f"{part}: {acronym} expanded twice"
+
+
+# A sentence ends at . ! or ? followed by white space and a capital. A number such as 0.5 has no
+# white space after its stop, and "al.\ " (a control space) has a backslash, so neither splits.
+SENTENCE_END = re.compile(r"(?<=[.!?])\s+(?=[A-Z])")
+
+
+@pytest.mark.parametrize("part", ["abstract", "body"])
+@pytest.mark.parametrize("acronym", list(GLOSS))
+def test_first_expansion_is_glossed(acronym: str, part: str) -> None:
+    """The plain meaning sits in the sentence with the first expansion or the next one."""
+    # Algorithm: find the first full expansion "expansion (ACRONYM)" in the part. If there is
+    # none the acronym is not used there. Otherwise take the prose from the expansion to the end
+    # of the next sentence and require a keyword for the name's meaning and one for its use.
+    text = PARTS[part]
+    full = rf"{re.escape(ACRONYMS[acronym])}\s*\({re.escape(acronym)}\)"
+    found = re.search(full, text, re.IGNORECASE)
+    if found is None:
+        return
+    ends = [m.start() for m in SENTENCE_END.finditer(text) if m.start() > found.end()]
+    window = text[found.end() : ends[1] if len(ends) > 1 else len(text)]
+    meaning, use = GLOSS[acronym]
+    for label, words in (("what the name means", meaning), ("what it does here", use)):
+        assert any(re.search(rf"\b{re.escape(w)}", window, re.IGNORECASE) for w in words), (
+            f"{part}: {acronym} is expanded but not glossed in its sentence or the next "
+            f"({label}: none of {words}): ...{window[:200]}..."
+        )
 
 
 def _prose(path: pathlib.Path) -> str:
