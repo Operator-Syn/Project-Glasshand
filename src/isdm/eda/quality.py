@@ -14,12 +14,24 @@ from __future__ import annotations
 import json
 from collections.abc import Iterable
 from pathlib import Path
+from typing import Any, cast
 
 import numpy as np
 import pandas as pd
 
 # Columns that identify a request rather than measure it.
 ID_COLUMNS = ("id", "img_filename")
+
+
+def _column(frame: pd.DataFrame, name: str) -> pd.Series:
+    """``frame[name]``, typed as the Series it is.
+
+    pandas annotates ``DataFrame.__getitem__`` as returning a Series or a DataFrame,
+    because a list key or a label repeated in the columns selects a frame. The tables
+    checked here have unique column labels, so one label selects a Series; the cast
+    states that, and changes nothing at run time.
+    """
+    return cast(pd.Series, frame[name])
 
 
 def requests_vs_annotations(frame: pd.DataFrame, annotation_dir: Path) -> pd.DataFrame:
@@ -65,7 +77,7 @@ def requests_vs_annotations(frame: pd.DataFrame, annotation_dir: Path) -> pd.Dat
         "bbox_y2",
     )
 
-    def values(record: dict) -> tuple[str, ...]:
+    def values(record: dict[str, Any]) -> tuple[str, ...]:
         """Flatten a raw JSON record into the merged table's 14-field comparison key."""
         flattened = {key: record[key] for key in columns[:8]}
         flattened.update(
@@ -217,9 +229,9 @@ def bbox_violations(frame: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     screen edge. Collapsing them into one "invalid boxes" number would hide which repair
     is needed.
     """
-    x1, y1 = frame["bbox_x1"], frame["bbox_y1"]
-    x2, y2 = frame["bbox_x2"], frame["bbox_y2"]
-    width, height = frame["img_size_w"], frame["img_size_h"]
+    x1, y1 = _column(frame, "bbox_x1"), _column(frame, "bbox_y1")
+    x2, y2 = _column(frame, "bbox_x2"), _column(frame, "bbox_y2")
+    width, height = _column(frame, "img_size_w"), _column(frame, "img_size_h")
 
     counts = pd.Series(
         {
@@ -234,7 +246,9 @@ def bbox_violations(frame: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
         name="rows affected",
     )
 
-    offending = frame[(x1 < 0) | (y1 < 0) | (x2 > width) | (y2 > height)]
+    # A boolean Series mask selects rows, so the result is always a DataFrame; pandas
+    # annotates ``__getitem__`` for every key kind, hence the cast.
+    offending = cast(pd.DataFrame, frame[(x1 < 0) | (y1 < 0) | (x2 > width) | (y2 > height)])
     return counts.to_frame(), offending
 
 
@@ -270,7 +284,7 @@ def outlier_summary(frame: pd.DataFrame, columns: tuple[str, ...]) -> pd.DataFra
     """
     rows = []
     for column in columns:
-        mask, lower, upper = iqr_flags(frame[column])
+        mask, lower, upper = iqr_flags(_column(frame, column))
         rows.append(
             {
                 "column": column,
@@ -349,12 +363,13 @@ def size_mismatch(joined: pd.DataFrame) -> pd.DataFrame:
     Returns:
         The offending rows, empty when every file matches its annotation.
     """
-    width_differs = joined["file_w"] != joined["img_size_w"]
-    height_differs = joined["file_h"] != joined["img_size_h"]
-    return joined[width_differs | height_differs]
+    width_differs = _column(joined, "file_w") != _column(joined, "img_size_w")
+    height_differs = _column(joined, "file_h") != _column(joined, "img_size_h")
+    # A boolean Series mask selects rows, so the result is always a DataFrame.
+    return cast(pd.DataFrame, joined[width_differs | height_differs])
 
 
-def average_hash(path: Path, size: int = 8) -> int:
+def average_hash(path: Path, size: int = 8) -> np.uint64:
     """Return a 64-bit average hash of an image.
 
     Args:
@@ -425,8 +440,10 @@ def byte_duplicates(files: Iterable[str], image_root: Path) -> pd.DataFrame:
     """
     records = [(name, file_sha256(image_root / name)) for name in files]
     table = pd.DataFrame(records, columns=["img_filename", "sha256"])
-    group_sizes = table["sha256"].map(table["sha256"].value_counts())
-    duplicated = table[group_sizes > 1].copy()
+    digests = _column(table, "sha256")
+    group_sizes = digests.map(digests.value_counts())
+    # A boolean Series mask selects rows, so the result is always a DataFrame.
+    duplicated = cast(pd.DataFrame, table[group_sizes > 1]).copy()
     duplicated["group_size"] = group_sizes[group_sizes > 1]
     return duplicated.sort_values(["sha256", "img_filename"]).reset_index(drop=True)
 
