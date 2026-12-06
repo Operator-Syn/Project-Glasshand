@@ -1,18 +1,40 @@
 """Figures for the grounding + CART analysis.
 
-Each function returns a Figure and renders nothing, so the notebook owns display.
+Each ``plot_*`` function returns a Figure and renders nothing, so the notebook owns display.
+The notebook displays every figure through :func:`show`, which attaches alternative text to
+the PNG output; HTML exports read it from the output metadata.
 """
 
 from __future__ import annotations
 
+from typing import cast
+
 import matplotlib.pyplot as plt
 import pandas as pd
 import seaborn as sns
+from IPython.display import display
 
 from isdm.dm.cart import CartResult
 from isdm.dm.summary import accuracy_by, label_counts
+from isdm.frames import column
 
 PALETTE = {"correct": "#4c956c", "mislocalized": "#e09f3e", "not_found": "#9e2a2b"}
+
+
+def show(figure: plt.Figure, alt: str) -> None:
+    """Display a figure inline with alternative text, then close it.
+
+    Why not ``plt.show()``: the inline backend publishes the PNG with no ``alt``, so an HTML
+    export has nothing to describe the image with. The text has to travel on the output
+    itself, because committed notebooks are stripped and outputs only exist once a cell runs.
+
+    Args:
+        figure: the figure to display.
+        alt: plain-language description of what the figure shows.
+    """
+    display(figure, metadata={"image/png": {"alt": alt}})
+    # Closing keeps the inline backend's end-of-cell flush from publishing it a second time.
+    plt.close(figure)
 
 
 def plot_label_counts(records: pd.DataFrame) -> plt.Figure:
@@ -44,11 +66,14 @@ def plot_accuracy_by_application(records: pd.DataFrame) -> plt.Figure:
     axis.set_xlabel("Point-in-box accuracy (%)")
     axis.set_ylabel("Application")
     axis.set_xlim(0, 100)
-    for position, (_, row) in enumerate(table.iterrows()):
+    # tolist() yields Python scalars; the annotations state the dtypes accuracy_by builds.
+    accuracy: list[float] = column(table, "accuracy").tolist()
+    counts: list[int] = column(table, "n").tolist()
+    for position, (share, count) in enumerate(zip(accuracy, counts, strict=True)):
         axis.text(
-            row["accuracy"] * 100 + 1,
+            share * 100 + 1,
             position,
-            f"{row['accuracy']:.0%} (n={int(row['n'])})",
+            f"{share:.0%} (n={count})",
             va="center",
             fontsize=8,
         )
@@ -58,7 +83,9 @@ def plot_accuracy_by_application(records: pd.DataFrame) -> plt.Figure:
 
 def plot_error_distance(records: pd.DataFrame) -> plt.Figure:
     """Distribution of pixel distance for mislocalized predictions."""
-    misses = records[records["label"] == "mislocalized"]
+    # A boolean mask selects rows, so this is a DataFrame; pandas annotates
+    # ``DataFrame.__getitem__`` as Series | DataFrame for every key, and the cast narrows it.
+    misses = cast(pd.DataFrame, records[column(records, "label") == "mislocalized"])
     figure, axis = plt.subplots(figsize=(7, 4))
     sns.histplot(
         data=misses,
