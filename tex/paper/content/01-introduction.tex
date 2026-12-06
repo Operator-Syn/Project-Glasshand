@@ -1,0 +1,41 @@
+\section{Introduction}
+\label{sec:introduction}
+
+Grounding is the stage of a desktop agent that turns ``save this file'' into a
+coordinate. It can be measured on its own, without the agent loop around it, and
+that separation is what makes its failures tractable \cite{zheng2024}. The
+benchmarks that make it measurable are recent and growing, but they skew towards
+web and mobile interfaces: desktop applications, and Windows applications in
+particular, are comparatively under-covered even in benchmarks that include them
+\cite{jandial2026}. The published desktop baselines are recent enough that their
+behaviour is still largely uncharacterised \cite{ettifouri2025}, which leaves open
+a question for anyone building on one of them: when this baseline fails, what
+about the request predicted it?
+
+The obvious answer is the matcher's own confidence, and systems already act on it.
+That answer is also hard to test, because the confidence comes from the same
+component whose failure is being predicted: a model built on it may be repeating
+the baseline's opinion rather than discovering anything about the request.
+Separating the two requires holding the learner fixed and changing only what it is
+allowed to see.
+
+On this corpus, \nRejected{} of
+the \nFailures{} failures are refusals, and the matcher decides a refusal from its own score, so
+a model handed the score recovers every one of them without learning anything
+(Section~\ref{sec:results-prevalence}). High accuracy on the full target, reported without
+that fact, partly reflects the definition of refusal rather than a prediction.
+
+The paper therefore reports both targets. The full target shows how much of the failure
+is mechanical. The scored target, the \nScored{} requests the matcher was willing to
+answer, is where the question about features is open, and it is where the claims
+are tested. On both, every arm is fitted with the same depth, leaf size, folds and
+class weighting, so a difference between arms belongs to the features.
+
+The result is bounded rather than null. Against the depth-\treeDepthWord{} score tree the target
+type carries the signal. The type is an annotation, not something a deployed
+system would know. Every request
+feature together leaves the ranking where it was. The corrected interval excludes an
+improvement in the area under the receiver operating characteristic curve (AUC) larger than
+\corrReqAucHi{}, and the application-level bootstrap excludes one larger than
+\bootReqAucHi{}. That is the paper's claim, and Section~\ref{sec:limitations} states its
+limits.
