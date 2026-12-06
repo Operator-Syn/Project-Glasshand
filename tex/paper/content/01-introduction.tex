@@ -2,32 +2,35 @@
 \label{sec:introduction}
 
 Grounding is the step where a desktop agent turns ``save this file'' into a
-coordinate. You can measure it by itself, without the agent loop around it, and that
-makes its failures easier to study \cite{zheng2024}. Most benchmarks for grounding are
-recent and growing, but they skew towards web and mobile interfaces. Desktop
-applications get less attention, and Windows applications are comparatively
-under-covered even in the benchmarks that include them \cite{jandial2026}. The
-published desktop baselines are new enough that their behaviour is still not well
-described \cite{ettifouri2025}. So if you build on one of them, you are left with a
-practical question: when this baseline fails, what about the request told us it would?
+coordinate on the screen. You can measure grounding by itself, without the rest of the
+agent loop, and that is useful because it makes the failures easier to study
+\cite{zheng2024}. Most grounding benchmarks are fairly new and still growing, but most of
+them test web and mobile interfaces. Desktop applications get less attention than
+that. Windows applications are even less covered, and this holds even in the benchmarks
+that do include desktop software \cite{jandial2026}. The published desktop baselines are
+so new that their behaviour is not yet well described \cite{ettifouri2025}. If you build
+on one of them, the practical question is this: when the baseline fails, did the request
+already tell us it would?
 
-The obvious answer is the matcher's own confidence, and some systems already act on
-it. That answer is hard to test. The confidence comes from the same component whose
-failure we want to predict. A model built on it could just repeat the baseline's
-opinion and say nothing about the request. So we keep the learner fixed and change
-only what it is allowed to see.
+The obvious answer is the matcher's own confidence, and some systems already use it that
+way. The problem is that this confidence comes from the same component that fails. If we
+predict failure from it, the model could just copy what the baseline already thinks, and
+it would tell us nothing new about the request. To avoid that, we keep the learner the
+same and change only which information it is allowed to see.
 
 In this dataset, \nRejected{} of the \nFailures{} failures are refusals. The matcher
-decides a refusal from its own score, so a model given that score finds all of them
-without learning anything (Section~\ref{sec:results-prevalence}). If we reported high
-accuracy on the full target without saying this, part of that number would come from
-how refusal is defined. It would not show how well failure can be predicted.
+refuses based on its own score, so a model that is given that score finds all of them
+without learning anything (Section~\ref{sec:results-prevalence}). This matters for how the
+results are reported. If we give a high accuracy on the full target and say nothing about
+it, part of that number is only the refusal rule. It does not show that failure can be
+predicted.
 
-That is why we report two targets. The full target shows how much of the failure is
-mechanical. The scored target covers the \nScored{} requests the matcher was willing to
-answer. The feature question is still open there, so that is where we test our claims.
-Both targets use the same depth, leaf size, folds and class weighting. Any difference
-between arms therefore comes from the features.
+That is why we report two targets. The full target includes every failure, so it shows
+how much of the failure is mechanical. The scored target uses only the \nScored{}
+requests the matcher was willing to answer. The feature question is still open on that
+target, so that is where we test our claims. Both targets use the same depth, leaf size,
+folds and class weighting. Any difference between two arms therefore has to come from the
+features.
 
 The result is bounded, not null. Against the depth-\treeDepthWord{} score tree, the
 target type carries the signal. It is an annotation that a deployed system would not
