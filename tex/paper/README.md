@@ -1,7 +1,7 @@
 # Paper source
 
-**Status:** Drafted. Every file in `content/` holds prose (about 5,600 words of source by
-`wc -w content/*.tex`); the build produces an 8-page PDF and `tools/check_paper.py` reports no
+**Status:** Drafted. Every file in `content/` holds prose (about 5,900 words of source by
+`wc -w content/*.tex`); the build produces a 9-page PDF and `tools/check_paper.py` reports no
 errors and no warnings.
 
 ## Build
@@ -35,6 +35,7 @@ convert it; the converted files land in `svg-inkscape/`, a build product.
 | `config/constants.tex` | Named macros for the numbers quoted in prose. Generated. |
 | `config/table-arms.tex`, `table-scored.tex`, `table-paired.tex` | Row macros for Tables I–III. Generated. |
 | `config/tree-rules.tex` | The fitted score+type+request tree, verbatim; `content/05-results.tex` inputs it. Generated. |
+| `artifacts/algorithms/` | Hand-written pseudocode for the feature-arm evaluation and paired interval procedures; included from `content/04-method.tex`. |
 | `config/corpus-facts.tex` | The two corpus counts taken from the EDA notebook, not the grounding records. Hand-kept. |
 | `content/` | One file per section, in reading order, plus `abstract.tex`. |
 | `refs/refs.bib` | The bibliography: one entry per cited paper, each a PDF held in `../../docs/literature/`. |
