@@ -38,6 +38,7 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any, NotRequired, TypedDict
 
 REPO_ID = "likaixin/ScreenSpot-Pro"
 REVISION = "main"
@@ -78,11 +79,46 @@ CSV_FIELDS = (
 )
 
 
-def http_json(url: str) -> list:
+class RequestRow(TypedDict):
+    """One merged grounding request; the keys are :data:`CSV_FIELDS`."""
+
+    id: str
+    application: str
+    group: str
+    platform: str
+    ui_type: str
+    instruction: str
+    instruction_cn: str
+    img_filename: str
+    img_size_w: int
+    img_size_h: int
+    bbox_x1: int
+    bbox_y1: int
+    bbox_x2: int
+    bbox_y2: int
+
+
+class FetchManifest(TypedDict):
+    """Contents of ``fetch_manifest.json``."""
+
+    repo_id: str
+    revision: str
+    n_requests: int
+    n_screenshots_expected: int
+    n_screenshots_missing_from_listing: int
+    bytes_expected: int
+    downloaded_now: int
+    skipped_already_present: int
+    failed: list[str]
+    downloaded_at_utc: str
+    annotation_files: NotRequired[list[str]]
+
+
+def http_json(url: str) -> list[dict[str, Any]]:
     """GET ``url`` and decode it as JSON.
 
     Args:
-        url: absolute URL returning a JSON array.
+        url: absolute URL returning a JSON array of objects (a Hub tree listing).
 
     Returns:
         The decoded payload.
@@ -202,7 +238,7 @@ def fetch_annotations(dest: Path) -> list[str]:
     return paths
 
 
-def merge_annotations(dest: Path, annotation_paths: list[str]) -> list[dict]:
+def merge_annotations(dest: Path, annotation_paths: list[str]) -> list[RequestRow]:
     """Merge the per-application annotations into one flat table of requests.
 
     Args:
@@ -215,7 +251,7 @@ def merge_annotations(dest: Path, annotation_paths: list[str]) -> list[dict]:
     ``bbox`` is exploded into four explicit columns and ``img_size`` into two, because a
     table of nested lists cannot be summarised, filtered or joined on.
     """
-    rows = []
+    rows: list[RequestRow] = []
     for path in annotation_paths:
         for record in json.loads((dest / path).read_text()):
             width, height = record["img_size"]
@@ -242,14 +278,14 @@ def merge_annotations(dest: Path, annotation_paths: list[str]) -> list[dict]:
 
     csv_path = dest / "grounding_requests.csv"
     with open(csv_path, "w", newline="") as sink:
-        writer = csv.DictWriter(sink, fieldnames=CSV_FIELDS)
+        writer: csv.DictWriter[str] = csv.DictWriter(sink, fieldnames=CSV_FIELDS)
         writer.writeheader()
         writer.writerows(rows)
     print(f"[3/4] merged {len(rows)} grounding requests -> {csv_path}")
     return rows
 
 
-def fetch_screenshots(dest: Path, rows: list[dict], workers: int) -> dict:
+def fetch_screenshots(dest: Path, rows: list[RequestRow], workers: int) -> FetchManifest:
     """Download every screenshot the merged requests reference.
 
     Args:
