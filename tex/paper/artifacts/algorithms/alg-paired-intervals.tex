@@ -1,0 +1,28 @@
+% Algorithm artifact: paired differences and interval procedures used in the paper.
+\begin{paperalg}
+  {
+    label   = paired-intervals ,
+    caption = Estimate paired feature-arm differences and bound each claim ,
+    require = {Scored requests, arm pairs, grouped folds} ,
+    ensure  = {Naive, corrected, application-bootstrap, and wider claim intervals} ,
+    size    = \small ,
+  }
+  \For{each arm pair}
+    \State Fit both arms on the same \nFoldsWord{} grouped folds with seed \foldSeed{}.
+    \State Use depth \treeDepthWord{}, leaf size \leafAll{}, and balanced class weights for both arms.
+    \State Subtract arm B's held-out metrics from arm A's metrics in each fold.
+    \State Form the naive \ciLevel{} t interval from the fold differences.
+    \State Form the corrected interval using the test-to-training ratio for these folds.
+    \State Fit leave-one-application-out models and keep each held-out application's predictions.
+    \State Also keep the \nFoldsWord{}-fold out-of-fold predictions for both arms.
+    \For{each bootstrap design: leave-one-application-out and out-of-fold}
+      \For{each of \nBoot{} draws}
+        \State Sample applications with replacement; keep all sampled rows together.
+        \State Recompute both arms' pooled metrics and record their differences.
+      \EndFor
+      \State Discard draws without both outcome classes; use the \ciLevel{} percentile interval of the rest.
+    \EndFor
+    \State Compare corrected and leave-one-application-out interval widths; report the wider bound.
+    \State Report the out-of-fold bootstrap as a sensitivity check.
+  \EndFor
+\end{paperalg}
