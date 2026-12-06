@@ -1,7 +1,7 @@
 # Scripts
 
-Notebook plumbing. Two of these run once per clone; the rest are committed so a collaborator
-gets the same behaviour as this checkout.
+Notebook plumbing. The two `setup_*` scripts and `fetch_literature.py` run once per clone; the rest
+are committed so a collaborator gets the same behaviour as this checkout.
 
 | Script | What it does | When to run it |
 |---|---|---|
@@ -12,6 +12,7 @@ gets the same behaviour as this checkout.
 | `fetch_literature.py` | Downloads every reference PDF listed in `docs/literature/manifest.tsv` and verifies each one: `%PDF` bytes, a text layer, and the expected title in the first three pages. Deletes any download that fails. | Once per clone, or whenever the manifest gains a row. `--check` verifies what is present without downloading. |
 | `run_grounding.py` | Runs the OCR grounding baseline and writes one JSONL record per request. | To regenerate `runs/grounding/records_all.jsonl`, which is git-ignored. |
 | `summarize_grounding.py` | Turns run records into the result tables and the summary file. | After a grounding run. |
+| `export_paper_constants.py` | Writes the paper's generated files — `tex/paper/config/constants.tex`, the three `table-*.tex` row files and `tree-rules.tex` — and `runs/grounding/figs/risk-coverage.svg`, from the run records and the settings in `src/isdm/dm/inference.py`. | After a grounding run or a change to `src/isdm/dm/`, before `make -C tex/paper`. |
 
 Fresh clone:
 
@@ -20,7 +21,7 @@ uv sync
 uv run python scripts/setup_notebook_filters.py
 uv run python scripts/setup_git_hooks.py
 uv run python scripts/fetch_literature.py --check   # optional: verify, do not download
-uv run python scripts/fetch_literature.py           # fetch the 63 reference PDFs (git-ignored)
+uv run python scripts/fetch_literature.py           # fetch the PDFs in docs/literature/manifest.tsv (git-ignored)
 ```
 
 ## What is clone-local and why
