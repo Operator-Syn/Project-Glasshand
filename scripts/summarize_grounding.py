@@ -12,7 +12,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from isdm.dm import baseline, cart, features, summary
+from isdm.dm import ablation, baseline, cart, features, inference, summary
 from isdm.eval import reachability
 from isdm.workspace.paths import repo_root, runs_dir
 
@@ -53,7 +53,6 @@ def main() -> None:
         max_depth=4,
         min_samples_leaf=5,
         n_splits=5,
-        class_weight=None,
     )
     text_result = cart.evaluate_cart(
         text_frame, categorical, numeric, max_depth=4, min_samples_leaf=15, n_splits=5
@@ -122,6 +121,65 @@ def main() -> None:
         ).to_markdown(),
         "",
     ]
+
+    lines += [
+        "## Feature ablation",
+        "",
+        "The same tree fitted on nested feature sets, with identical folds, depth,",
+        "leaf size and class weighting, so a difference between rows is attributable",
+        "to the features. `score` is the matcher's own confidence; `type` is the",
+        "benchmark's target-type annotation; `request` is every request feature with",
+        "the score and all other matcher outputs removed.",
+        "",
+        ablation.arm_table(ablation.evaluate_feature_arms(frame)).to_markdown(),
+        "",
+    ]
+
+    not_found = frame[frame["label"] == "not_found"]
+    correct_rows = frame[frame["label"] == "correct"]
+    scored = ablation.scored_only(frame)
+    lines += [
+        "## Rejection determinism",
+        "",
+        "The matcher rejects a request when no candidate reaches its acceptance threshold,",
+        "so `not_found` is a deterministic function of the score.",
+        "",
+        f"- rejected rows: {len(not_found)}, highest score {not_found['score'].max():.3f}",
+        f"- correct rows: {len(correct_rows)}, lowest score {correct_rows['score'].min():.3f}",
+        "",
+        "## Scored-only ablation",
+        "",
+        f"The same arms on the {len(scored)} requests the matcher was willing to answer",
+        f"({scored['failure'].mean():.1%} of them mislocalized).",
+        "",
+        ablation.arm_table(ablation.evaluate_feature_arms(scored)).to_markdown(),
+        "",
+        "## Paired differences, scored-only",
+        "",
+        "Both arms are scored on identical folds, so the interval is the spread of the",
+        "per-fold difference, from a t distribution with four degrees of freedom.",
+        "",
+    ]
+    for arm_a, arm_b in (("score+type", "score"), ("score+type+request", "score+type")):
+        _, paired = ablation.paired_differences(scored, arm_a, arm_b)
+        lines += [f"### {arm_a} minus {arm_b}", "", paired.round(3).to_markdown(), ""]
+
+    # Every interval, bootstrap, refusal figure and split count the paper prints comes
+    # from this one computation; the exporter and the notebook call the same function.
+    report = inference.scored_inference(frame, inference.acceptance_threshold(records))
+    lines += [report.to_markdown(), ""]
+
+    # The risk--coverage figure belongs to the run, beside the numbers it plots.
+    figure_dir = records_path.parent / "figs"
+    figure_dir.mkdir(exist_ok=True)
+    figure = inference.plot_risk_coverage(
+        report.curves,
+        {
+            "matcher threshold": report.refusal.min_score,
+            "lowest correct score": report.refusal.correct_min,
+        },
+    )
+    inference.save_figure(figure, figure_dir / "risk-coverage.png")
 
     lines += [
         "## Score-only reference",
