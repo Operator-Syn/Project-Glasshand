@@ -1,6 +1,6 @@
 ---
 name: Glasshand Proposal Deck
-description: A CRT-phosphor proposal terminal for a model-agnostic desktop automation framework.
+description: A CRT-phosphor proposal terminal for one OCR grounding baseline and a CART analysis of its failures.
 colors:
   void: "#050806"
   panel: "#07100a"
@@ -86,18 +86,18 @@ Motion is part of the presentation. The cover runs a short system check, the loo
 - Interactive state: progress segments jump to slides, pipeline nodes select a stage, boot replay reruns the check, and the record `Replay` restarts its state cycle.
 - Diagram surfaces: loop, record format, evidence map, analysis order, scope strip, and artifact chain. Each carries a relationship already stated in the slide.
 - No reduced-motion path: motion is part of the presentation, not optional chrome.
-- Proposal-only language: `[ PLANNED ]` marks a specified stage, `[ OPEN ]` marks work not yet evidenced.
+- Status language: `[ BUILT ]` marks a built stage, `[ DRAFTED ]` the report in progress, and `[ OUT OF SCOPE ]` a stage the study does not build.
 
 ## Colors
 
-A two-signal palette on black glass: phosphor for active and verified, amber for proposal and pending, cream for the argument, and muted green for telemetry.
+A two-signal palette on black glass: phosphor for active, built and verified, amber for proposal state and the study's boundary, cream for the argument, and muted green for telemetry.
 
 ### Primary
 - **Phosphor Green** (#8aff5a): Active state, measured values, verified pipeline stages, links, and the primary button border. It is the deck's one signal color.
 - **Phosphor Dim** (#4f9b52): Quiet rules, secondary strokes, and the scrollbar thumb. It supports phosphor without competing with it.
 
 ### Secondary
-- **Amber** (#ffb000): Proposal state, pending stages, warnings, the CART/RQ highlight, and the accent that says "not yet." It never marks a completed result.
+- **Amber** (#ffb000): Proposal state, out-of-scope stages, the study's stop boundary, warnings, and the CART/RQ highlight. It never marks a completed result.
 
 ### Neutral
 - **Void** (#050806): The screen ground. It is the page and the space behind the glass.
@@ -196,12 +196,12 @@ Everything is square. Borders are 1px; panels have no radius. The only clipped f
 
 ### Evidence flow
 - **Shape:** Two equal stages joined by arrows; the second stage carries the channel accent. A low-opacity scan crosses the row.
-- **Use:** `Request → Grounding outcome → Failure conditions → CART`. Both stages use the same request-level records.
+- **Use:** `Request → Target point → Outcome` and `Outcomes → Conditions → CART`. Both stages use the same request-level records.
 - **Placement:** Below the two connected stages on the integrated-study slide.
 
 ### Evidence Panel
 - **Shape:** Square panel beside the single integrated research question.
-- **Content:** Two short steps: `Grounding outcome → Point-in-box accuracy`, then `Failure conditions → CART analysis`. A small marker travels down the chain.
+- **Content:** Two short steps: `01 / Outcome` with `Point-in-box accuracy`, then `02 / Analysis` with `Failure conditions with CART`. A small marker travels down the chain.
 - **Rule:** The panel states how the single research question is answered; it does not add a result.
 
 ### Data Strip
@@ -210,11 +210,11 @@ Everything is square. Borders are 1px; panels have no radius. The only clipped f
 - **Rule:** Use a strip when the content is a sequence or a set of definitions. Do not use it for generic calls to action.
 
 ### Diagrams
-- **Loop Map:** Three stages left-to-right (`PERCEIVE` pixels → `GROUND` target → `ACT + VERIFY` state), a dashed `STOP HERE` marker between Ground and Act, a solid return path, and a moving packet. The legend reads `PROJECT LOOP` and `BENCHMARKS STOP`. The inference boundary footer says `Pixels in → target coordinate out` and `No DOM as inference input`.
+- **Loop Map:** Three stages left-to-right (`PERCEIVE` pixels → `GROUND` target → `ACT + VERIFY` state check), a dashed `STOP HERE` marker between Ground and Act, a solid return path, and a moving packet. The panel header reads `Inference loop` and `Pixels only`; the legend reads `AGENT LOOP` and `THIS STUDY STOPS`.
 - **Record Format:** A vertical record schema with three labeled fields — `01 / Instruction` natural language, `02 / Screenshot` application window with a scan, cursor, and target bbox, `03 / Target` ground-truth box with a crop — followed by a Windows coverage bar (`1,020 / 1,581`). The panel auto-loops the three states; `Replay` restarts the sequence.
-- **Supporting Analyses:** CART in the center; four supporting nodes (`A / ASSOCIATION`, `B / RANDOM FOREST`, `C / LOGISTIC`, `D / CLUSTERS`) around it with dashed check relationships and a three-part legend (`Primary / CART`, `Supporting / A–D`, `Dashed = check`). The dashed lines mean check, never model input.
+- **Supporting Analyses:** CART in the center; four check nodes (`A / ABLATION`, `B / THRESHOLD`, `C / PAIRED CI`, `D / BOOTSTRAP`, with the roles `ATTRIBUTE`, `FLOOR`, `INFER` and `SENSITIVITY`) around it with dashed check relationships and a three-part legend (`Primary / CART`, `Supporting / A–D`, `Dashed = check`). The dashed lines mean check, never model input.
 - **Scope Strip:** A five-step strip from benchmark evidence through failure conditions to live control and autonomy, split by a dashed amber boundary and headed `In scope / out of scope`.
-- **Rule:** A diagram must explain a relationship already present in the slide. It may restate a known count or phrase, but it must not introduce a metric, application name, result, or claim. Use 1px strokes, mono labels, phosphor for active/primary, and amber for boundaries/open work.
+- **Rule:** A diagram must explain a relationship already present in the slide. It may restate a known count or phrase, but it must not introduce a metric, application name, result, or claim. Use 1px strokes, mono labels, phosphor for active/primary, and amber for boundaries and out-of-scope work.
 
 ### Rows and Readouts
 - **Rows:** A 1px top rule, a display number/letter, a title, a description, and an optional amber state tag. Use rows for diagnosis, method notes, and supporting analyses.
@@ -231,11 +231,11 @@ Everything is square. Borders are 1px; panels have no radius. The only clipped f
 ## Do's and Don'ts
 
 ### Do:
-- **Do** keep phosphor for active/measured/verified states and amber for proposal/pending states.
+- **Do** keep phosphor for active/measured/verified/built states and amber for proposal/out-of-scope states.
 - **Do** keep the scanline, vignette, and ghost wordmark behind the content, never over it.
 - **Do** use 1px rules, rows, and readouts to structure information.
 - **Do** keep body copy at 16px or larger and preserve the 66ch measure.
-- **Do** label every state with text (`[ PLANNED ]`, `[ OPEN ]`), not color alone.
+- **Do** label every state with text (`[ BUILT ]`, `[ DRAFTED ]`, `[ OUT OF SCOPE ]`), not color alone.
 - **Do** preserve keyboard, swipe, hash, focus, authored motion, and print behavior.
 - **Do** keep loops slow and low-opacity; a scan may pass through a component, but it must never move the reading line or change layout.
 - **Do** use a diagram when a slide has a structural relationship (loop, record format, evidence chain, analysis order, or scope) and a side column is empty; the diagram must carry the argument, not just fill the frame.
@@ -250,7 +250,7 @@ Everything is square. Borders are 1px; panels have no radius. The only clipped f
 - **Don't** animate layout properties or move paragraphs; use opacity, transforms, borders, and background scans.
 - **Don't** add pointer-following reticles or custom cursor effects. This deck is presented, not browsed.
 - **Don't** fill white space with icon cards or decorative illustrations. If the content has no relationship to draw, leave the breathing room.
-- **Don't** imply measured results, completed implementation, or benchmark performance. The deck is a proposal.
+- **Don't** imply measured results or benchmark performance. The deck is a proposal: it states what was built and what is out of scope, and reports no results.
 
 ## Second surface: the EDA report deck
 
