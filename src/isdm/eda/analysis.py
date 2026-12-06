@@ -14,10 +14,97 @@ from __future__ import annotations
 import re
 from collections import Counter
 from collections.abc import Iterable
+from typing import Literal, Protocol, TypedDict, cast
 
 import numpy as np
 import pandas as pd
+from numpy.typing import ArrayLike, NDArray
 from scipy import stats
+
+
+class _RankSumTest(Protocol):
+    """The slice of ``scipy.stats.mannwhitneyu``'s signature this module calls.
+
+    scipy ships no annotation for the result; it is a tuple subclass of the U statistic
+    and its p value, both ``numpy.float64``.
+    """
+
+    def __call__(
+        self, x: ArrayLike, y: ArrayLike, *, alternative: Literal["two-sided"]
+    ) -> tuple[float, float]: ...
+
+
+class _RankCorrelation(Protocol):
+    """The slice of ``scipy.stats.spearmanr``'s signature this module calls.
+
+    scipy ships no annotation for the result; for two one-dimensional inputs it is a
+    tuple subclass of the correlation and its p value, both ``numpy.float64``.
+    """
+
+    def __call__(self, a: ArrayLike, b: ArrayLike) -> tuple[float, float]: ...
+
+
+class _IndependenceTest(Protocol):
+    """The slice of ``scipy.stats.chi2_contingency``'s signature this module calls.
+
+    scipy ships no annotation for the result; it is a tuple subclass of the statistic and
+    p value (``numpy.float64``), the degrees of freedom (``int``) and the expected counts.
+    """
+
+    def __call__(self, observed: ArrayLike) -> tuple[float, float, int, NDArray[np.float64]]: ...
+
+
+# The casts restate the documented signatures; they are the same function objects.
+_mannwhitneyu = cast(_RankSumTest, stats.mannwhitneyu)
+_spearmanr = cast(_RankCorrelation, stats.spearmanr)
+_chi2_contingency = cast(_IndependenceTest, stats.chi2_contingency)
+
+
+class RankComparison(TypedDict):
+    """Result of :func:`rank_comparison`."""
+
+    left_label: str
+    right_label: str
+    left_n: int
+    right_n: int
+    left_median: float
+    right_median: float
+    left_iqr: tuple[float, float]
+    right_iqr: tuple[float, float]
+    u_statistic: float
+    p_value: float
+    median_ratio: float
+    rank_biserial: float
+
+
+class SpearmanSummary(TypedDict):
+    """Result of :func:`spearman_summary`."""
+
+    x: str
+    y: str
+    rho: float
+    p_value: float
+    n: int
+
+
+class ChiSquareResult(TypedDict):
+    """Chi-square half of :func:`crosstab_share`'s result."""
+
+    chi2: float
+    dof: int
+    p_value: float
+    min_expected: float
+
+
+def _column(frame: pd.DataFrame, name: str) -> pd.Series:
+    """``frame[name]``, typed as the Series it is.
+
+    pandas annotates ``DataFrame.__getitem__`` as returning a Series or a DataFrame,
+    because a list key or a label repeated in the columns selects a frame. The tables
+    analysed here have unique column labels, so one label selects a Series; the cast
+    states that, and changes nothing at run time.
+    """
+    return cast(pd.Series, frame[name])
 
 
 def numeric_summary(frame: pd.DataFrame, columns: Iterable[str]) -> pd.DataFrame:
@@ -37,14 +124,18 @@ def numeric_summary(frame: pd.DataFrame, columns: Iterable[str]) -> pd.DataFrame
     the same reason: it survives the outliers that the standard deviation does not.
     """
     columns = list(columns)
-    summary = frame[columns].describe().T
+    # A list key selects a frame and a frame's ``describe()`` is a frame; pandas annotates
+    # both steps for every key and receiver kind, hence the casts here and below.
+    summary = cast(pd.DataFrame, frame[columns].describe().T)
     summary["skew"] = frame[columns].skew()
     summary["IQR"] = frame[columns].quantile(0.75) - frame[columns].quantile(0.25)
     ordered = ["count", "mean", "50%", "std", "IQR", "min", "max", "skew"]
-    return summary[ordered].round(4)
+    return cast(pd.DataFrame, summary[ordered]).round(4)
 
 
-def rank_comparison(left: pd.Series, right: pd.Series, left_label: str, right_label: str) -> dict:
+def rank_comparison(
+    left: pd.Series, right: pd.Series, left_label: str, right_label: str
+) -> RankComparison:
     """Compare two groups on a skewed measure with a Mann-Whitney U test.
 
     Args:
@@ -62,7 +153,7 @@ def rank_comparison(left: pd.Series, right: pd.Series, left_label: str, right_la
     significant difference on 1,020 requests can be trivially small in practice, and the ratio
     is what says whether the gap matters.
     """
-    statistic, p_value = stats.mannwhitneyu(left, right, alternative="two-sided")
+    statistic, p_value = _mannwhitneyu(left, right, alternative="two-sided")
 
     # Rank-biserial correlation, aligned with the U statistic: U counts pairs where the
     # left group exceeds the right, so r = +1 means every left value is *below* every
@@ -91,7 +182,7 @@ def rank_comparison(left: pd.Series, right: pd.Series, left_label: str, right_la
     }
 
 
-def spearman_summary(frame: pd.DataFrame, x: str, y: str) -> dict:
+def spearman_summary(frame: pd.DataFrame, x: str, y: str) -> SpearmanSummary:
     """Report the Spearman rank correlation between two columns.
 
     Args:
@@ -108,7 +199,7 @@ def spearman_summary(frame: pd.DataFrame, x: str, y: str) -> dict:
     and its subgroup stability carry the argument.
     """
     usable = frame[[x, y]].dropna()
-    rho, p_value = stats.spearmanr(usable[x], usable[y])
+    rho, p_value = _spearmanr(usable[x], usable[y])
     return {
         "x": x,
         "y": y,
@@ -148,7 +239,7 @@ def subgroup_correlations(
     """
     rows = []
     for name, chunk in frame.groupby(group):
-        distinct = int(chunk[x].nunique())
+        distinct = int(_column(chunk, x).nunique())
         if len(chunk) < min_rows or distinct < min_levels:
             rows.append(
                 {
@@ -161,7 +252,7 @@ def subgroup_correlations(
                 }
             )
             continue
-        rho, p_value = stats.spearmanr(chunk[x], chunk[y])
+        rho, p_value = _spearmanr(chunk[x], chunk[y])
         rows.append(
             {
                 "group": name,
@@ -175,7 +266,9 @@ def subgroup_correlations(
     return pd.DataFrame(rows).sort_values("rho")
 
 
-def crosstab_share(frame: pd.DataFrame, index: str, columns: str) -> tuple[pd.DataFrame, dict]:
+def crosstab_share(
+    frame: pd.DataFrame, index: str, columns: str
+) -> tuple[pd.DataFrame, ChiSquareResult]:
     """Build a row-percentage crosstab and test the two variables for independence.
 
     Args:
@@ -195,7 +288,7 @@ def crosstab_share(frame: pd.DataFrame, index: str, columns: str) -> tuple[pd.Da
     shares = (counts.div(counts.sum(axis=1), axis=0) * 100).round(2)
     shares["n"] = counts.sum(axis=1)
 
-    chi2, p_value, dof, expected = stats.chi2_contingency(counts)
+    chi2, p_value, dof, expected = _chi2_contingency(counts)
     return shares, {
         "chi2": round(float(chi2), 2),
         "dof": int(dof),
@@ -220,17 +313,18 @@ def application_medians(
     Ordered by median because the comparison being made in the report is "how many times
     larger is the largest group's typical target than the smallest".
     """
-    medians = (
-        frame.groupby(group)[value]
-        .agg(
+    # Named aggregations on a grouped column build a frame, one column per name; pandas
+    # annotates ``agg`` for every aggregation spec, so the cast narrows it.
+    aggregated = cast(
+        pd.DataFrame,
+        frame.groupby(group)[value].agg(
             n="size",
             median="median",
             q1=lambda series: series.quantile(0.25),
             q3=lambda series: series.quantile(0.75),
-        )
-        .sort_values("median")
-        .round(6)
+        ),
     )
+    medians = aggregated.sort_values("median").round(6)
     return medians
 
 
@@ -247,8 +341,8 @@ def instruction_summary(frame: pd.DataFrame, text_column: str = "instruction") -
     Single-word instructions are counted separately because they are the extreme case for
     disambiguation: a bare "Copy" names a target type and nothing else.
     """
-    words = frame["instruction_words"]
-    characters = frame["instruction_chars"]
+    words = _column(frame, "instruction_words")
+    characters = _column(frame, "instruction_chars")
     return (
         pd.DataFrame(
             {
