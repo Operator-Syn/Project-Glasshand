@@ -66,9 +66,11 @@ A record is never edited to reverse its decision. Write a new record and mark th
 | [0003](0003_two_papers.md) | Two separate papers | Superseded by 0004 |
 | [0004](0004_one_combined_paper.md) | One combined paper with distinguishable contributions | Superseded by 0010 |
 | [0010](0010_integrated_study_narrative.md) | One integrated study and narrative | Superseded by 0011 (paper scope) |
-| [0011](0011_data_mining_paper_scope.md) | This paper is the data-mining study | Accepted |
+| [0011](0011_data_mining_paper_scope.md) | This paper is the data-mining study | Accepted; superseded in part by 0012 (feature definition); documentation hold released by 0012 |
+| [0012](0012_feature_group_ablation.md) | The data-mining analysis is a feature-group ablation | Accepted |
+| [0013](0013_jsonl_pandas_analysis_layer.md) | JSON Lines and pandas for the analysis layer | Accepted |
 | [0005](0005_analysis_unit.md) | Grounding request as the unit of analysis | Accepted |
 | [0006](0006_accessibility_boundary.md) | Accessibility boundary | Accepted |
 | [0007](0007_record_format.md) | Record format and retention | Superseded by 0008 |
-| [0008](0008_duckdb_parquet.md) | DuckDB and Parquet for the analysis layer | Accepted |
-| [0009](0009_december_baseline_scope.md) | December static-baseline scope | Accepted; follow 0011 for paper scope |
+| [0008](0008_duckdb_parquet.md) | DuckDB and Parquet for the analysis layer | Superseded by 0013 |
+| [0009](0009_december_baseline_scope.md) | December static-baseline scope | Accepted; superseded in part by 0012 (model roles, feature condition, post-hoc geometry); follow 0011 for paper scope |
