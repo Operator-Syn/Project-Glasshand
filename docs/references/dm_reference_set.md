@@ -36,7 +36,12 @@ These twenty carry the paper. The section column means "this is where the claim 
 
 Supporting but not load-bearing: Gebru et al. (2021) for documenting the release-derived corpus,
 Artstein & Poesio (2008) for the agreement test this study cannot run, Northcutt et al. (2021) for the
-label-error caveat.
+label-error caveat. Recent sources added alongside the foundational works are Hancock et al. (2023)
+and Gaudreault & Branco (2024) for evaluation under class imbalance; Richardson et al. (2024) for the
+counterpoint on ROC-AUC; Costa & Pedreira (2023) and Grinsztajn et al. (2022) for tree-based models;
+Ribeiro & Lundberg (2022) for behavioural testing; Alangari et al. (2023) for interpretability
+evaluation; and Traub et al. (2024) for selective-classifier evaluation. Chamma et al. (2023) supports
+the conditional-permutation alternative named in the limitations.
 
 ## Added by this triage
 
