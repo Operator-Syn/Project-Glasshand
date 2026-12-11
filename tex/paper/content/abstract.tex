@@ -4,9 +4,7 @@ predicting. We ask which of the information available about a request actually p
 that failure. We answer it with a feature-group ablation in which the learner, the folds and
 the class weighting stay fixed. The dataset is the Windows subset of ScreenSpot-Pro. It
 has \nRequests{} requests over \nApplications{} applications, and \nFailures{} of them are
-failures. Of those, \nRejected{} need no prediction at all. A request is refused when no
-candidate reaches the matcher's acceptance threshold, so every refused request scores at or
-below \rejMaxScore{} and every answered one at or above \refAnsMin{}, with no overlap.
+failures. Of those, \nRejected{} need no prediction at all. The matcher refuses a request if none of the candidates reaches its acceptance threshold. As a result the scores of refused requests all fall at or below \rejMaxScore{} while answered requests score at or above \refAnsMin{}, so the two ranges are disjoint.
 Refused requests cannot answer our question, so we put it to the \nScored{} requests the
 matcher was willing to answer. There, adding the target-type annotation to the score moves
 the area under the receiver operating characteristic curve (AUC) by \dTypeAuc{}, with a
@@ -16,8 +14,6 @@ Adding every request feature moves it by \dReqAuc{}, with $[\corrReqAucLo{}, \co
 The target type carries the gain against the score tree, and it is an annotation, not a
 request property. Against the raw score the same gain is not resolved. Given the score and
 the target type, request metadata does not improve the ranking of a
-depth-\treeDepthWord{} tree. The intervals put any undetected improvement at no more than
-\corrReqAucHi{} AUC on a corrected \nFoldsWord{}-fold design and \bootReqAucHi{} on an
-application-level bootstrap. The two designs disagree on the operating point, not on the
-ranking. The predictable part of this baseline's failure is its own score and one
-annotation, and in this tree the request features add to neither.
+depth-\treeDepthWord{} tree. On a corrected \nFoldsWord{}-fold design the intervals put any undetected
+improvement at no more than \corrReqAucHi{} AUC, and on an application-level
+bootstrap at no more than \bootReqAucHi{}. Yielding different operating points, the designs keep the same ranking. Every predictable failure of this baseline is accounted for by the score together with a single annotation. Request features contribute nothing more to this tree once it has the score and that annotation.
