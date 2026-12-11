@@ -1,50 +1,28 @@
 \section{Introduction}
 \label{sec:introduction}
 
-Grounding is the step where a desktop agent turns ``save this file'' into a
-coordinate on the screen. You can measure grounding by itself, without the rest of the
-agent loop, and that is useful because it makes the failures easier to study
-\cite{zheng2024}. Most grounding benchmarks are fairly new and still growing, but most of
-them test web and mobile interfaces. Desktop applications get less attention than
-that. Windows applications are even less covered, and this holds even in the benchmarks
-that do include desktop software \cite{jandial2026}. The published desktop baselines are
-so new that their behaviour is not yet well described \cite{ettifouri2025}. If you build
-on one of them, the practical question is this: when the baseline fails, did the request
-already tell us it would?
+A desktop agent's grounding step maps a command like ``save this file'' onto a point on screen; since it can be evaluated separately from the other parts of the agent loop, its failures are easier to study once it is isolated \cite{zheng2024}. Because the benchmark literature is young and mostly covers web and mobile interfaces, desktop applications receive even less attention: Windows is sparsely covered even among desktop benchmarks \cite{jandial2026}, and little has been reported on how recently published desktop baselines behave \cite{ettifouri2025}. The open question is whether the request already signalled failure ahead of any baseline output.
 
-The obvious answer is the matcher's own confidence, and some systems already use it that
-way. The problem is that this confidence comes from the same component that fails. If we
-predict failure from it, the model could just copy what the baseline already thinks, and
-it would tell us nothing new about the request. To avoid that, we keep the learner the
-same and change only which information it is allowed to see.
+The obvious input would seem to be matcher confidence, but the component under study produces that confidence; if the model receives only that score, it could end up repeating the baseline's own belief and revealing nothing about the request. Between comparisons just the input features change, the learner is held fixed.
 
-In this dataset, \nRejected{} of the \nFailures{} failures are refusals. The matcher
-refuses based on its own score, so a model that is given that score finds all of them
-without learning anything (Section~\ref{sec:results-prevalence}). This matters for how the
-results are reported. If we give a high accuracy on the full target and say nothing about
-it, part of that number is only the refusal rule. It does not show that failure can be
-predicted.
+Of the \nFailures{} failures, \nRejected{} are refusals. Every refusal is picked out by a model that can see the score, without that model learning any new pattern, since the matcher bases a refusal on its score and threshold (Section~\ref{sec:results-prevalence}). The refusal rule may thus account for a high full-target accuracy, which is of little predictive value for failure, and the figure must therefore be interpreted with this mechanism kept in view.
 
-That is why we report two targets. The full target includes every failure, so it shows
-how much of the failure is mechanical. The scored target uses only the \nScored{}
+Two targets are reported as a result. By including every failure, the full target measures how much failure follows from the baseline's mechanics. The scored target uses only the \nScored{}
 requests the matcher was willing to answer. The feature question is still open on that
 target, so that is where we test our claims. Both targets use the same depth, leaf size,
 folds and class weighting. Any difference between two arms therefore has to come from the
 features.
 
-The result is bounded, not null. Against the depth-\treeDepthWord{} score tree, the
+Because the target type does carry a signal, the result is a bounded one and
+cannot be read as a null. Against the depth-\treeDepthWord{} score tree, the
 target type carries the signal. It is an annotation that a deployed system would not
 have. Taken together, the request features leave the ranking where it was. We score
 the ranking with the area under the receiver operating characteristic curve (AUC).
 AUC is 0.5 when the score ranks no better than chance and 1 when every failing request
 is ranked above every succeeding one. The curve plots the share of failing requests
 caught against the share of succeeding requests wrongly flagged, as the cut-off for
-calling a request a failure moves. AUC is not the share of requests classified
-correctly. The corrected interval rules out an AUC improvement larger than
+calling a request a failure moves. Because it summarises the ranking over every cut-off, AUC says nothing about
+the share of requests classified correctly at any single one of them. The corrected interval rules out an AUC improvement larger than
 \corrReqAucHi{}, and the application-level bootstrap rules out one larger than
-\bootReqAucHi{}. That is our claim. Section~\ref{sec:limitations} states its limits.
+\bootReqAucHi{}. This is the claim of the paper. Section~\ref{sec:limitations} states its limits.
 
-\noindent\emph{Reflection.} Most of this question has an answer, and the answer is the
-score. The part I did not expect is how much of the headline accuracy comes from
-refusals, which are a threshold setting and not something we predicted. The takeaway
-for me is to find out what a label measures before asking what a model learned from it.
