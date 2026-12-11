@@ -1,26 +1,9 @@
 \section{Discussion}
 \label{sec:discussion}
 
-The ablation finds no ranking gain from the request features once the score and the
-type are present. The tree shows how little room there is for one. Its first split is
-the type, its next splits are score bands, and the request columns enter only inside
-those bands. There, \nInertRequestSplits{} of their \nRequestSplits{} splits change no
-prediction. That is what we would expect if the score already carries most of what
-instruction length and OCR coverage could say about this baseline. We did not test this
-reading directly, so we treat it as an interpretation, not a finding.
+In the ablation, request features bring no ranking gain when target type and score are both already in the model. The tree's layout explains this, because little space remains for a ranking gain to appear. Its first split is on the type; score bands take the next splits, and the request columns enter only inside those bands. There, \nInertRequestSplits{} of the \nRequestSplits{} splits are inert, meaning they change no prediction at the moment they are made. If the score already carries most of what instruction length and OCR coverage could say about this baseline, this is the pattern we would expect, but we did not test that reading directly and so offer it only as an interpretation.
 
-The target type does the work against the score tree, and it is not a request property.
-This baseline anchors its answer on recognised text, so an icon with no text gives it
-nothing to match. It gets \nIconCorrect{} of \nIcon{} icon requests right. The model
-records that the annotation said ``icon'', and it does not discover that icons are hard.
-So the ablation measures the value of the annotation, not the value of knowing the
-target type in advance.
+Against the score tree, the type does the work, and it is a property of the annotation that belongs to no request. The baseline anchors on recognised text, so an icon without text leaves it nothing to match, and it gets \nIconCorrect{} of the \nIcon{} icon requests right. The model uses the annotation that labels a target ``icon'', but it does not learn that icons are difficult for the baseline.
 
-The tree is an analysis object, not an explanation for a user. Deciding which conditions
-a user could act on, and at what granularity, is a design question with its own
-literature \cite{liao2020}. We do not answer it here.
-
-\noindent\emph{Reflection.} The score-only reading is the claim I would most like to test
-next, and this section does not test it. The takeaway is that a reading the data suggests
-but does not test should be marked as an interpretation. I have tried to do that here,
-and the limitations section lists the tests that would settle it.
+The ablation therefore measures the contribution of the annotation, not the benefit of knowing a target's type before deployment. We use the tree as an analysis tool, and we do not offer it as an explanation for a user. The conditions a user can act on, and the level of detail they need, are design questions addressed in a separate literature \cite{mansi2023}. Because that question belongs to the literature on explanation design, we do
+not answer it here.
