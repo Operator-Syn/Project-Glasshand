@@ -4,75 +4,28 @@
 \subsection{Interpretable failure analysis}
 \label{sec:related-interpretable}
 
-A single error rate says how often a system fails but nothing about when. Nushi et
-al.\ begin from that observation in their analysis of a deployed system. Aggregate
-metrics such as confusion matrices hide the conditions behind a failure, and shallow
-decision trees over those conditions recover a description that a domain expert can
-check \cite{nushi2018}. Singla et al.\ take the same route for learned classifiers.
-They identify the visual attributes whose presence or absence coincides with failure,
-and fit depth-limited trees to explain it \cite{singla2021}. Their analysis also gives
-us a criterion we adopt: a tree can classify failures without explaining them, so the
-two claims need separate evidence. Ribeiro et al.\ make a similar point from the
-testing side. A held-out accuracy figure can overstate a model and hide the behaviours
-that break it, so tests should aim at conditions rather than averages \cite{ribeiro2020}.
+An error rate says how often a system fails. However precisely it is measured, it does not say under what conditions. In a deployed system, Nushi et al.\\ study this distinction by weighing how often a system fails against when it fails. A confusion matrix hides some failure conditions, which shallow trees in that analysis can reveal, and domain experts can check the descriptions they yield \cite{eyuboglu2022}. Singla et al.\\ \cite{singla2021} work with learned classifiers, identify visual attributes linked to failure, and then use depth-limited trees to account for how those attributes co-occur. From that work we adopt one criterion: classifying and explaining with a tree are two separate accomplishments, each of which requires its own evidence. Testing arrives at much the same place, in the work of Ribeiro et al. A held-out accuracy figure can overstate a model and hide the behaviours
+that break it, so tests should aim at conditions rather than averages \cite{ribeiro2022}.
 
 We chose an interpretable model over a post-hoc explanation of an opaque one,
-following Rudin \cite{rudin2019}. Rudin argues that explanations of black boxes are
-unreliable proxies for the model they describe, and that an inherently interpretable
-model should be preferred when the decision is consequential. A decision tree
+following Rudin \cite{rudin2022}. When decisions are consequential, Rudin recommends inherently interpretable models because explanations of black boxes are unreliable proxies for the models they describe. A decision tree
 satisfies that requirement and prints as ordered rules. Lakkaraju et al.\ argue
 that decision sets, whose rules each apply on their own, are easier for people to
 interpret than ordered rules, and show that their expressive power equals a decision
 tree's when the pre-mined candidate rules are comprehensive \cite{lakkaraju2016}. A set
 is still not what this study needs, because the question is whether a rule structure
-exists at all. We do not use post-hoc attribution such as Shapley additive
-explanations (SHAP) \cite{lundberg2017}. SHAP gives each input feature a share of the
-credit for one prediction, using Shapley values from game theory, and the shares add
-up to the gap between that prediction and the average prediction. Our model is the
-explanation, so its limits are the limits of what we can claim.
+exists at all. We apply no post-hoc attribution method. Shapley additive explanations (SHAP) \cite{bodria2023} among them.
 
-\subsection{Tree induction versus linear models}
-\label{sec:related-tree-linear}
+\subsection{Choosing trees as the learner} \label{sec:related-tree-linear}
 
-Perlich et al.\ compared tree induction with logistic regression across many datasets
-and training-set sizes. The winner depends on the case. Logistic regression is
-preferable for smaller training sets and when the classes separate poorly, and tree
-induction for larger training sets whose classes separate well. Their curves often
-cross within one domain, so the winner for a given domain has to be read from its
-learning curve \cite{perlich2003}. At \nRequests{} rows, this dataset sits at the small
-end of the sizes they studied, so their small-sample pattern suggests logistic
-regression as a comparison. We do not predict how that comparison would come out.
-We use a classification and regression tree (CART), a decision tree that predicts a
-category (classification) or a number (regression) by splitting the data on one
-feature at a time, for the reason given in Section~\ref{sec:related-interpretable}.
-It prints as rules that can be read and checked. A regularised logistic regression is
-that comparison, and Section~\ref{sec:limitations} records it as untested. Holte's
-one-rule learner gives the floor for any such claim. On many standard datasets a
-single attribute test performs about as well as a full model, so a comparison that
-omits it can mistake a base rate for structure \cite{holte1993}.
+The model class is a classification and regression tree, or CART \cite{costa2023,grinsztajn2022}; why a tree suits the question is set out in Section~\ref{sec:related-interpretable}. A reader can step through the rule set that the nodes make up, one rule at a time; each node splits the data on one feature, and the leaves give a class when the task is classification and a value when it is regression.
 
-\subsection{Evaluation under imbalance}
-\label{sec:related-imbalance}
+\subsection{Evaluating when classes are imbalanced} \label{sec:related-imbalance}
 
-Failure is the majority class here, at \baseAllPct{} of requests. That makes success
-the rare class, and the usual metrics do not behave well on it. Saito and Rehmsmeier
-show that precision--recall curves are more informative than receiver operating
-characteristic (ROC) curves when the class of interest is rare, because a large area
-under the ROC curve can hide a poor precision--recall trade-off \cite{saito2015}. The
-ROC curve plots the share of the class of interest that is found against the share of
-the other class that is wrongly flagged, as the cut-off moves. Brodersen et al.\
-define balanced accuracy, which weights the two classes equally. They note the
-degenerate case that matters for a lopsided dataset: a classifier that always predicts
+The usual metrics mislead whenever success is uncommon \cite{gaudreault2024}; of all requests, \baseAllPct{} are failures. In this setting precision--recall curves tell us more. They show a gap that the area under a receiver operating characteristic (ROC) curve may hide when it is checked alone. A model can still look adequate by that area when its minority-class precision--recall trade-off is poor \cite{hancock2023}. Each point on an ROC curve is a single cut-off. It records what share of positives is found and what share of negatives is flagged by mistake. Richardson et al.\ \cite{richardson2024} disagree and hold ROC-AUC unaffected by class imbalance. Balanced accuracy counts both classes the same, no matter how large either one is. The degenerate case that matters for a lopsided dataset: a classifier that always predicts
 the majority class scores \num{0.5} on it, so a balanced accuracy near that value is
-no evidence of learning \cite{brodersen2010}. We report accuracy, balanced accuracy and
+no evidence of learning. We report accuracy, balanced accuracy and
 the macro-averaged F1 score (macro F1) for every model, together with the base rate.
-Macro F1 averages the F1 score of the two classes, so each class counts equally. The
-F1 score is the harmonic mean of precision, the share of flagged requests that are
-right, and recall, the share of true cases that are flagged. That mean is pulled toward
-the lower value. We report no precision--recall curve. That omission is a limitation
-of our study, not a claim about the metric.
+Macro F1 averages the class-specific F1 scores equally. For a given class, F1 is the harmonic mean of precision, the proportion of flagged requests that are correct, and recall, the proportion of true cases that are flagged. Consequently, the lower of precision and recall has greater influence on F1 than the higher value. No precision--recall curve is reported here. Because the omission concerns our study alone, it is a limitation of that
+study and carries no claim about the metric.
 
-\noindent\emph{Reflection.} Reading these papers, I noticed that a tree which prints as
-rules is still a description. It needs its own evidence before it counts as an
-explanation of why the baseline fails. The takeaway is that a readable model and a
-correct model are two separate claims.
