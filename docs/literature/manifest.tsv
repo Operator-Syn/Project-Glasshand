@@ -43,7 +43,7 @@
 04-interpretable-failure	perlich2003_tree-vs-logistic.pdf	http://www.jmlr.org/papers/volume4/perlich03a/perlich03a.pdf	Tree Induction vs. Logistic Regression:
 04-interpretable-failure	ribeiro2020_beyond-accuracy.pdf	https://arxiv.org/pdf/2005.04118v1	Beyond Accuracy: Behavioral Testing of
 04-interpretable-failure	rudin2019_stop-explaining-black-box.pdf	https://arxiv.org/pdf/1811.10154v3	Stop explaining black box machine
-04-interpretable-failure	singla2021_failures-robust-features.pdf	https://arxiv.org/pdf/2012.01750	Understanding Failures of Deep Networks
+04-interpretable-failure	singla2021_cvpr-robust-feature-extraction.pdf	https://doi.org/10.1109/cvpr46437.2021.01266	Understanding Failures of Deep Networks
 04-interpretable-failure	esposito1997_pruning-decision-trees.pdf	https://web.archive.org/web/2020id_/http://www.di.uniba.it/~malerba/publications/PAMI97.pdf	A Comparative Analysis of Methods
 04-interpretable-failure	fisher2019_model-class-reliance.pdf	https://www.jmlr.org/papers/volume20/18-760/18-760.pdf	All Models are Wrong, but Many are Useful
 04-interpretable-failure	lakkaraju2016_interpretable-decision-sets.pdf	https://kdd.org/kdd2016/papers/files/rpp1067-lakkarajuAT3.pdf	Interpretable Decision Sets
@@ -69,3 +69,19 @@
 05-evaluation-methods	dietterich1998_approximate-statistical-tests.pdf	https://web.archive.org/web/2023id_/https://web.engr.oregonstate.edu/~tgd/publications/dietterich-approximate-statistical-tests-nc1998.pdf	Approximate Statistical Tests for Comparing
 05-evaluation-methods	nadeau1999_inference-genera.pdf	https://papers.nips.cc/paper/1661-inference-for-the-generalization-error.pdf	Inference for the Generalization Error
 05-evaluation-methods	lundberg2017_shap.pdf	https://papers.nips.cc/paper_files/paper/2017/file/8a20a8621978632d76c43dfd28b67767-Paper.pdf	A Unified Approach to Interpreting Model Predictions
+04-interpretable-failure	alangari2023_interpretable-evaluation-survey.pdf	https://www.mdpi.com/2078-2489/14/8/469/pdf	Exploring Evaluation Methods for Interpretable Machine Learning: A Survey
+04-interpretable-failure	costa2023_decision-trees-survey.pdf	https://link.springer.com/content/pdf/10.1007/s10462-022-10275-5.pdf	Recent advances in decision trees: an updated survey
+04-interpretable-failure	traub2024_selective-classification-flaws.pdf	https://arxiv.org/pdf/2407.01032	Overcoming Common Flaws in the Evaluation of Selective Classification Systems
+04-interpretable-failure	chamma2023_conditional-permutations.pdf	https://arxiv.org/pdf/2309.07593	Statistically Valid Variable Importance Assessment through Conditional Permutations
+04-interpretable-failure	eyuboglu2022_domino-systematic-errors.pdf	https://arxiv.org/pdf/2203.14960	DOMINO: Discovering Systematic Errors with Cross-Modal Embeddings
+05-evaluation-methods	hancock2023_imbalanced-big-data.pdf	https://link.springer.com/content/pdf/10.1186/s40537-023-00724-5.pdf	Evaluating classifier performance with highly imbalanced Big Data
+05-evaluation-methods	gaudreault2024_performance-assessment-imbalanced.pdf	https://link.springer.com/content/pdf/10.1007/s10994-023-06497-5.pdf	Empirical analysis of performance assessment for imbalanced classification
+05-evaluation-methods	richardson2024_roc-imbalanced-data.pdf	https://www.cell.com/patterns/pdf/S2666-3899(24)00109-0.pdf	The receiver operating characteristic curve accurately assesses imbalanced datasets
+05-evaluation-methods	ribeiro2022_adaptive-testing-nlp.pdf	https://aclanthology.org/2022.acl-long.230.pdf	Adaptive Testing and Debugging of NLP Models
+04-interpretable-failure	mansi2023_explanations-user-actions.pdf	https://arxiv.org/pdf/2305.06297	Why Don't You Do Something About It? Outlining Connections between AI Explanations and User Actions
+04-interpretable-failure	zhou2021_unbiased-feature-importance.pdf	https://doi.org/10.1145/3429445	Unbiased Measurement of Feature Importance in Tree-Based Methods
+04-interpretable-failure	bodria2023_explanation-methods-survey.pdf	https://doi.org/10.1007/s10618-023-00933-9	Benchmarking and survey of explanation methods for black box models
+04-interpretable-failure	silvey2024_sample-size-clinical-tabular.pdf	https://doi.org/10.2196/60231	Sample Size Requirements for Popular Classification Algorithms in Tabular Clinical Data: Empirical Study
+04-interpretable-failure	rudin2022_fundamental-principles-interpretable-ml.pdf	https://doi.org/10.1214/21-ss133	Interpretable machine learning: Fundamental principles and 10 grand challenges (arXiv:2103.11251v2, author copy of the Statistics Surveys article)
+04-interpretable-failure	dhooge2023_minimalist-cybersecurity.pdf	https://doi.org/10.5220/0011853300003482	Castles Built on Sand: Observations from Classifying Academic Cybersecurity Datasets with Minimalist Methods
+05-evaluation-methods	he2026_cross-fitted-heterogeneity-tests.pdf	https://arxiv.org/pdf/2611.15333	Non-normal Limits and Joint Calibration of Cross-fitted Heterogeneity Tests
