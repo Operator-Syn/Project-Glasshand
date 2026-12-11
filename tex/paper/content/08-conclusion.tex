@@ -1,27 +1,8 @@
 \section{Conclusion}
 \label{sec:conclusion}
 
-We asked which information about a request predicts the failure of a text-anchored
-grounding baseline. To answer, we kept the learner fixed and changed only the features.
-On \nRequests{} Windows requests, \nRejected{} failures are refusals that the matcher's own
-threshold decides, so the score finds them without any prediction. On the \nScored{}
-requests it answered, the target-type annotation adds \dTypeAuc{} AUC to the depth-\treeDepthWord{}
-score tree, with a corrected interval that excludes zero. Its gain over a threshold on the
-raw score is not resolved. Every request feature together adds \dReqAuc{} AUC. For that
-step the wider interval ends \wideReqAucOverHi{} past the pre-stated $\pm\eqMargin{}$
-margin, so we claim the bound that interval supports, an improvement no larger than
-\wideReqAucHi{}, and not equivalence.
+We asked what a request reveals about failure of a text-anchored grounding baseline. The learner was held constant, and the features alone varied. \nRejected{} of the failures among the \nRequests{} Windows requests are refusals. These cases are picked out by the matcher's own cut-off, which acts on the score alone and involves no prediction. Once the target-type annotation is added to the score, a depth-\treeDepthWord{} tree gains \dTypeAuc{} in AUC over the \nScored{} requests the matcher answered, and the corrected interval around that gain excludes zero. What stays open is whether the gain holds under a raw-score cutoff. AUC reaches \dReqAuc{} on the request features. The wider interval in the request-feature comparison runs past the $\pm\eqMargin{}$ AUC margin set in advance, its upper end \wideReqAucOverHi{} beyond it. A bound is at most what the data support, with values that stay at or below \wideReqAucHi{}. Equivalence is not claimed.
 
-A failure predictor built on this baseline and this dataset should separate the refusals
-first, because they are a threshold setting and not a prediction. What remains predictable
-is the baseline's own score and one annotation. In a depth-\treeDepthWord{} CART, modelling
-the request improves on neither (Section~\ref{sec:limitations} names the learners we did
-not try). A model that drops the annotation may lose AUC, with a corrected interval reaching
-\corrDepAucLo{}. A second baseline on the same requests is the experiment that would most
-change this reading. It would test whether the structure we found replicates on another
-matcher.
+On this baseline and dataset, refusals ought to go before anything else in a failure predictor, the threshold generates them. Counting refusals as model predictions makes the model look stronger than it is. With the refusals removed, two inputs remain: one annotation, and the baseline's own score. The request features add nothing for a depth-\treeDepthWord{} CART beyond the score or the target-type annotation. Section~\ref{sec:limitations} lists the learners that were left untried.
+Of all the experiments we have considered, a further baseline run on the same requests would change this reading the most, and settle as well whether the observed structure carries over to another matcher. Removing the annotation can cost a model AUC, with its corrected interval reaching \corrDepAucLo{}.
 
-\noindent\emph{Reflection.} The practical takeaways, for me, are three. Split out the refusals
-before modelling anything. Group the folds by the unit that matters, which here is the
-application. Fix the comparison before reading the numbers. Each of these changed a
-conclusion in this paper, so they are worth carrying into the next one.
