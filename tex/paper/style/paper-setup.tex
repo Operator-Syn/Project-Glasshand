@@ -35,7 +35,9 @@
 }
 
 \usepackage[none]{hyphenat}  % the author's choice: no hyphenation, measured
-\usepackage{microtype}       % protrusion buys back most of the loose lines
+% Font expansion is off: it stretches glyphs per line, and PDF viewers then
+% draw text-selection boxes out of line with the text. Protrusion stays on.
+\usepackage[expansion=false]{microtype}  % protrusion buys back most of the loose lines
 
 \usepackage[hidelinks]{hyperref}
 
