@@ -4,50 +4,23 @@
 \subsection{Two targets}
 \label{sec:method-target}
 
-The \emph{full target} is failure, meaning any outcome other than a correct point-in-box
-hit. Refusals and misplacements both go in. We think that is the right choice, because a
-deployed system gets hurt by both kinds: it either cannot answer, or it answers wrong. The
-score matters here in a slightly awkward way. The threshold on the score decides what
-counts as a refusal, so part of the score is built into the definition of the target.
+Under the \emph{full target}, a request fails unless the point it predicts falls inside the box; refusals count as failures along with every other miss. That definition leaves the score in an awkward spot, because the threshold fixed on it settles in advance which answers become refusals. Dropping refused requests leaves the \emph{scored target}, which among the requests the matcher answered records whether it chose the wrong element, and the threshold reaches this target indirectly as well, since among answered requests \nBand{} score below every correct one and are therefore certain failures, a weaker basis than the first. The property holds in the present sample, the matcher's rule does not ensure it. Section~\ref{sec:results-scored} repeats the contrasts with those requests taken out.
 
-The \emph{scored target} drops the refused requests. What it asks is this: when the matcher
-did answer, did it point to the wrong place? The threshold still leaks into this target.
-\nBand{} answered requests have scores below the lowest score any correct request gets.
-Those fail no matter what, and for a second reason that is weaker than the first. This holds
-in our sample, but the matcher's rule does not promise it. We run the same contrasts without
-these requests in Section~\ref{sec:results-scored}.
-
-For missing values, we fill categorical columns with the most common value and then one-hot
-encode them. For numeric columns we use the median.
+A categorical column receives its mode and is then one-hot encoded, whereas a numeric column receives its median.
 
 \subsection{Model}
 \label{sec:method-model}
 
-In every arm we fit CART with depth capped at \treeDepth{} and a minimum leaf of
-\leafAll{} rows, with the same values throughout \cite{loh2011}. Depth and leaf size
-are the only regularisation, and they keep the tree printable as rules. We did not
-prune on top of them. Pruning is the alternative when a tree is too large to read
-\cite{esposito1997}. Every model is fitted with \texttt{class\_weight="balanced"}. The
-unweighted fit reports a higher accuracy, but that accuracy comes from predicting the
-majority class, which makes the arms incomparable. So we use the weighted fit
-throughout, and we state the accuracy cost wherever a figure is quoted.
+Every arm fits CART with identical settings: depth capped at \treeDepth{}, at least \leafAll{} rows per leaf \cite{loh2011}. Those two regularisation constraints keep the tree small enough to print as rules. Apart from the depth cap and the leaf minimum, the trees were not pruned at all. All models use \texttt{class\_weight="balanced"}. Because an unweighted model predicts the majority class, it attains higher accuracy, and for that reason its figures are not directly comparable to those of the weighted arms. Weighting is accordingly applied in all arms, and the accuracy cost accompanies every figure quoted.
 
 \subsection{Validation}
 \label{sec:method-validation}
 
-We group folds by application and stratify them on the outcome, using \nFolds{} splits
-and seed \foldSeed{}. The dataset forces the grouping. Requests are nested within the
-\nApplications{} applications, and \nDuplicatePairs{} pairs of screenshots are
-duplicated. A random split would let a model memorise an application and be scored on
-another row from the same one \cite{roberts2017,kapoor2023}. If a stratification cannot
-be formed, the splitter falls back to unstratified grouped folds. No fold in the
-reported runs needed the fallback. Every arm and every reference is scored on exactly
-these folds, because two different splits would make the comparison meaningless.
+Each fold holds out entire applications, and the stratified splitter also tries to give every fold a similar distribution of outcomes. There are \nFolds{} splits, with seed \foldSeed{}. The data force the grouping, since requests are nested within \nApplications{} applications and \nDuplicatePairs{} pairs of screenshots are duplicates, and either fact makes row-wise splitting unsuitable. Under a random split, rows from one application could fall in both the training and test sets, so that the model could memorise that application before being scored on another of its rows \cite{kapoor2023}. Grouped folds without stratification are the fallback in any case where the splitter is unable to stratify. None of the reported runs needed that fallback, and every arm and reference is evaluated on identical folds.
+Splits that differed between arms would confound the comparison with variation in fold assignment.
 
 An application absent from a training fold is also absent from the encoder, so its
-indicator is zero on that fold's test rows. Application identity cannot be learned
-under this design at all, so the ablation tests the remaining request features and not
-that.
+indicator is zero on that fold's test rows. Under this design the model cannot learn application identity at all, so the ablation tests the remaining request features and not application identity.
 
 \subsection{Feature arms}
 \label{sec:method-arms}
@@ -67,63 +40,26 @@ We compare \nArmsWord{} arms. Only the feature set changes between them:
   \item \emph{all}: every feature, which is the model a practitioner would fit.
 \end{itemize}
 
-Each step in the ladder changes one group. Reading \emph{score} against
+One feature group, added or removed, is all that separates two adjacent arms. Reading \emph{score} against
 \emph{score+type} isolates the annotation. Reading \emph{score+type+request} against
 \emph{score+type} isolates the request features, and reading \emph{score+type+matcher}
-against \emph{score+type} isolates the remaining matcher outputs. Reading \emph{all}
-against \emph{score+type+request} shows what the matcher outputs add once the request
-features are present. The steps are set out in \refalg{feature-arms}, which follows.
+against \emph{score+type} isolates the remaining matcher outputs. The matcher outputs' added contribution is isolated by comparing \emph{all} with \emph{score+type+request}, where request features are already present. The steps are set out in \refalg{feature-arms}, which follows.
 \input{artifacts/algorithms/alg-feature-arms}
 
 \subsection{Score-only reference}
 \label{sec:method-baseline}
 
-Every arm fits a tree, and a tree discretises the score and can lose ranking
-resolution. To separate that loss from the information the score carries, we also fit
-a single threshold on the score on each training fold and apply it unchanged to the
-test fold. This threshold is a one-parameter selective classifier in the sense of
-Geifman and El-Yaniv \cite{geifman2017}. It has no categorical feature and no depth,
-so it is the floor for the matcher's own output.
+Every arm fits a tree, and a tree cuts the score into intervals, which can lose ranking resolution. To separate score information from ranking resolution lost when a tree discretises the score, each training fold supplies one threshold, which is applied unchanged to its test fold. Using neither depth nor categorical features, this score-only reference sets the floor for the matcher's own output, and its threshold is a one-parameter selective classifier in the sense of Geifman and El-Yaniv \cite{geifman2017,traub2024}.
 
 \subsection{Metrics and paired differences}
 \label{sec:method-metrics}
 
-We report accuracy, balanced accuracy, macro F1 and ROC-AUC for every arm, along with the
-base failure rate \cite{saito2015,brodersen2010}. Failures make up \baseAllPct{} of the
-requests, so a rule that always predicts failure already reaches \baseAll{} accuracy. That
-changes how the numbers should be read. An accuracy above the base rate is not a result by
-itself, and an accuracy below it does not automatically mean the model failed. Each table
-figure is a mean over the \nFoldsWord{} test folds, with its standard deviation next to it.
+The base failure rate is reported as context next to four metrics (accuracy, balanced accuracy, macro F1 and ROC-AUC), which together describe each arm. A classifier that predicts failure on every request already scores \baseAll{} accuracy, since failures account for \baseAllPct{} of requests, which means that beating this figure is not enough to establish a result and that a score under it does not show the model to have failed.
 
-Comparing two arms by their separate standard deviations would exaggerate the noise. The
-arms are scored on the same folds, so the spread that matters is the spread of the per-fold
-difference between them. That spread is still not independent from one fold to the next,
-because every training set shares most of its rows with every other one. The usual $t$
-interval on \nFoldsWord{} fold differences is consequently too narrow \cite{dietterich1998}.
+Means and standard deviations over the \nFoldsWord{} test folds fill the tables for every metric, but the arms are scored on identical folds, and the deviations therefore do not measure the uncertainty of a comparison; that uncertainty is carried by the paired differences taken fold by fold. The folds fit on heavily overlapping data, because most rows of any one training set also appear in the others. Fold results are tied to each other, so their differences cannot be treated as independent variation, and the $t$ interval over \nFoldsWord{} fold differences is too narrow \cite{dietterich1998}.
 
-We correct for this with the Nadeau--Bengio variance correction \cite{nadeau1999}. The
-correction adds the ratio of test size to training size to the variance term. In our folds
-that ratio is \nFoldTest{} test rows against \nFoldTrain{} training rows, which is
-\foldRatio{}, and the correction widens the interval by a factor of \corrFactor{}.
-
-The bootstrap interval takes a different route and does not use the folds. It resamples the
-\nApplications{} applications and keeps each application's rows together. Each held-out
-application gets its own model, the bootstrap runs \nBoot{} draws, and the interval runs from
-the \ciLowPercentile{} to the \ciHighPercentile{} percentile of the resampled differences.
-A fitted model stays fixed across draws, so the bootstrap reflects variation in the test rows
-and not variation in the training set.
-
-When the two intervals disagree, we use the wider one as the bound for a claim and report the
-narrower one as a sensitivity check. That way we never claim more than the noisier design can
-support. The procedure is summarized in \refalg{paired-intervals}, which follows.
+The interval stretches by \corrFactor{} under the Nadeau and Bengio \cite{nadeau1999} correction, which adds the test-to-training row ratio to the variance. That ratio is \foldRatio{}, \nFoldTest{} test rows against \nFoldTrain{} training rows. The bootstrap ignores folds. Every one of the \nApplications{} applications goes into a resample intact, no row separated from its application, and each held-out application gets one model that is held fixed afterwards. The \nBoot{} resampled differences give the interval, whose endpoints are the \ciLowPercentile{} and \ciHighPercentile{} percentiles; no model is refitted, so only the test rows contribute variation to this interval. Should the intervals disagree, the wider bounds the claim, and the narrower is kept to test sensitivity. \refalg{paired-intervals} sets out the procedure.
 \input{artifacts/algorithms/alg-paired-intervals}
 
-We fixed the equivalence margin at $\pm\eqMargin{}$ AUC and $\pm\eqMargin{}$ balanced
-accuracy before consulting any interval. The margin is not satisfied by construction.
-Where an interval is wider than the margin, we say so and report the bound the interval
-actually supports.
+Every interval reported here is read against a margin of $\pm\eqMargin{}$ AUC and $\pm\eqMargin{}$ balanced accuracy, and that margin was fixed before any interval was examined.
 
-\noindent\emph{Reflection.} Most of the design was settled before I looked at any result.
-That matters because fixed folds, depth, leaf size and weights mean that a difference
-between arms cannot be blamed on the setup. The takeaway is to decide the comparison
-first and read the numbers second.
