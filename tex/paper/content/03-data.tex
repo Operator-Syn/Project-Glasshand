@@ -1,27 +1,17 @@
 \section{Data}
 \label{sec:data}
 
-The dataset is the Windows subset of ScreenSpot-Pro \cite{li2025}, a benchmark of
-instructions paired with the screen coordinates that answer them. It holds
-\nRequests{} requests over \nApplications{} applications. Of these, \nText{} requests
-target text and \nIcon{} target icons. \nDuplicatePairs{} pairs of screenshots are
-byte-identical, so the \nRequests{} files hold \nDistinctContents{} distinct file
-contents. We keep both requests of each pair. That duplication is one reason we group
-validation by application and do not treat rows as independent. Resolution and
-application are also confounded, since most applications were captured at one
-resolution, so we do not estimate a resolution effect anywhere.
+ScreenSpot-Pro \cite{li2025} pairs instructions with screen coordinates; this study uses its Windows subset. Altogether it holds \nRequests{} requests, which are spread over
+\nApplications{} applications. Of these, \nText{} requests target text, whereas \nIcon{} target icons. The \nRequests{} files contain \nDistinctContents{} distinct contents because \nDuplicatePairs{} screenshot pairs are byte-identical. We therefore keep all requests from one application together when validating, and we do not treat rows as independent; the duplicated screenshots are one reason for this choice. Most applications were captured at a single resolution, confounding resolution with application; accordingly, we do not estimate a resolution effect.
 
 \subsection{Where the labels come from}
 \label{sec:data-labels}
 
-Every request is labelled by the outcome of one baseline on it. It is correct when the
-predicted point falls inside the annotated box, and a failure otherwise, whether the
-point was placed on the wrong element or the matcher rejected every candidate.
+Each request's label records the outcome produced by one baseline on that request. Whenever the predicted point lands within the annotated box, the request is scored correct; every other outcome is scored a failure, including a point on the wrong element and a matcher that discards all candidates.
 \nCorrect{} of \nRequests{} requests are labelled correct and \nFailures{} are labelled
 failure, which puts the base rate at \baseAllPct{}. Among text targets the rate is
 \baseTextPct{}. This labelling defines the target and limits every claim we can make
-about it. The task is to predict whether \emph{this} baseline fails on a request. It is
-not to predict whether the request is intrinsically difficult. A model that predicts
+about it. We predict whether \emph{this} baseline fails on a request; how difficult the request is in itself is not the target. A model that predicts
 failure well has not shown that failure is a property of the request.
 
 \subsection{Three kinds of feature}
@@ -31,23 +21,10 @@ failure well has not shown that failure is a property of the request.
 candidate: the application, the application group, the screen area in megapixels, the
 instruction length in characters and in words, whether the instruction names a
 position, whether it names the application, and the number of text boxes the optical
-character recognition (OCR) pass found. OCR is software that reads the text in a
-screenshot and returns the boxes around the text it finds.
+character recognition (OCR) pass found. OCR is a program that reads the text in a screenshot and returns boxes around whatever it finds.
 
-\emph{Matcher outputs} exist only after the baseline has run: its score for the chosen
-candidate, its margin over the runner-up, the chosen candidate's OCR confidence, the
-number of candidates it considered, and the candidate's text length and word count.
+\emph{Matcher outputs} are the chosen candidate's score, its OCR confidence, its margin over the runner-up, the number of candidates considered, and the candidate's text by word count and length. None of these exists before the baseline has run to completion.
 
-\emph{The target type} is a benchmark annotation stating whether the target carries
-text or is an icon. It is neither a request property nor a matcher output. It comes
-from the annotation that defines the task.
+Neither a request property nor a matcher output, \emph{the target type} comes from the task-specifying annotation: it marks a target as text or icon, the two kinds the benchmark itself defines.
 
-There are \nCategoricalFeatures{} categorical and \nNumericFeatures{} numeric columns in
-the full set. Ground-truth geometry is absent throughout, because the box is unknown
-when a prediction would have to be made. We do not claim that any feature is available
-before the baseline runs. The condition that holds is weaker. Every feature predates
-knowledge of the target box, and that is the condition the ablation tests.
 
-\noindent\emph{Reflection.} The byte-identical screenshots are easy to miss in a row count.
-Two rows that look like two observations can be one. The takeaway is to check what a
-single observation really is before you count observations.
