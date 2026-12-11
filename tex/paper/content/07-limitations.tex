@@ -1,84 +1,32 @@
 \section{Limitations}
 \label{sec:limitations}
 
-\textbf{The labels belong to one baseline.} Every label is a statement about one OCR
-ensemble and its bilingual matcher, so the target is the failure of that baseline, not
-the difficulty of the request. We ran no second matcher. The tree in
-Section~\ref{sec:results-rules} describes this baseline and not desktop grounding in
-general. Every request also comes from one benchmark on one operating system, the
-Windows subset of ScreenSpot-Pro (Section~\ref{sec:data}). No result here has been
-checked on another benchmark or platform.
+\textbf{The labels describe one baseline.} Each label records whether one OCR ensemble and its bilingual matcher got a request right. The labels, in other words, record how this particular baseline fails, and say little about how hard a request is; with no second matcher run here, the two cannot be separated. Because it was fit to this baseline, the tree of Section~\ref{sec:results-rules} says nothing about what lies outside it. We tested no other benchmark and no other operating system, since every request comes from ScreenSpot-Pro's Windows subset (Section~\ref{sec:data}).
 
-\textbf{The score grades the baseline, not the request.} The leading feature is the
-matcher's own confidence in the candidate it chose, so a model built on it partly
-restates the baseline's self-assessment. We arranged the ablation so that the comparison
-against the score alone is visible. No feature here is independent evidence that a
-request is hard in any other sense.
+\textbf{The score measures the baseline, not the request.} A learner given the matcher's certainty about the box it chose may recover part of what the baseline had already decided, that confidence outweighs all other features, and the ablation keeps the arm using score alone as its reference point.
 
-\textbf{The target type is annotation metadata, and it is not predicted.} The column that
-carries the gain against the score tree comes from the ground-truth annotation, not from
-the request. Against the raw-score threshold, that gain is not resolved. A deployed
-system would have to infer the type from the instruction or from pixels, and no
-experiment here tests how well it could. The model is an upper bound for a deployment
-that already knows the type, and an overstatement for one that does not.
+\textbf{We read target type off the annotation and never predict it.} Each value goes in just as the annotation gives it. None of the remaining features picks out hard requests. Nothing in a request lets us infer a field of this kind. This study does not establish whether the improvement persists once a cutoff is applied to the raw score. To deploy the model, one would first have to infer target type from the instruction or screenshot; we did not measure how accurate such an inference would be.
 
-\textbf{Text anchoring cannot reach a target that carries no text.} The baseline can
-only choose among the text boxes the OCR pass returns. An icon carrying no text cannot be
-matched, however the request is worded. \nIconCorrect{} of \nIcon{} icon requests are
-correct and \nIconRefused{} are refused outright. A text target the OCR pass misses fails
-in the same way. That is a property of anchoring on text. It is not a difficulty the
-request features could express, and the scored-target analysis does not turn it into a
-learnable problem.
+These results give an upper bound for a system that already has the type. Where the type has to be inferred, the results overstate what the system would achieve. \textbf{Text anchoring cannot reach a target with no text.} OCR supplies the only boxes the baseline is able to choose from, which places a textless target outside its reach. Of the \nIcon{} icon requests, \nIconCorrect{} are answered correctly and \nIconRefused{} are flatly refused. Rewording the request cannot help in these cases: an icon without text leaves the baseline no box to pick, and OCR failing to detect a text target strands it just the same.
 
-\textbf{The accuracy is below the base rate, by design.} Every model is fitted with
-balanced class weights, so the accuracies (\armAllAcc{} for the all-feature arm) sit
-below the \baseAll{} base rate. An unweighted fit would report a higher accuracy by
-predicting the majority class. The comparisons rest on the balanced figures.
+\textbf{Raw accuracy is deliberately lower than the base rate.} Balancing the class weights puts every fit's all-feature accuracy (\armAllAcc{}) below the \baseAll{} base rate. That is why arms are compared on balanced figures: a learner with no weights could get a higher raw accuracy just by always answering with the majority class. A learner might have found some pattern, but in the scored analysis it stayed out of reach, so the anchor carries the responsibility, not the request.
 
-\textbf{\nFoldsWordCap{} folds, one seed, and the equivalence margin.} \nFoldsWordCap{}
-application-grouped folds over \nApplications{} applications put \foldTestApps{}
-applications in each test fold, so a fold metric depends on which applications land
-together. Every fold-based figure comes from a single seed. The application-level
-bootstrap holds each fitted model fixed across draws (Section~\ref{sec:method-metrics}).
-Bounds taken from it, among them the balanced-accuracy drop in
-Section~\ref{sec:results-paired}, reflect test-row variation alone and leave out the
-variation that refitting would add. For the request step, the wider interval falls within
-the pre-stated margin on \nReqMarginMet{} of \nMetrics{} metrics. We claim equivalence
-only on those, and otherwise report the bound the wider interval supports.
+\textbf{The margin, the seed, and \nFoldsWordCap{} folds.} Three limits narrow how much these intervals can convey. The first concerns how the folds were assigned. Applications were grouped, so \nFoldsWordCap{} folds split the \nApplications{} applications with \foldTestApps{} of them held out in every test fold; the score therefore depends on which split it received, and that assignment is part of the number.
 
-\textbf{One learner at one capacity.} Every arm is a depth-\treeDepthWord{} CART with the
-same minimum leaf, so an arm offered more columns has more chances to fit noise. The
-\emph{score+request} arm ranking below the score arm alone is consistent with that. A
-different learner could extract signal this one does not. A regularised logistic
-regression with a spline basis on the score, or leaf sizes tuned per arm inside each
-training fold, would test whether the bound survives either change. We ran neither.
+Second, the lone seed. Every fold-level result rests on it.
 
-\textbf{Screen area is a partial proxy for application.} Screen area enters every arm that
-includes request features. Because of the resolution--application confound in
-Section~\ref{sec:data}, it cannot separate a resolution effect from the application behind
-it. Application identity itself cannot be tested under grouped folds
-(Section~\ref{sec:method-validation}).
+Nothing is refitted. Refitting would have added variation of its own, and these intervals lack it: the fits stay frozen while the bootstrap over applications (Section~\ref{sec:method-metrics}) redraws, so the intervals can only reflect variation across the tested items, and the same holds for the drop in balanced accuracy (Section~\ref{sec:results-paired}).
 
-\textbf{No precision--recall curve, and no calibration.} The ranking figures are ROC-AUC,
-which can flatter a classifier when the class of interest is rare \cite{saito2015}. Here
-the rare class is success, \nCorrect{} of \nRequests{} requests. A precision--recall curve
-on success would be the better summary, and we do not report it. Leaf proportions are
-counts and not probabilities. We computed no reliability curve or Brier score, so no
-model here may be described as calibrated \cite{niculescu2005}.
+Just one study has examined the Nadeau--Bengio correction, an outside one, not this work: \cite{he2026} found the level held up to ten folds, past that it over-rejected. None of our runs changed the number of folds to check it. We run five.
 
-\textbf{Split selection bias, and unmeasured label error.} CART's choice of split favours
-columns with many candidate cut points \cite{strobl2007}. That may be part of why the tree
-spends splits on instruction length and OCR box count. Permutation importance would
-measure their contribution without that bias, and we do not report it \cite{fisher2019}.
-Annotations come from a single annotator set and were not re-checked. So no inter-annotator
-agreement can be claimed, and label error is neither measured nor corrected.
+Equivalence is claimed for \nReqMarginMet{} of \nMetrics{} metrics and no others, the ones where the wider interval at the request step falls inside the pre-set margin. For the rest, the bound the interval allows is what gets reported.
 
-\textbf{Strict point-in-box.} A prediction a few pixels outside a small target counts as
-failure, so the labels overstate failure relative to a tolerance-based criterion.
-Relabelling with a tolerance and re-running the ablation would show whether the bound
-survives a more forgiving target. We did not make that run.
+\textbf{A single learner, a single capacity.} Every arm uses the same CART model, with depth \treeDepthWord{} and one minimum leaf size shared across arms; in the ranking, the \emph{score+request} arm sits below the score-alone arm. One account puts the blame on the extra columns, which let an arm fit noise, yet nothing has established that account, and a different learner could find signal this one misses. The bound could be tested in two ways, either with a regularised logistic regression using a spline basis over the score or by tuning leaf sizes for each arm separately inside every training fold.
 
-\noindent\emph{Reflection.} Writing these limits was more useful than I expected. Each one is a
-place where a sentence in the results could have claimed more than the data allows. The
-takeaway is that a limitation belongs in the paper when it changes what the results let us
-say, and each of these does.
+Neither was attempted. \textbf{Screen area is a partial proxy for the application.} Screen area is one of the request features, so it enters every arm that uses such features.
+
+Grouped folds rule out a direct test of application identity (Section~\ref{sec:method-validation}). Resolution and application are confounded (Section~\ref{sec:data}), so no resolution effect can be told apart from the application it goes with. \textbf{No precision--recall curve and no calibration.} ROC-AUC can flatter a classifier when the class that matters is rare; in these data, success is that class and occurs in \nCorrect{} of \nRequests{} requests. No precision--recall curve was produced, though one would summarise success more faithfully.
+
+The proportions in each leaf are raw tallies and carry no pretence of being probabilities. With no reliability curve or Brier score computed, any calibration claim would be wrong \cite{silvafilho2023}. \textbf{Split selection bias, and unmeasured label error.} Part of the fitted rules' lean toward the number of OCR boxes and toward instruction length may come from CART's tendency to favour features offering many candidate cut points \cite{zhou2021}. Measuring how much those columns contribute once the bias is set aside was the job of permutation importance, and we ran no such test \cite{chamma2023}. One group of annotators labelled every item, and we did not re-check them.
+
+That leaves no room to claim agreement between annotators, and no measurement or correction of label error. \textbf{Strict point-in-box.} Under this rule a small target that lands a few pixels outside the box is scored as a failure, so failure is overstated by the labels, set against a tolerant criterion. Whether the bound holds when the target is judged more leniently is unresolved, and it stays unresolved until we rerun the analysis with a tolerance.
