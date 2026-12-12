@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#050806">
+<meta name="status" content="results">
+<meta name="description" content="Final results deck: a feature-group ablation of one text-anchored GUI grounding baseline on 1,020 Windows requests. Refusals come from the threshold, the target type is the only gain that clears zero, and the request features add nothing measurable.">
+<title>What Predicts the Failure of a Text-Anchored GUI Grounding Baseline — Results</title>
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="stylesheet" href="../tokens.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="deck.css">
+</head>
+<body data-slide="1">
+
+<div class="boot-mask" aria-hidden="true"></div>
+<div class="crt-ghost" aria-hidden="true">RESULTS</div>
+<div class="crt-roll" aria-hidden="true"></div>
+<div class="crt-scanlines" aria-hidden="true"></div>
+<div class="crt-vignette" aria-hidden="true"></div>
+<div class="crt-edge" aria-hidden="true"></div>
+
+<header class="top">
+  <span class="brand"><span class="dot"></span>RESULTS<span class="brand-sub"><span class="slash">/</span>FEATURE-GROUP ABLATION</span></span>
+  <span class="top-right">
+    <span id="count">01 / 10</span>
+    <span class="progress" id="progress" role="group" aria-label="Go to slide"></span>
+  </span>
+</header>
+
+<main id="deck">
+  <div id="progress-status" class="sr-only" role="progressbar" aria-label="Presentation progress" aria-valuemin="1" aria-valuemax="10" aria-valuenow="1"></div>
+
+  <!-- 1 -->
+  <section class="slide cover" id="slide-1" data-n="01" data-label="Cover" aria-label="Slide 1 of 10" aria-hidden="false">
+    <div class="inner cover-inner">
+      <h1>What predicts the failure of a text-anchored GUI grounding baseline?</h1>
+      <p class="lead">A feature-group ablation on <b class="phosphor">1,020</b> Windows requests. The question I
+        set out with: does the request warn you that the baseline will fail? Then, what is that warning worth?</p>
+      <p class="byline">John-Ronan Beira · CSC 172</p>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section class="slide" id="slide-2" data-n="02" data-label="The question" aria-label="Slide 2 of 10" aria-hidden="true">
+    <div class="inner">
+      <h2>Does the request know something the score does not?</h2>
+      <p class="prose">Take a request that asks for the save button in the toolbar. Suppose the screenshot
+        shows an icon and no words, so OCR finds nothing to match and the baseline refuses. Its score
+        already separates refusal from answer, which is why the question is what the request itself adds.</p>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section class="slide" id="slide-3" data-n="03" data-label="Corpus" aria-label="Slide 3 of 10" aria-hidden="true">
+    <div class="inner">
+      <h2>It reads words off the screen, and refuses when the match is weak.</h2>
+      <dl class="counts">
+        <div><dt>Requests</dt><dd>1,020</dd></div>
+        <div><dt>Answered</dt><dd>756</dd></div>
+        <div><dt>Applications</dt><dd>17</dd></div>
+      </dl>
+      <p class="prose">The baseline reads the screenshot with OCR, then matches those words to the request
+        and scores each candidate. A fixed threshold turns a weak score into a refusal. The corpus is
+        ScreenSpot-Pro, Windows subset, and every shot is still, with no live window and no second attempt.</p>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section class="slide" id="slide-4" data-n="04" data-label="Method" aria-label="Slide 4 of 10" aria-hidden="true">
+    <div class="inner">
+      <h2>The experiment holds everything constant except the features.</h2>
+      <ol class="arms" id="arms" aria-label="The four arms, cycling while this slide is shown">
+        <li class="arm is-live">Score alone</li>
+        <li class="arm">Target type alone</li>
+        <li class="arm">Request features</li>
+        <li class="arm">All four together</li>
+      </ol>
+      <dl class="counts">
+        <div><dt>Tree depth</dt><dd>4</dd></div>
+        <div><dt>Folds</dt><dd>5</dd></div>
+        <div><dt>Bootstrap draws</dt><dd>2,000</dd></div>
+      </dl>
+      <p class="prose">Every arm runs the same CART tree at depth 4, with one shared minimum leaf size.
+        A difference between arms is therefore a difference in the features. Folds split by application,
+        which means the tree is never tested on an app it has seen.</p>
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section class="slide" id="slide-5" data-n="05" data-label="Measurement" aria-label="Slide 5 of 10" aria-hidden="true">
+    <div class="inner">
+      <h2>Two targets, because refusals would otherwise hide in the average.</h2>
+      <dl class="counts">
+        <div><dt>Failures, all requests</dt><dd>81.1%</dd></div>
+        <div><dt>Failures, answered only</dt><dd>74.5%</dd></div>
+        <div><dt>Targets reported</dt><dd class="plain">2</dd></div>
+      </dl>
+      <p class="prose">The full target counts all 1,020 requests, and 827 of them fail. The scored target
+        drops the 264 refusals and keeps the 756 answered requests. I report both, and where the two
+        intervals disagree, the wider one decides the claim.</p>
+    </div>
+  </section>
+
+  <!-- 6 -->
+  <section class="slide" id="slide-6" data-n="06" data-label="Finding 1" aria-label="Slide 6 of 10" aria-hidden="true">
+    <div class="inner">
+      <h2>Refusals come from the threshold, not from a model.</h2>
+      <div class="hero">
+        <span class="big" data-value="264" data-decimals="0">264</span>
+        <span class="unit">refusals. That is 25.9% of all requests and 31.9% of all failures.</span>
+      </div>
+      <div class="scale" role="img" aria-label="Score axis with two marks. Highest refused 0.292, lowest answered 0.300, no overlap between them.">
+        <div class="scale-axis">
+          <i class="tick t-refused"></i><i class="tick t-answered"></i>
+          <span class="gapword">no overlap</span>
+          <i class="scale-scan"></i>
+        </div>
+        <div class="scale-marks">
+          <span><b>0.292</b> highest refused</span>
+          <span><b>0.300</b> lowest answered</span>
+        </div>
+        <p class="scale-note">No score falls between these two.</p>
+      </div>
+      <p class="prose">A lookup on the score finds every refusal, so nothing here is a prediction. That is
+        why I take the 264 out before I fit anything. A model should not be graded on a decision it
+        never made.</p>
+    </div>
+  </section>
+
+  <!-- 7 -->
+  <section class="slide" id="slide-7" data-n="07" data-label="Finding 2" aria-label="Slide 7 of 10" aria-hidden="true">
+    <div class="inner">
+      <h2>Only the target type clears zero.</h2>
+      <div class="hero">
+        <span class="big" data-value="0.101" data-decimals="3" data-prefix="+">+0.101</span>
+        <span class="unit">AUC. The target type adds this much to the score tree. The corrected interval excludes zero.</span>
+      </div>
+      <p class="prose">The target type is a label the benchmark supplies, and the request never carries it.
+        Give the tree that label alone, with no continuous feature, and it reaches 0.725 balanced accuracy.
+        The gain is real, then, but the label earns it.</p>
+    </div>
+  </section>
+
+  <!-- 8 -->
+  <section class="slide" id="slide-8" data-n="08" data-label="Finding 3" aria-label="Slide 8 of 10" aria-hidden="true">
+    <div class="inner">
+      <h2>The request features add nothing measurable.</h2>
+      <div class="hero">
+        <span class="big" data-value="0.001" data-decimals="3" data-prefix="+">+0.001</span>
+        <span class="unit">AUC. The request features add this much, once score and type are in the model.</span>
+      </div>
+      <dl class="counts">
+        <div><dt>Bound, corrected</dt><dd>0.028</dd></div>
+        <div><dt>Bound, bootstrap</dt><dd>0.022</dd></div>
+        <div><dt>Ranking</dt><dd class="plain">unchanged</dd></div>
+      </dl>
+      <p class="prose">Once the model already holds score and type, the request features move AUC by 0.001.
+        Both intervals bound whatever is left below three hundredths of a point. The two designs disagree
+        at the operating point, and they agree on the ranking.</p>
+    </div>
+  </section>
+
+  <!-- 9 -->
+  <section class="slide" id="slide-9" data-n="09" data-label="Limit" aria-label="Slide 9 of 10" aria-hidden="true">
+    <div class="inner">
+      <h2>The data support a bound, not an improvement.</h2>
+      <dl class="counts">
+        <div><dt>Pre-set margin</dt><dd class="limit">±0.02</dd></div>
+        <div><dt>Metrics inside it</dt><dd class="limit">0 of 2</dd></div>
+        <div><dt>Wider interval past it</dt><dd class="limit">0.0082</dd></div>
+      </dl>
+      <p class="prose">I fixed the margin at 0.02 before I read any interval, so the test cannot follow the
+        result. No request-step metric lands inside it, which means a reported gain would overstate the
+        evidence. One seed and five folds also leave the split and the correction only partly checked.</p>
+    </div>
+  </section>
+
+  <!-- 10 -->
+  <section class="slide closing" id="slide-10" data-n="10" data-label="Takeaways" aria-label="Slide 10 of 10" aria-hidden="true">
+    <div class="inner">
+      <h2>What I would carry forward.</h2>
+      <div class="lines">
+        <p>Drop refusals first: the threshold makes them, and no model is involved.</p>
+        <p>Treat the target type as the source of the signal, because the request adds nothing measurable.</p>
+        <p>Run a second baseline next, which shows if this structure repeats.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<nav class="controls" aria-label="Presentation controls">
+  <button type="button" id="prev" aria-label="Previous slide">Prev</button>
+  <span class="control-mid"><span id="label">Cover</span></span>
+  <button type="button" id="next" aria-label="Next slide">Next</button>
+</nav>
+
+<script>
+(() => {
+  const slides   = [...document.querySelectorAll('.slide')];
+  const progress = document.getElementById('progress');
+  const prev     = document.getElementById('prev');
+  const next     = document.getElementById('next');
+  const count    = document.getElementById('count');
+  const label    = document.getElementById('label');
+  const status   = document.getElementById('progress-status');
+  const arms     = [...document.querySelectorAll('#arms .arm')];
+  let current = 0;
+
+  slides.forEach((s, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'seg';
+    b.setAttribute('aria-label', `Slide ${i + 1}: ${s.dataset.label}`);
+    b.addEventListener('click', () => show(i));
+    progress.appendChild(b);
+  });
+  const segs = [...progress.children];
+
+  /* Hero numbers run once per entry, so the figure lands rather than appearing. */
+  function runCounters(slide) {
+    slide.querySelectorAll('[data-value]').forEach((el) => {
+      const target   = Number(el.dataset.value);
+      const decimals = Number(el.dataset.decimals || 0);
+      const prefix   = el.dataset.prefix || '';
+      const from     = decimals ? 0 : Math.max(0, target - 60);
+      const steps    = 26;
+      const fmt = (v) => prefix + (decimals
+        ? v.toFixed(decimals)
+        : Math.round(v).toLocaleString('en-US'));
+      let k = 0;
+      const tick = () => {
+        k += 1;
+        el.textContent = fmt(from + (target - from) * (k / steps));
+        if (k < steps) requestAnimationFrame(tick);
+        else el.textContent = fmt(target);
+      };
+      el.textContent = fmt(from);
+      requestAnimationFrame(tick);
+    });
+  }
+
+  /* The four arms cycle while slide 4 is up: the loop marks the arm being described. */
+  let armTimer = null;
+  function runArms(slide) {
+    clearInterval(armTimer);
+    if (!arms.length || !slide.contains(arms[0])) return;
+    let i = 0;
+    arms.forEach((a, k) => a.classList.toggle('is-live', k === 0));
+    armTimer = setInterval(() => {
+      i = (i + 1) % arms.length;
+      arms.forEach((a, k) => a.classList.toggle('is-live', k === i));
+    }, 1800);
+  }
+
+  function show(n) {
+    if (n < 0 || n >= slides.length) return;
+    current = n;
+    document.body.dataset.slide = String(n + 1);
+    slides.forEach((s, i) => {
+      const on = i === n;
+      s.classList.toggle('active', on);
+      s.setAttribute('aria-hidden', String(!on));
+    });
+    segs.forEach((d, i) => {
+      d.classList.toggle('on', i < n + 1);
+      d.classList.toggle('current', i === n);
+      if (i === n) d.setAttribute('aria-current', 'step');
+      else d.removeAttribute('aria-current');
+    });
+    prev.disabled = n === 0;
+    next.disabled = n === slides.length - 1;
+    count.textContent = `${String(n + 1).padStart(2, '0')} / ${slides.length}`;
+    status.setAttribute('aria-valuenow', String(n + 1));
+    label.textContent = slides[n].dataset.label;
+    history.replaceState(null, '', `#${n + 1}`);
+    /* below the layout breakpoint a slide is a page, so entry starts at its top */
+    if (window.matchMedia('(max-width:900px)').matches) window.scrollTo(0, 0);
+    runCounters(slides[n]);
+    runArms(slides[n]);
+  }
+
+  prev.addEventListener('click', () => show(current - 1));
+  next.addEventListener('click', () => show(current + 1));
+
+  document.addEventListener('keydown', (e) => {
+    if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+    const t = e.target;
+    if (t.closest && t.closest('button, a, input, textarea, select, [contenteditable="true"]')) return;
+    if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); show(current + 1); }
+    if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); show(current - 1); }
+    if (e.key === 'Home') { e.preventDefault(); show(0); }
+    if (e.key === 'End') { e.preventDefault(); show(slides.length - 1); }
+  });
+
+  let sx = null;
+  document.addEventListener('touchstart', (e) => {
+    if (e.touches.length !== 1) { sx = null; return; }
+    sx = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+  }, { passive: true });
+  document.addEventListener('touchend', (e) => {
+    if (!sx || e.changedTouches.length !== 1) { sx = null; return; }
+    const dx = e.changedTouches[0].clientX - sx.x;
+    const dy = e.changedTouches[0].clientY - sx.y;
+    sx = null;
+    if (Math.abs(dx) > 100 && Math.abs(dx) > Math.abs(dy) * 1.35) show(current + (dx < 0 ? 1 : -1));
+  }, { passive: true });
+
+  window.addEventListener('hashchange', () => {
+    const n = Number(location.hash.slice(1));
+    if (n > 0 && n <= slides.length && n - 1 !== current) show(n - 1);
+  });
+
+  const start = Number(location.hash.slice(1));
+  show(start > 0 && start <= slides.length ? start - 1 : 0);
+})();
+</script>
+</body>
+</html>
