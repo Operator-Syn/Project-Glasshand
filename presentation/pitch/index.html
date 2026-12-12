@@ -383,6 +383,10 @@
     .support-grid .row{grid-template-columns:3.2rem minmax(0,1fr) auto}
     .loop-panel,.record-panel,.tri-panel{display:flex;flex-direction:column;align-self:stretch}
     .loop-panel{align-self:center;justify-content:flex-start}
+    /* Wrapper for a wide drawing. On desktop it is a transparent block; on a
+       phone it becomes the horizontal scroll surface for the same drawing. */
+    .figure-scroll{display:block;min-width:0}
+    .tri-panel > .figure-scroll{flex:1;display:flex;min-height:0}
 
     .loop-svg,.tri-svg{display:block;width:100%;height:auto;padding:.45rem .55rem .55rem}
     .loop-svg text,.tri-svg text{font-family:var(--mono);letter-spacing:.08em;text-transform:uppercase}
@@ -724,6 +728,19 @@
       .row p{grid-column:2}
       .reasons .row{grid-template-columns:2.4rem minmax(0,1fr)}
     }
+    /* Below the layout breakpoint the deck is a document, not a fixed stage.
+       Screen only: print keeps its own page layout below. The page scrolls,
+       content starts under the top bar instead of being centred in it, and
+       every slide reserves the control bar's height plus a gap, so the last
+       block clears the bar at the end of the scroll. */
+    @media screen and (max-width:900px){
+      .slide{height:auto;min-height:100svh;align-items:flex-start;padding-bottom:calc(var(--bar-h) + 2rem)}
+      .cover-inner{padding-bottom:calc(var(--bar-h) + 2rem)}
+      /* Opaque chrome: text travels underneath at these widths, and a 94%
+         black bar lets it ghost through. */
+      .top,.controls{background:var(--void)}
+      .record-window-bar span{font-size:11px}
+    }
     @media(max-width:600px){
       :root{--top-h:3rem;--bar-h:3.6rem;--gutter:1rem}
       .crt-ghost{display:none}
@@ -743,6 +760,13 @@
       .record-step{min-height:auto}
       .refs li{padding-left:1.7rem}
       .refs .used{margin-left:.25rem}
+      /* Both diagrams are authored 400 units wide, so at phone width their
+         10–12px labels would render below the 11px floor. Scroll the drawing
+         at its own scale instead of shrinking its type. */
+      .figure-scroll{overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;scrollbar-color:var(--phosphor-dim) var(--void);
+        -webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 18px),transparent 100%);
+        mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 18px),transparent 100%)}
+      .figure-scroll svg{min-width:460px}
     }
     @media(max-height:800px) and (min-width:901px){
       :root{--top-h:3rem;--bar-h:3.6rem}
@@ -889,6 +913,7 @@
           </div>
           <aside class="panel loop-panel" role="img" aria-label="Three-stage loop a desktop agent needs: perceive pixels, ground a target, then act and verify state. A dashed cut after grounding marks where benchmarks stop, and where this study stops; act and verify are out of scope.">
             <div class="panel-head"><span>Inference loop</span><span>Pixels only</span></div>
+            <div class="figure-scroll">
             <svg class="loop-svg" viewBox="0 0 400 220" aria-hidden="true">
               <defs>
                 <marker id="loop-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto">
@@ -920,6 +945,7 @@
               <path d="M215 201 H235" stroke="#ffb000" stroke-width="1" stroke-dasharray="3 4"/>
               <text class="loop-legend amber" x="244" y="205">THIS STUDY STOPS</text>
             </svg>
+            </div>
           </aside>
         </div>
       </div>
@@ -1131,6 +1157,7 @@
           </div>
           <aside class="panel tri-panel" role="img" aria-label="CART is the primary model. Four checks surround it, none a model input: a feature-group ablation attributes the signal, a score threshold sets the floor, paired intervals carry the inference, and an application-level bootstrap gives a second interval design.">
             <div class="panel-head"><span>Supporting analyses</span><span>CART primary</span></div>
+            <div class="figure-scroll">
             <svg class="tri-svg" viewBox="0 0 400 260" aria-hidden="true">
               <path class="tri-link" d="M79 63 L200 132"/>
               <path class="tri-link" d="M321 63 L200 132"/>
@@ -1152,6 +1179,7 @@
               <text class="tri-primary-label" x="200" y="128" text-anchor="middle">CART</text>
               <text class="tri-role tri-primary-role" x="200" y="146" text-anchor="middle">PRIMARY</text>
             </svg>
+            </div>
             <div class="tri-legend"><span><i></i>Primary / CART</span><span><i></i>Supporting / A–D</span><span>Dashed = check</span></div>
           </aside>
         </div>
@@ -1601,7 +1629,7 @@
       let touchStart = null;
       document.addEventListener('touchstart', (event) => {
         const target = event.target;
-        if (event.touches.length !== 1 || (target.closest && target.closest('a, button, input, textarea, select, [contenteditable="true"]'))) {
+        if (event.touches.length !== 1 || (target.closest && target.closest('a, button, input, textarea, select, [contenteditable="true"], .figure-scroll'))) {
           touchStart = null;
           return;
         }
