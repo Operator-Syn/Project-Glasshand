@@ -43,7 +43,7 @@
       <p class="byline">John-Ronan Beira · CSC 172</p>
 
       <div class="console" role="group" aria-label="Deck console">
-        <p class="console-out" id="console-out" aria-hidden="true"></p>
+        <div class="console-screen" id="console-screen" aria-hidden="true"></div>
         <p class="sr-only" id="console-announce" role="status" aria-live="polite"></p>
         <form class="console-row" id="console-form" autocomplete="off">
           <label class="prompt" for="console-input">glasshand&gt;</label>
@@ -56,7 +56,7 @@
   </section>
 
   <!-- 2 -->
-  <section class="slide" id="slide-2" data-n="02" data-label="The question" aria-label="Slide 2 of 10" aria-hidden="true">
+  <section class="slide" id="slide-2" data-layout="statement" data-n="02" data-label="The question" aria-label="Slide 2 of 10" aria-hidden="true">
     <div class="inner">
       <h2>Does the request know something the score does not?</h2>
       <p class="prose">Take a request that asks for the save button in the toolbar. Suppose the screenshot
@@ -66,7 +66,7 @@
   </section>
 
   <!-- 3 -->
-  <section class="slide" id="slide-3" data-n="03" data-label="Corpus" aria-label="Slide 3 of 10" aria-hidden="true">
+  <section class="slide" id="slide-3" data-layout="ledger" data-n="03" data-label="Corpus" aria-label="Slide 3 of 10" aria-hidden="true">
     <div class="inner">
       <h2>It reads words off the screen, and refuses when the match is weak.</h2>
       <dl class="counts">
@@ -81,7 +81,7 @@
   </section>
 
   <!-- 4 -->
-  <section class="slide" id="slide-4" data-n="04" data-label="Method" aria-label="Slide 4 of 10" aria-hidden="true">
+  <section class="slide" id="slide-4" data-layout="field" data-n="04" data-label="Method" aria-label="Slide 4 of 10" aria-hidden="true">
     <div class="inner">
       <h2>The experiment holds everything constant except the features.</h2>
       <ol class="arms" id="arms" aria-label="The four arms, cycling while this slide is shown">
@@ -102,7 +102,7 @@
   </section>
 
   <!-- 5 -->
-  <section class="slide" id="slide-5" data-n="05" data-label="Measurement" aria-label="Slide 5 of 10" aria-hidden="true">
+  <section class="slide" id="slide-5" data-layout="pair" data-n="05" data-label="Measurement" aria-label="Slide 5 of 10" aria-hidden="true">
     <div class="inner">
       <h2>Two targets, because refusals would otherwise hide in the average.</h2>
       <dl class="counts">
@@ -117,7 +117,7 @@
   </section>
 
   <!-- 6 -->
-  <section class="slide" id="slide-6" data-n="06" data-label="Finding 1" aria-label="Slide 6 of 10" aria-hidden="true">
+  <section class="slide" id="slide-6" data-layout="instrument" data-n="06" data-label="Finding 1" aria-label="Slide 6 of 10" aria-hidden="true">
     <div class="inner">
       <h2>Refusals come from the threshold, not from a model.</h2>
       <div class="hero">
@@ -143,7 +143,7 @@
   </section>
 
   <!-- 7 -->
-  <section class="slide" id="slide-7" data-n="07" data-label="Finding 2" aria-label="Slide 7 of 10" aria-hidden="true">
+  <section class="slide" id="slide-7" data-layout="offset" data-n="07" data-label="Finding 2" aria-label="Slide 7 of 10" aria-hidden="true">
     <div class="inner">
       <h2>Only the target type clears zero.</h2>
       <div class="hero">
@@ -157,7 +157,7 @@
   </section>
 
   <!-- 8 -->
-  <section class="slide" id="slide-8" data-n="08" data-label="Finding 3" aria-label="Slide 8 of 10" aria-hidden="true">
+  <section class="slide" id="slide-8" data-layout="mirror" data-n="08" data-label="Finding 3" aria-label="Slide 8 of 10" aria-hidden="true">
     <div class="inner">
       <h2>The request features add nothing measurable.</h2>
       <div class="hero">
@@ -176,7 +176,7 @@
   </section>
 
   <!-- 9 -->
-  <section class="slide" id="slide-9" data-n="09" data-label="Limit" aria-label="Slide 9 of 10" aria-hidden="true">
+  <section class="slide" id="slide-9" data-layout="ledger-right" data-n="09" data-label="Limit" aria-label="Slide 9 of 10" aria-hidden="true">
     <div class="inner">
       <h2>The data support a bound, not an improvement.</h2>
       <dl class="counts">
@@ -191,7 +191,7 @@
   </section>
 
   <!-- 10 -->
-  <section class="slide closing" id="slide-10" data-n="10" data-label="Takeaways" aria-label="Slide 10 of 10" aria-hidden="true">
+  <section class="slide closing" id="slide-10" data-layout="close" data-n="10" data-label="Takeaways" aria-label="Slide 10 of 10" aria-hidden="true">
     <div class="inner">
       <h2>What I would carry forward.</h2>
       <div class="lines">
@@ -377,21 +377,36 @@
      leave something for the person who types. */
   const consoleForm = document.getElementById('console-form');
   const consoleInput = document.getElementById('console-input');
-  const consoleOut = document.getElementById('console-out');
   const consoleAnnounce = document.getElementById('console-announce');
   const consoleRun = document.getElementById('console-run');
 
+  const consoleScreen = document.getElementById('console-screen');
   let typeTimer = null;
   const commandHistory = [];
   let historyIndex = 0;
 
+  /* A terminal prints a trace, not an answer: the command is echoed, the reply follows
+     it, and both stay on the screen. Anything else looks like a label that changed. */
+  function printLine(text, kind) {
+    const line = document.createElement('p');
+    line.className = 'console-line' + (kind ? ' ' + kind : '');
+    line.textContent = text;
+    consoleScreen.append(line);
+    while (consoleScreen.children.length > 5) consoleScreen.firstElementChild.remove();
+    consoleScreen.scrollTop = consoleScreen.scrollHeight;
+  }
+
   function typeOutput(text) {
     clearInterval(typeTimer);
-    consoleOut.textContent = '';
+    const line = document.createElement('p');
+    line.className = 'console-line';
+    consoleScreen.append(line);
+    while (consoleScreen.children.length > 5) consoleScreen.firstElementChild.remove();
     if (consoleAnnounce) consoleAnnounce.textContent = text;
     let i = 0;
     typeTimer = setInterval(() => {
-      consoleOut.textContent = text.slice(0, ++i);
+      line.textContent = text.slice(0, ++i);
+      consoleScreen.scrollTop = consoleScreen.scrollHeight;
       if (i >= text.length) clearInterval(typeTimer);
     }, 16);
   }
@@ -425,10 +440,11 @@
     if (command === 'run') { replayBoot(); typeOutput('boot replayed.'); return; }
     if (command === 'clear') {
       clearInterval(typeTimer);
-      consoleOut.textContent = '';
+      consoleScreen.replaceChildren();
       if (consoleAnnounce) consoleAnnounce.textContent = 'console cleared.';
       return;
     }
+    if (command) printLine('glasshand> ' + command, 'is-cmd');
     if (Object.prototype.hasOwnProperty.call(REPLIES, command)) {
       typeOutput(REPLIES[command]);
       return;
@@ -436,7 +452,7 @@
     typeOutput('unknown command: ' + command + '. try help.');
   }
 
-  if (consoleForm && consoleInput && consoleOut) {
+  if (consoleForm && consoleInput && consoleScreen) {
     consoleForm.addEventListener('submit', (event) => {
       event.preventDefault();
       runCommand(consoleInput.value);
