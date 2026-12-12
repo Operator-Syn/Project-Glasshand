@@ -33,7 +33,8 @@ Same CRT-phosphor world as the pitch deck, and the same motion grammar, because 
 - Swipe left or right on touch screens; click a progress segment to jump to that slide
 - Navigating plays the outgoing slide off before the next arrives; a second keypress during that exit lands immediately
 - The cover powers on with the CRT sweep; every other slide reveals its children in sequence
-- On the cover, the `glasshand>` console takes `help`, `status`, `whoami`, `target`, `bound`, `clear` and `run`, with typed replies and Up/Down history. Two commands are not listed: `refusals` and `glasshand`
+- On the cover, the `glasshand>` console is a transcript: `help`, `status`, `whoami`, `target`, `bound`, `clear` and `run` are echoed with their replies above the prompt, with Up/Down history. Two commands are not listed: `refusals` and `glasshand`
+- Each slide has its own composition, so no two consecutive slides share a layout; below 900px they all collapse to one column, and from 1600px the stage widens and the type grows
 - `RUN` replays the cover's power-on
 - On Method, the four feature groups cycle; clicking one pins it and clicking again releases the cycle
 - On Finding 1, a sweep travels along a score axis without moving either mark
