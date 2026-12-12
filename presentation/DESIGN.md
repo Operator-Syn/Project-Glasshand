@@ -319,17 +319,55 @@ claim rather than a surface was removed (see the next section).
 | Motion | Duration | What it is bound to | When it restarts |
 |---|---|---|---|
 | `bootMask` | 0.5 s, once | the page loading | on reload only |
-| `crtOn` | 0.55 s | the cover arriving | every time slide 1 is entered |
-| `slideIn` | 0.5 s | every other slide arriving | every entry |
+| `crtOn` | 0.55 s | the cover arriving | every time slide 1 is entered, and on `RUN` |
+| `slideIn` | 0.42 s | the slide container arriving | every entry |
+| `revealIn` | 0.46 s, staggered 0.04–0.34 s | the slide's children, one after another | every entry |
+| `readoutIn` | 0.34 s, staggered | the cells of a number strip populating | every entry |
+| `counterIn` | 0.3 s | the slide counter ticking over | every navigation |
+| `ghostDrift` | 26 s, infinite | the wordmark behind the glass | continuous |
+| `vignetteBreathe` | 8 s, infinite | the room's light | continuous |
 | `roll` | 9 s, infinite | the CRT atmosphere | continuous |
+| `slideSweep` | 7 s, infinite | one phosphor rule crossing the slide | continuous on the active slide |
 | `segPulse` | 2.4 s | the current progress segment | continuous |
+| `dotPulse` | 3.2 s | the live marker in the top bar | continuous |
 | `numberPulse` | 3.4 s | the presented figure breathing | continuous |
+| `tickGlow` | 3.6 s, offset | the two marks on the score axis | continuous |
+| `statePulse` | 2.8 s | the arm currently being described | while that arm is live |
 | `scanRun` | 3.6 s | a reader moving along the score axis | continuous |
 | hero count-up | 26 frames, ~0.4 s | the headline number landing | every entry, from zero |
 | arm cycle | 1.8 s per arm | which of the four groups is being described | while slide 4 is up, then stops |
+| `slideOut` + `slideOutSweep` | 0.18 s | the slide leaving before the next arrives | every navigation |
 
-The count-up and the arm cycle are the only two motions with state. Both reset when
-their slide is re-entered, so a rehearsed pause lands on the same frame twice.
+**Four phases, not one.** An entrance alone reads as a page load: `revealIn`,
+`readoutIn` and `counterIn` land the content in sequence; `ghostDrift`,
+`vignetteBreathe`, `roll`, `slideSweep`, `numberPulse`, `tickGlow` and `statePulse`
+keep the screen alive while the slide holds; `slideOut` plays the outgoing slide off
+before the next arrives; and `crtOn` re-enters the cover on demand from the console.
+The reference deck for all of it is the pitch deck — same keyframe names, same
+durations where the component is the same.
+
+The count-up, the arm cycle and the arm pin hold state. They reset when their slide is
+re-entered, so a rehearsed pause lands on the same frame twice.
+
+## Interactivity
+
+The cover carries the same console as the pitch deck: `glasshand>` with typed replies at
+16 ms a character and Up/Down history. It answers `help`, `status`, `whoami`, `target`,
+`bound`, `clear` and `run`, plus two commands that are not in `help` — `refusals` and
+`glasshand` — because a deck is a place to leave something for the person who types. Every
+reply restates a number already on a slide, so the console cannot make the deck claim
+anything the paper does not.
+
+On the arms slide, clicking an arm pins the cycle to it and clicking again releases the
+cycle, which is the pitch deck's select-a-stage behaviour carried to the component this
+deck actually has.
+
+**Verifying motion needs a running clock.** Headless `--virtual-time-budget` freezes the
+animation clock, so two screenshots at different budgets are byte-identical: stills prove
+layout, never motion. Verify it by reading computed styles (`animation-name`,
+`animation-duration` per element) and by driving state through the DOM — that is how the
+counts above were measured, and how the exit state is checked.
+
 
 ## What is deliberately absent
 
