@@ -1,0 +1,410 @@
+/* Results deck — third surface in the Glasshand world.
+ *
+ * Inherits every colour, face and shape from ../tokens.css; declares no palette
+ * of its own. The chrome and the atmosphere are the pitch deck's grammar: boot
+ * mask, ghost wordmark, rolling band, scanlines, vignette, edge frame, pulsing
+ * progress segments, CRT-on for the cover, slide-in for the rest.
+ *
+ * Reading order follows the EDA surface: heading, one-line note, the numbers,
+ * the evidence. One column. No side panels.
+ */
+
+*,*::before,*::after{box-sizing:border-box}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+html{scrollbar-width:none;overflow:hidden}
+html::-webkit-scrollbar{display:none}
+
+body{
+  margin:0;background:var(--void);color:var(--body);
+  font-family:var(--mono);font-size:clamp(15px,1.05vw,17px);line-height:1.62;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  overflow:hidden;
+}
+::selection{background:var(--phosphor);color:var(--void)}
+:focus-visible{outline:2px solid var(--amber);outline-offset:4px}
+
+/* ------------------------------------------------------------------
+   CRT atmosphere — the same grammar as the pitch deck
+   ------------------------------------------------------------------ */
+
+.boot-mask{
+  position:fixed;inset:0;z-index:9999;background:var(--void);pointer-events:none;
+  animation:bootMask .5s var(--ease) .04s both;
+}
+@keyframes bootMask{0%,50%{opacity:1;visibility:visible}100%{opacity:0;visibility:hidden}}
+
+.crt-ghost{
+  position:fixed;left:-4vw;top:4vh;z-index:0;pointer-events:none;user-select:none;
+  font-family:var(--display);font-size:clamp(11rem,20vw,22rem);line-height:.8;letter-spacing:-.02em;
+  color:transparent;-webkit-text-stroke:1px rgba(138,255,90,.10);
+  text-shadow:4px 0 rgba(255,46,136,.04),-4px 0 rgba(53,231,255,.04);
+  white-space:nowrap;transition:opacity .7s var(--ease);
+}
+body:not([data-slide="1"]) .crt-ghost{opacity:.4}
+
+.crt-roll{
+  position:fixed;left:0;right:0;top:-180px;height:180px;z-index:2;pointer-events:none;
+  background:linear-gradient(180deg,transparent,rgba(138,255,90,.05),transparent);
+  animation:roll 9s linear infinite;
+}
+@keyframes roll{to{transform:translateY(120vh)}}
+
+.crt-scanlines{
+  position:fixed;inset:0;z-index:3;pointer-events:none;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px);
+  opacity:.5;
+}
+.crt-vignette{
+  position:fixed;inset:0;z-index:3;pointer-events:none;
+  background:radial-gradient(ellipse at center,transparent 40%,rgba(0,0,0,.72) 100%);
+  box-shadow:inset 0 0 160px rgba(0,0,0,.85);
+}
+.crt-edge{position:fixed;inset:12px;z-index:3;border:1px solid rgba(138,255,90,.12);pointer-events:none}
+
+/* ------------------------------------------------------------------
+   Fixed terminal chrome
+   ------------------------------------------------------------------ */
+
+.top{
+  position:fixed;inset:0 0 auto;z-index:30;height:var(--top-h);
+  display:flex;align-items:center;justify-content:space-between;gap:1rem;
+  padding:0 var(--gutter);border-bottom:1px solid var(--line);
+  background:rgba(5,8,6,.94);
+  font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);
+}
+.brand{display:flex;align-items:center;gap:.55rem;color:var(--phosphor);font-weight:700;letter-spacing:.1em;white-space:nowrap}
+/* the second clause is wrapped only so the phone tier can drop it; display:contents
+   keeps the flex item tree exactly as it was, so the desktop header does not move */
+.brand-sub{display:contents}
+.brand .dot{width:6px;height:6px;background:var(--phosphor)}
+.slash{color:var(--line-2);margin:0 .45em}
+.top-right{display:flex;align-items:center;gap:1rem}
+#count{color:var(--cream);font-size:12px;letter-spacing:.08em;white-space:nowrap;font-variant-numeric:tabular-nums}
+
+.progress{display:flex;align-items:center;gap:3px}
+.progress .seg{
+  appearance:none;border:0;padding:0;display:block;width:7px;height:10px;
+  background:var(--line);cursor:pointer;
+  transition:background .3s var(--ease),transform .3s var(--ease),opacity .3s var(--ease);
+}
+.progress .seg.on{background:var(--phosphor)}
+.progress .seg.current{background:var(--amber);animation:segPulse 2.4s ease-in-out infinite}
+.progress .seg:hover{background:var(--cream);transform:scaleY(1.25)}
+.progress .seg:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+@keyframes segPulse{0%,100%{opacity:1}50%{opacity:.45}}
+
+.controls{
+  position:fixed;inset:auto 0 0;z-index:30;height:var(--bar-h);
+  display:flex;align-items:center;justify-content:space-between;gap:1rem;
+  padding:0 var(--gutter);border-top:1px solid var(--line);
+  background:rgba(5,8,6,.94);
+  font-size:11px;letter-spacing:.1em;text-transform:uppercase;
+}
+.controls button{
+  appearance:none;border:1px solid var(--line-2);background:transparent;color:var(--phosphor);
+  padding:.5rem .8rem;font-family:var(--mono);font-size:11px;letter-spacing:.1em;cursor:pointer;
+  transition:background .2s var(--ease),color .2s var(--ease),border-color .2s var(--ease);
+}
+.controls button:hover:not(:disabled){background:var(--phosphor);color:var(--void);border-color:var(--phosphor)}
+.controls button:disabled{opacity:.28;cursor:not-allowed}
+.control-mid{display:flex;align-items:center;justify-content:center;gap:1.5rem;min-width:0}
+#label{color:var(--amber);font-size:12px;letter-spacing:.14em;white-space:nowrap}
+#label::before{content:"// ";color:var(--muted)}
+
+/* ------------------------------------------------------------------
+   Stage and entrances
+   ------------------------------------------------------------------ */
+
+main{position:relative;z-index:10}
+.slide{
+  min-height:100svh;width:100%;margin:0;display:none;align-items:center;position:relative;
+  padding:calc(var(--top-h) + 1.6rem) var(--gutter) calc(var(--bar-h) + 1.4rem);
+}
+.slide.active{display:flex}
+.slide.active .inner{animation:slideIn .5s var(--ease) both}
+@keyframes slideIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+.slide.cover{padding:0;align-items:stretch}
+.slide.cover.active .cover-inner{animation:crtOn .55s var(--ease) both}
+@keyframes crtOn{
+  0%{opacity:0;filter:brightness(2.2) blur(3px);clip-path:inset(0 0 100% 0)}
+  45%{opacity:1;filter:brightness(1.25) blur(.6px);clip-path:inset(0)}
+  100%{opacity:1;filter:none;clip-path:inset(0)}
+}
+
+.inner{
+  width:min(100%,1180px);margin:0 auto;position:relative;z-index:10;
+  max-height:calc(100svh - var(--top-h) - var(--bar-h) - 3rem);
+  overflow-y:auto;scrollbar-width:none;
+}
+.inner::-webkit-scrollbar{display:none}
+.cover-inner{
+  width:min(100%,1240px);margin:0 auto;min-height:100svh;position:relative;z-index:10;
+  display:flex;flex-direction:column;justify-content:center;
+  padding:calc(var(--top-h) + 1.6rem) var(--gutter) calc(var(--bar-h) + 1.6rem);
+}
+
+/* ------------------------------------------------------------------
+   Type
+   ------------------------------------------------------------------ */
+
+h1{
+  font-family:var(--display);font-weight:600;
+  font-size:clamp(2rem,4.3vw,3.9rem);line-height:1.04;letter-spacing:.004em;
+  color:var(--cream);margin:0 0 1.2rem;text-wrap:balance;max-width:24ch;
+}
+h2{
+  font-family:var(--display);font-weight:600;
+  font-size:clamp(1.45rem,2.7vw,2.35rem);line-height:1.1;
+  color:var(--cream);margin:0 0 .95rem;text-wrap:balance;max-width:30ch;
+}
+.byline{font-size:13px;letter-spacing:.02em;color:var(--muted);margin:0}
+.lead{font-size:clamp(1rem,1.3vw,1.15rem);line-height:1.6;color:#d6e2d7;max-width:62ch;margin:0 0 1.4rem;text-wrap:pretty}
+.phosphor{color:var(--phosphor);font-weight:500}
+
+/* ------------------------------------------------------------------
+   Statements — one idea per line, a rule between them, no numbering
+   ------------------------------------------------------------------ */
+
+/* One paragraph, not a list of notes. The rule above it separates the claim from the
+   evidence the way a divider does on paper; the prose carries its own connectives. */
+.prose{
+  margin:1.5rem 0 0;padding-top:1.1rem;border-top:1px solid var(--line);
+  /* full-width rule, 72ch of text: the rule belongs to the block, the measure to the words */
+  padding-right:max(0px, calc(100% - 72ch));
+  font-size:clamp(1.06rem,1.5vw,1.34rem);line-height:1.55;color:var(--body);
+  text-wrap:pretty;
+}
+
+/* ------------------------------------------------------------------
+   Number strip
+   ------------------------------------------------------------------ */
+
+.counts{
+  display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:0 0 1.5rem;
+}
+.counts div{padding:1rem 1.1rem 1.05rem;border-right:1px solid var(--line)}
+.counts div:last-child{border-right:0}
+.counts dt{
+  font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);
+  margin:0 0 .35rem;white-space:nowrap;
+}
+.counts dd{
+  margin:0;font-family:var(--display);font-weight:600;font-size:clamp(1.25rem,2vw,1.7rem);
+  color:var(--phosphor);font-variant-numeric:tabular-nums;line-height:1.05;
+}
+.counts dd.limit{color:var(--amber)}
+.counts dd.plain{color:var(--cream)}
+
+/* ------------------------------------------------------------------
+   Hero number
+   ------------------------------------------------------------------ */
+
+.hero{display:flex;flex-direction:column;gap:.55rem;margin:.6rem 0 1.5rem}
+.hero .big{
+  font-family:var(--display);font-weight:700;
+  font-size:clamp(3.4rem,8.4vw,6.6rem);line-height:.9;letter-spacing:-.01em;
+  color:var(--phosphor);font-variant-numeric:tabular-nums;
+  animation:numberPulse 3.4s ease-in-out infinite;
+}
+@keyframes numberPulse{0%,100%{opacity:1}50%{opacity:.88}}
+.hero .unit{font-size:clamp(.9rem,1.12vw,1.02rem);color:var(--muted);letter-spacing:.04em;max-width:62ch;line-height:1.55;text-wrap:pretty}
+
+/* ------------------------------------------------------------------
+   Score axis — two real marks, and the gap between them
+   ------------------------------------------------------------------ */
+
+.scale{margin:0 0 1.4rem}
+.scale-axis{
+  position:relative;height:2.2rem;border:1px solid var(--line-2);
+  background:linear-gradient(90deg,rgba(138,255,90,.06),rgba(138,255,90,.02));
+  overflow:hidden;
+}
+.scale-axis .tick{position:absolute;top:-3px;bottom:-3px;width:2px;display:block}
+.scale-axis .t-refused{left:40%;background:var(--phosphor)}
+.scale-axis .t-answered{left:66.7%;background:var(--amber)}
+.scale-axis .gapword{
+  position:absolute;left:53.35%;top:50%;transform:translate(-50%,-50%);
+  font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--phosphor);
+  background:var(--void);padding:0 .3rem;white-space:nowrap;z-index:2;
+}
+.scale-axis .scale-scan{
+  position:absolute;top:0;bottom:0;width:26%;display:block;
+  background:linear-gradient(90deg,transparent,rgba(238,243,232,.16),transparent);
+  animation:scanRun 3.6s linear infinite;
+}
+@keyframes scanRun{0%{transform:translateX(-110%)}100%{transform:translateX(420%)}}
+.scale-marks{position:relative;height:1.5rem;margin-top:.32rem;font-size:11px;color:var(--muted);letter-spacing:.04em}
+.scale-marks span{position:absolute;top:0;white-space:nowrap}
+.scale-marks span:first-child{left:40%;transform:translateX(-50%)}
+.scale-marks span:last-child{left:66.7%;transform:translateX(-50%)}
+.scale-marks b{color:var(--cream);font-weight:500;font-variant-numeric:tabular-nums}
+.scale-note{display:none}
+
+/* ------------------------------------------------------------------
+   Arms — the four groups, cycling while slide 4 is up
+   ------------------------------------------------------------------ */
+
+.arms{
+  list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  margin:0 0 1.4rem;padding:0;
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+}
+.arm{
+  padding:.85rem .9rem;border-right:1px solid var(--line);
+  font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
+  transition:color .3s var(--ease),background .3s var(--ease),box-shadow .3s var(--ease);
+}
+.arm:last-child{border-right:0}
+.arm.is-live{color:var(--cream);background:rgba(138,255,90,.06);box-shadow:inset 0 -2px 0 var(--phosphor)}
+
+
+
+/* ------------------------------------------------------------------
+   Closing lines
+   ------------------------------------------------------------------ */
+
+.lines{display:flex;flex-direction:column;gap:1.35rem;margin-top:1.9rem}
+.lines p{
+  margin:0;font-size:clamp(1.05rem,1.5vw,1.32rem);line-height:1.5;
+  color:var(--body);max-width:46ch;text-wrap:pretty;
+}
+
+/* ------------------------------------------------------------------
+   Short viewports
+   ------------------------------------------------------------------ */
+
+@media (max-height:760px){
+  :root{--top-h:2.9rem;--bar-h:3.5rem}
+  h1{font-size:clamp(1.7rem,3.5vw,2.9rem)}
+  h2{font-size:clamp(1.25rem,2.2vw,1.85rem)}
+  .hero .big{font-size:clamp(2.9rem,7vw,5rem)}
+    .counts div{padding:.72rem .9rem .78rem}
+  .arm{padding:.62rem .75rem}
+  .lead{font-size:1rem}
+}
+
+/* ------------------------------------------------------------------
+   Below the layout breakpoint the stage becomes a page.
+
+   Above 900px nothing here applies: the desktop composition is the record.
+   Tablet (900) and phone (600) release the locked stage, drop the desktop
+   editorial measure, and restack the label strips that only fit a wide
+   column. Phone rules come last so they win where both tiers match.
+   ------------------------------------------------------------------ */
+
+@media screen and (max-width:900px){
+  /* the page scrolls; the fixed chrome stays over it and goes opaque */
+  html{overflow:auto}
+  body{overflow:visible}
+  .top,.controls{background:var(--void)}
+
+  .slide{
+    min-height:0;height:auto;align-items:flex-start;
+    padding:calc(var(--top-h) + 1.1rem) var(--gutter) calc(var(--bar-h) + 1.6rem);
+  }
+  .slide.cover{padding:0 0 var(--bar-h)}
+  .cover-inner{
+    min-height:calc(100svh - var(--bar-h));
+    padding:calc(var(--top-h) + 1.1rem) var(--gutter) 1.6rem;
+  }
+  .inner{max-height:none;overflow:visible;width:100%}
+
+  /* the ghost wordmark is set for a projector: at its 11rem minimum it overruns a phone
+     and reads as three clipped letters rather than as atmosphere, so it shrinks to sit
+     whole inside the column */
+  .crt-ghost{font-size:clamp(3.6rem,17vw,7rem);left:-2vw;top:5.5vh}
+
+  /* drop the desktop editorial measure and its balance */
+  h1,h2{max-width:none;text-wrap:pretty}
+
+  /* a three-column strip wraps its labels instead of clipping them */
+  .counts dt{white-space:normal}
+
+  /* four groups do not fit four across */
+  .arms{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .arm:nth-child(2n){border-right:0}
+  .arm:nth-child(n+3){border-top:1px solid var(--line)}
+
+}
+
+@media screen and (max-width:660px){
+  /* A scale needs its marks far enough apart to read. At 660px the axis is 585px wide
+     and the two 148px labels would touch; below it the same two values are stated as
+     rows, which needs no scale at all. */
+  .scale-axis{display:none}
+  .scale-marks{
+    position:static;height:auto;display:flex;flex-direction:column;margin-top:0;
+    border-top:1px solid var(--line-2);border-bottom:1px solid var(--line-2);
+    font-size:12px;letter-spacing:.02em;
+  }
+  .scale-marks span,
+  .scale-marks span:first-child,
+  .scale-marks span:last-child{
+    position:static;transform:none;white-space:normal;
+    display:flex;flex-direction:row-reverse;justify-content:space-between;
+    align-items:baseline;gap:1rem;padding:.62rem 0;
+  }
+  .scale-marks span + span{border-top:1px solid var(--line)}
+  .scale-marks b{font-size:16px;color:var(--phosphor)}
+  .scale-marks span:last-child b{color:var(--amber)}
+  .scale-note{display:block;margin:.6rem 0 0;font-size:13px;line-height:1.45;color:var(--body)}
+}
+
+@media screen and (max-width:600px){
+  /* the brand's second clause is what overruns a phone; the tag does not */
+  .brand-sub{display:none}
+
+  .prose{padding-right:0}
+
+  /* counts become one labelled row each, so no label is squeezed */
+  .counts{grid-auto-flow:row;grid-auto-columns:auto;grid-template-columns:minmax(0,1fr)}
+  .counts div{padding:.72rem 0;border-right:0;border-bottom:1px solid var(--line)}
+  .counts div:last-child{border-bottom:0}
+
+
+  .arm{padding:.72rem .8rem}
+}
+
+/* ------------------------------------------------------------------
+   Print: one slide per page, inks set explicitly
+   ------------------------------------------------------------------ */
+
+@media print{
+  @page{size:1280px 720px;margin:0}
+  html,body{background:#fff!important;overflow:visible!important}
+  .boot-mask,.crt-ghost,.crt-roll,.crt-scanlines,.crt-vignette,.crt-edge,
+  .top,.controls{display:none!important}
+  main{padding:0!important}
+  .slide{
+    display:flex!important;align-items:center;
+    position:relative!important;inset:auto!important;
+    min-height:0!important;height:720px;width:1280px;
+    padding:56px 76px;overflow:hidden;background:#fff;
+    page-break-after:always;break-after:page;
+  }
+  .slide:last-child{page-break-after:auto;break-after:auto}
+  .inner,.cover-inner{animation:none!important;max-height:none;overflow:visible;width:100%;min-height:0}
+  .cover-inner{justify-content:center}
+
+  h1,h2{color:#111!important}
+  .lead,.prose,.lines p,.byline,.scale-note{color:#333!important}
+  .phosphor{color:#0a5f2a!important}
+  .counts dd,.hero .big{color:#0a5f2a!important}
+  .counts dd.limit{color:#8a5a00!important}
+  .counts dd.plain{color:#111!important}
+  .counts dt,.scale-marks,.scale-marks span,.arm,.hero .unit{color:#555!important}
+  .scale-marks b{color:#111!important}
+  .scale-axis .gapword{color:#0a5f2a!important;background:#f4f6f4!important}
+  .arm.is-live{background:#f2f7f2!important;box-shadow:inset 0 -2px 0 #0a5f2a!important;color:#111!important}
+
+  .prose,.counts,.counts div,.lines,.arms,.arm,.scale-axis{border-color:#bbb!important}
+  .scale-axis{background:#f4f6f4!important}
+  .scale-axis .t-refused{background:#0a5f2a!important}
+  .scale-axis .t-answered{background:#8a5a00!important}
+  .scale-axis .scale-scan{display:none!important}
+
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
