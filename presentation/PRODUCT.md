@@ -16,6 +16,8 @@ The primary audience is the CSC 172 instructor and classmates reviewing a final-
 
 A second surface serves a different audience: the CSC 173 instructor and classmates reviewing an exploratory data analysis of the ScreenSpot-Pro Windows subset. That reader wants to know whether the data is trustworthy, what each finding means, and which rules carry into modelling.
 
+A third surface reports the finished work: the CSC 172 instructor and classmates reviewing what the feature-group ablation found. That reader has the paper and wants the argument in eight minutes, so the deck leads with three results and states, in the same breath, what the data do not support. It is spoken from a lectern, so it carries the pitch deck's chrome and atmosphere rather than the EDA page's single-column calm.
+
 ## Product Purpose
 
 The proposal deck presents one text-anchored OCR grounding baseline on static ScreenSpot-Pro Windows screenshots and an interpretable CART analysis of its failures. It explains the problem, the six-stage loop and the two stages the study builds, the ScreenSpot-Pro corpus, the research question, the request-level record schema, and the checks around the CART analysis. It remains a proposal deck and does not report measured results.
