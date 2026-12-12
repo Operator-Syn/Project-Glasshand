@@ -27,12 +27,15 @@ The deck is designed for 1280×720 or larger. Phone-width screens scroll vertica
 
 ## Results deck
 
-Same CRT-phosphor world, and the same chrome and atmosphere as the pitch deck, because it is presented from the same lectern. `results/deck.css` inherits every token from `../tokens.css` and declares no colour of its own.
+Same CRT-phosphor world as the pitch deck, and the same motion grammar, because it is presented from the same lectern. `results/deck.css` inherits every token from `../tokens.css` and declares no colour of its own.
 
 - `→`, `PageDown`, or `Space`: next slide; `←` or `PageUp`: previous; `Home` / `End`: first / last
 - Swipe left or right on touch screens; click a progress segment to jump to that slide
-- The cover powers on with the CRT sweep; every other slide lifts into place
-- On Method, the four feature groups cycle, marking the arm being described; leaving the slide stops the cycle
+- Navigating plays the outgoing slide off before the next arrives; a second keypress during that exit lands immediately
+- The cover powers on with the CRT sweep; every other slide reveals its children in sequence
+- On the cover, the `glasshand>` console takes `help`, `status`, `whoami`, `target`, `bound`, `clear` and `run`, with typed replies and Up/Down history. Two commands are not listed: `refusals` and `glasshand`
+- `RUN` replays the cover's power-on
+- On Method, the four feature groups cycle; clicking one pins it and clicking again releases the cycle
 - On Finding 1, a sweep travels along a score axis without moving either mark
 - On Findings 2 and 3, the headline number counts up once on entry and then holds
 - The slide number is stored in the URL hash, for example `#7`
