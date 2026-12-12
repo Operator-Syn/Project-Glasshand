@@ -216,6 +216,10 @@ main{position:relative;z-index:10}
   .readout div:nth-child(3){border-left:0;padding-left:0}
   .readout div:nth-child(n+3){border-top:1px solid var(--line)}
     .row{grid-template-columns:2.4rem minmax(0,1fr)}
+    /* The user-agent leaves 40px of side margin on <figure>; on a 358px phone
+       column that is a fifth of the width. Drop it so the frame, the rule and
+       the chart all sit on the slide's content axis. */
+    .figure{margin-inline:0}
     .figure img{max-height:none;width:100%}
 }
 @media(max-width:600px){
@@ -227,17 +231,37 @@ main{position:relative;z-index:10}
   .keys,#count{display:none}
   .progress .seg{width:5px;height:8px}
   h2{font-size:clamp(1.2rem,5.4vw,1.5rem)}
-  /* A phone cannot show a 17-row chart legibly at 358px. Give it its own
-     scroll surface rather than shrinking the labels below reading size. */
-  .figure{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;padding-bottom:.3rem}
-  .figure img{width:620px;max-width:none;max-height:none}
-  .figure::after{content:"";position:absolute;top:0;right:0;bottom:.3rem;width:26px;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(5,8,6,.9))}
   .readout{--ro-gutter:.9rem;grid-template-columns:repeat(2,1fr)}
   .readout div{padding:.45rem 0 .55rem;border-bottom:1px solid var(--line)}
   .readout div:nth-child(odd){border-left:0;padding-left:0}
   .readout div:nth-last-child(-n+2){border-bottom:0}
   .readout dd{font-size:1.2rem}
   .verify{font-size:11px}
+}
+/* ---------- Narrow widths: a readable scroll surface for the charts ----------
+ * Each drawn figure is 577-656 units wide. Once the column drops below that,
+ * the image keeps its authored width and the slide hands it a horizontal
+ * scroll surface; shrinking it instead would put 7px labels on the projector.
+ * The edge fade and the cue are pinned on .figure, outside the scroller, so
+ * they hold their place while the chart moves under them. */
+@media(max-width:690px){
+  .figure{overflow:visible}
+  .fig-scroll{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+  .fig-scroll img{width:620px;max-width:none;max-height:none}
+  .figure.is-scroll::before{
+    content:"DRAG →";position:absolute;top:-.55rem;right:0;z-index:3;
+    padding:.1rem .4rem;background:var(--void);color:var(--phosphor);
+    font-size:11px;line-height:1.15;letter-spacing:.14em;white-space:nowrap;
+    transition:opacity .25s var(--ease);
+  }
+  .figure.is-scroll.at-end::before{opacity:0}
+  .figure.is-scroll::after{
+    content:"";position:absolute;top:0;right:0;bottom:0;width:48px;z-index:2;
+    pointer-events:none;
+    background:linear-gradient(90deg,transparent,rgba(5,8,6,.55) 55%,rgba(5,8,6,.95));
+    transition:opacity .25s var(--ease);
+  }
+  .figure.is-scroll.at-end::after{opacity:0}
 }
 @media(max-height:800px) and (min-width:901px){
   :root{--top-h:3rem;--bar-h:3.6rem}
@@ -289,4 +313,9 @@ main{position:relative;z-index:10}
   .lead,.row p,.verify th,.source,.figure-note,.muted,.readout dt,.panel-head,.boot-line,.boot-foot{color:#444!important}
   .status-chip,  .row,.verify tr,.figure,.readout,.panel,.readout div{border-color:#bbb!important}
   .figure img{filter:grayscale(1) contrast(1.6)}
+  /* Print is one fixed page: the chart never scrolls, and the screen-only
+     scroll cue and edge fade stay out of the sheet. */
+  .fig-scroll{overflow:visible!important}
+  .fig-scroll img{width:100%!important;max-width:100%!important}
+  .figure::before,.figure::after{display:none!important}
 }
