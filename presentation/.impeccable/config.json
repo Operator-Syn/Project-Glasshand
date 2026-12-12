@@ -102,6 +102,33 @@
         ],
         "createdAt": "2026-11-26T00:10:37.000Z",
         "reason": "The CRT scanline field is the recorded visual world; a fixed atmospheric layer, not decorative page chrome."
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "results/index.html"
+        ],
+        "createdAt": "2026-12-12T12:30:00.000Z",
+        "reason": "The score axis on slide 6 is a chart, not a text container: its two ticks and sweep deliberately bleed past the 2.2rem band so the marks read as measurements on a scale rather than as text in a box."
+      },
+      {
+        "rule": "design-system-color",
+        "value": "rgb(10, 95, 42)",
+        "files": [
+          "results/index.html"
+        ],
+        "createdAt": "2026-12-12T12:30:00.000Z",
+        "reason": "Print-only phosphor ink for the white print stylesheet; never a screen colour."
+      },
+      {
+        "rule": "design-system-color",
+        "value": "rgb(51, 51, 51)",
+        "files": [
+          "results/index.html"
+        ],
+        "createdAt": "2026-12-12T12:30:00.000Z",
+        "reason": "Print-only body ink for the white print stylesheet; never a screen colour."
       }
     ]
   }
