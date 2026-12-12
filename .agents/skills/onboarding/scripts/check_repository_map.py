@@ -24,17 +24,22 @@ EXACT_DOCS = {
     "docs/decisions/README.md",
     "docs/references/README.md",
     "docs/timeline/README.md",
-    # Workspace convention documents. They sit outside docs/, but each carries binding
-    # conventions for its own tree, so an unindexed one is the same gap as an unindexed
-    # knowledge-base document.
+    # Workspace and corpus convention documents. They sit outside docs/, but each carries
+    # binding conventions for its own tree, so an unindexed one is the same gap as an
+    # unindexed knowledge-base document.
     "notebooks/README.md",
     "scripts/README.md",
+    "tex/paper/README.md",
+    "presentation/README.md",
+    "docs/literature/README.md",
+    "docs/literature/INDEX.md",
 }
 DOC_PREFIXES = (
     "docs/overview/",
     "docs/architecture/",
     "docs/research/",
     "docs/experiments/",
+    "docs/references/",
 )
 PATH_ROOTS = (
     "README.md",
@@ -42,18 +47,21 @@ PATH_ROOTS = (
     "src/",
     "tests/",
     "data/",
-    "results/",
-    "models/",
+    "runs/",
     "notebooks/",
     "scripts/",
+    "presentation/",
+    "tex/",
     ".agents/",
+    ".github/",
 )
 
 # Workspaces that are created on first write rather than checked into Git. The repository
 # deliberately carries no placeholder files, so a clone legitimately does not have these
-# directories yet; reporting them as missing would fail every fresh checkout. They are still
-# indexed in the map so the intended home of generated output is documented.
-DEFERRED_WORKSPACES = {"data/", "runs/"}
+# directories yet; reporting them as missing would fail every fresh checkout. An indexed path
+# under one of these prefixes is deferred (a warning) for the same reason: the map documents
+# where generated output lands, not that it already exists.
+DEFERRED_PREFIXES = ("data/", "runs/")
 IGNORED_PARTS = {
     ".git",
     ".agents",
@@ -125,6 +133,14 @@ def is_path_token(token: str) -> bool:
     )
 
 
+def is_deferred(entry: str) -> bool:
+    """True when a path lives in a workspace this repository creates on first write."""
+    return any(
+        entry == prefix.rstrip("/") or entry.startswith(prefix)
+        for prefix in DEFERRED_PREFIXES
+    )
+
+
 def main() -> int:
     """Check the map from any working directory and return a process status."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -170,7 +186,7 @@ def main() -> int:
     for entry in paths:
         if (root / entry).exists():
             continue
-        if entry in DEFERRED_WORKSPACES:
+        if is_deferred(entry):
             warnings.append(f"deferred workspace not created yet: {entry}")
         else:
             errors.append(f"indexed path does not exist: {entry}")
