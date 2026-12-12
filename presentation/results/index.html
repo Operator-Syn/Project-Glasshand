@@ -387,13 +387,24 @@
 
   /* A terminal prints a trace, not an answer: the command is echoed, the reply follows
      it, and both stay on the screen. Anything else looks like a label that changed. */
-  function printLine(text, kind) {
-    const line = document.createElement('p');
-    line.className = 'console-line' + (kind ? ' ' + kind : '');
-    line.textContent = text;
-    consoleScreen.append(line);
-    while (consoleScreen.children.length > 5) consoleScreen.firstElementChild.remove();
+  function trimScreen() {
+    while (consoleScreen.children.length > 4) consoleScreen.firstElementChild.remove();
     consoleScreen.scrollTop = consoleScreen.scrollHeight;
+  }
+
+  /* the echoed command: muted prompt, cream command, exactly the row the reader types on */
+  function echoCommand(command) {
+    const line = document.createElement('p');
+    line.className = 'console-line';
+    const ps1 = document.createElement('span');
+    ps1.className = 'ps1';
+    ps1.textContent = 'glasshand> ';
+    const cmd = document.createElement('span');
+    cmd.className = 'cmd';
+    cmd.textContent = command;
+    line.append(ps1, cmd);
+    consoleScreen.append(line);
+    trimScreen();
   }
 
   function typeOutput(text) {
@@ -401,7 +412,7 @@
     const line = document.createElement('p');
     line.className = 'console-line';
     consoleScreen.append(line);
-    while (consoleScreen.children.length > 5) consoleScreen.firstElementChild.remove();
+    trimScreen();
     if (consoleAnnounce) consoleAnnounce.textContent = text;
     let i = 0;
     typeTimer = setInterval(() => {
@@ -444,7 +455,7 @@
       if (consoleAnnounce) consoleAnnounce.textContent = 'console cleared.';
       return;
     }
-    if (command) printLine('glasshand> ' + command, 'is-cmd');
+    if (command) echoCommand(command);
     if (Object.prototype.hasOwnProperty.call(REPLIES, command)) {
       typeOutput(REPLIES[command]);
       return;
