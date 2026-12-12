@@ -36,23 +36,28 @@ jobs:
       - name: Validate EDA deck
         run: python3 presentation/eda/check.py
 
+      - name: Validate results deck
+        run: python3 presentation/results/check.py
+
       # Builds the published tree. _site/ is throwaway output, so it mirrors
-      # only what both decks need at runtime:
+      # only what the decks need at runtime:
       #   /                 redirect to ./pitch/ (keeps the old root URL working)
-      #   /tokens.css, /favicon.svg   shared by both decks
+      #   /tokens.css, /favicon.svg   shared by all three decks
       #   /pitch/           index.html + assets/
       #   /eda/             index.html + deck.css + assets/
+      #   /results/         index.html + deck.css
       # Design context (PRODUCT.md, DESIGN.md, README.md), .impeccable/,
       # scripts/, and check.py stay in the repository and are never published.
       - name: Stage site
         run: |
           set -euo pipefail
-          mkdir -p _site/pitch _site/eda
+          mkdir -p _site/pitch _site/eda _site/results
           cp presentation/tokens.css presentation/favicon.svg _site/
           cp presentation/pitch/index.html _site/pitch/
           cp -R presentation/pitch/assets _site/pitch/
           cp presentation/eda/index.html presentation/eda/deck.css _site/eda/
           cp -R presentation/eda/assets _site/eda/
+          cp presentation/results/index.html presentation/results/deck.css _site/results/
           cat > _site/index.html <<'HTML'
           <!doctype html>
           <html lang="en">
