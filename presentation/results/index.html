@@ -41,6 +41,17 @@
       <p class="lead">A feature-group ablation on <b class="phosphor">1,020</b> Windows requests. The question I
         set out with: does the request warn you that the baseline will fail? Then, what is that warning worth?</p>
       <p class="byline">John-Ronan Beira · CSC 172</p>
+
+      <div class="console" role="group" aria-label="Deck console">
+        <p class="console-out" id="console-out" aria-hidden="true"></p>
+        <p class="sr-only" id="console-announce" role="status" aria-live="polite"></p>
+        <form class="console-row" id="console-form" autocomplete="off">
+          <label class="prompt" for="console-input">glasshand&gt;</label>
+          <input id="console-input" name="command" type="text" spellcheck="false"
+                 autocomplete="off" aria-label="Type a command, or type help">
+          <button type="button" id="console-run">run</button>
+        </form>
+      </div>
     </div>
   </section>
 
@@ -243,26 +254,46 @@
     });
   }
 
-  /* The four arms cycle while slide 4 is up: the loop marks the arm being described. */
+  /* The four arms cycle while slide 4 is up. Clicking one pins it, the way selecting a
+     stage pins the pipeline in the pitch deck; clicking it again releases the cycle. */
   let armTimer = null;
+  let pinnedArm = -1;
+
+  function paintArms(index) {
+    arms.forEach((a, k) => a.classList.toggle('is-live', k === index));
+  }
+
   function runArms(slide) {
     clearInterval(armTimer);
     if (!arms.length || !slide.contains(arms[0])) return;
+    if (pinnedArm >= 0) { paintArms(pinnedArm); return; }
     let i = 0;
-    arms.forEach((a, k) => a.classList.toggle('is-live', k === 0));
+    paintArms(0);
     armTimer = setInterval(() => {
       i = (i + 1) % arms.length;
-      arms.forEach((a, k) => a.classList.toggle('is-live', k === i));
+      paintArms(i);
     }, 1800);
   }
 
-  function show(n) {
-    if (n < 0 || n >= slides.length) return;
+  arms.forEach((arm, k) => {
+    arm.addEventListener('click', () => {
+      pinnedArm = pinnedArm === k ? -1 : k;
+      runArms(slides[current]);
+    });
+    arm.setAttribute('tabindex', '0');
+    arm.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); arm.click(); }
+    });
+  });
+
+  /* The swap itself: everything that has to be true once a slide owns the screen. */
+  function commit(n) {
     current = n;
     document.body.dataset.slide = String(n + 1);
     slides.forEach((s, i) => {
       const on = i === n;
       s.classList.toggle('active', on);
+      s.classList.remove('is-leaving');
       s.setAttribute('aria-hidden', String(!on));
     });
     segs.forEach((d, i) => {
@@ -274,6 +305,9 @@
     prev.disabled = n === 0;
     next.disabled = n === slides.length - 1;
     count.textContent = `${String(n + 1).padStart(2, '0')} / ${slides.length}`;
+    count.classList.remove('is-counting');
+    void count.offsetWidth;          /* restart the pulse on every change */
+    count.classList.add('is-counting');
     status.setAttribute('aria-valuenow', String(n + 1));
     label.textContent = slides[n].dataset.label;
     history.replaceState(null, '', `#${n + 1}`);
@@ -281,6 +315,27 @@
     if (window.matchMedia('(max-width:900px)').matches) window.scrollTo(0, 0);
     runCounters(slides[n]);
     runArms(slides[n]);
+  }
+
+  /* Navigation plays the outgoing slide off the screen before the next one arrives.
+     A second keypress during that exit lands immediately, so holding an arrow never
+     feels laggy; letting the exit finish is what makes the decks feel related. */
+  let leavingTimer = null;
+  const EXIT_MS = 180;
+
+  function show(n) {
+    if (n < 0 || n >= slides.length || n === current) return;
+    if (leavingTimer) {
+      clearTimeout(leavingTimer);
+      leavingTimer = null;
+      commit(n);
+      return;
+    }
+    slides[current].classList.add('is-leaving');
+    leavingTimer = setTimeout(() => {
+      leavingTimer = null;
+      commit(n);
+    }, EXIT_MS);
   }
 
   prev.addEventListener('click', () => show(current - 1));
@@ -314,8 +369,96 @@
     if (n > 0 && n <= slides.length && n - 1 !== current) show(n - 1);
   });
 
+  /* ---------- the console, ported from the pitch deck ------------------------
+     Same prompt, same command history, same typed output. The answers are this
+     deck's own findings, so typing cannot make the deck say anything the slides
+     do not: every reply is a restatement of a number on a slide. A few commands
+     are not in `help` — the pitch deck hides one too, and a deck is a place to
+     leave something for the person who types. */
+  const consoleForm = document.getElementById('console-form');
+  const consoleInput = document.getElementById('console-input');
+  const consoleOut = document.getElementById('console-out');
+  const consoleAnnounce = document.getElementById('console-announce');
+  const consoleRun = document.getElementById('console-run');
+
+  let typeTimer = null;
+  const commandHistory = [];
+  let historyIndex = 0;
+
+  function typeOutput(text) {
+    clearInterval(typeTimer);
+    consoleOut.textContent = '';
+    if (consoleAnnounce) consoleAnnounce.textContent = text;
+    let i = 0;
+    typeTimer = setInterval(() => {
+      consoleOut.textContent = text.slice(0, ++i);
+      if (i >= text.length) clearInterval(typeTimer);
+    }, 16);
+  }
+
+  function replayBoot() {
+    const cover = slides[0];
+    const inner = cover.querySelector('.cover-inner');
+    if (!inner) return;
+    inner.style.animation = 'none';
+    void inner.offsetWidth;
+    inner.style.animation = '';
+  }
+
+  const REPLIES = {
+    '': 'ready.',
+    help: 'run · status · whoami · target · bound · clear',
+    whoami: 'John-Ronan Beira',
+    status: 'results deck / 1,020 requests / 264 refusals / a bound, not a gain',
+    target: 'pixels in, target coordinate out',
+    bound: '0.028 and 0.022. both under three hundredths.',
+    refusals: '264 of them. the threshold makes them, not a model.',
+    glasshand: 'same world. different numbers.',
+  };
+
+  function runCommand(raw) {
+    const command = (raw || '').trim().toLowerCase();
+    if (command) {
+      commandHistory.push(command);
+      historyIndex = commandHistory.length;
+    }
+    if (command === 'run') { replayBoot(); typeOutput('boot replayed.'); return; }
+    if (command === 'clear') {
+      clearInterval(typeTimer);
+      consoleOut.textContent = '';
+      if (consoleAnnounce) consoleAnnounce.textContent = 'console cleared.';
+      return;
+    }
+    if (Object.prototype.hasOwnProperty.call(REPLIES, command)) {
+      typeOutput(REPLIES[command]);
+      return;
+    }
+    typeOutput('unknown command: ' + command + '. try help.');
+  }
+
+  if (consoleForm && consoleInput && consoleOut) {
+    consoleForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+      runCommand(consoleInput.value);
+      consoleInput.value = '';
+    });
+    if (consoleRun) consoleRun.addEventListener('click', () => runCommand('run'));
+    consoleInput.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowUp') {
+        event.preventDefault();
+        historyIndex = Math.max(0, historyIndex - 1);
+        consoleInput.value = commandHistory[historyIndex] || '';
+      }
+      if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        historyIndex = Math.min(commandHistory.length, historyIndex + 1);
+        consoleInput.value = commandHistory[historyIndex] || '';
+      }
+    });
+  }
+
   const start = Number(location.hash.slice(1));
-  show(start > 0 && start <= slides.length ? start - 1 : 0);
+  commit(start > 0 && start <= slides.length ? start - 1 : 0);
 })();
 </script>
 </body>
