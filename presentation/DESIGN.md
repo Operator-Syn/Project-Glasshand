@@ -287,3 +287,159 @@ Every ink is set explicitly inside `@media print`, including the phosphor and am
 - **Do** put the blocked claim on the slide that would otherwise imply it.
 - **Don't** introduce a second accent, a card grid, or an eyebrow above a heading.
 - **Don't** restyle the pitch deck to match; both inherit the same system and neither leads it.
+
+---
+
+# Third surface: the results deck
+
+`results/` reports the finished work to the same room the pitch was given to. It is a
+different document from the EDA report: the EDA asks whether the data can be trusted,
+this wordier one reports what the ablation found. Both live in the same world, and the
+chrome now follows the **pitch** deck rather than the EDA page, because this surface is
+spoken from a lectern the way the pitch was.
+
+## Design language, and where it comes from
+
+| Layer | Source | Notes |
+|---|---|---|
+| Colour, faces, spacing, shapes | `../tokens.css` | Declared once. `deck.css` names no colour of its own. |
+| Fixed top bar, progress segments, control bar | pitch deck | Same three bands, same 7×10px segments, same amber `//` label. |
+| Atmosphere: ghost wordmark, rolling band, scanlines, vignette, edge frame | pitch deck | Ported verbatim, same durations. |
+| Entrance: `crtOn` on the cover, `slideIn` elsewhere | pitch deck | The cover powers on; the rest lift into place. |
+| Reading order inside a slide | this surface | One statement, then the evidence. No kicker, no numbered rows, no footnote. |
+
+The brand line reads `RESULTS / FEATURE-GROUP ABLATION`, so the top-left corner states
+which document is on the screen the way `PROPOSAL / …` does in the pitch.
+
+## Motion inventory
+
+Every loop below is bound to something the slide actually shows. A loop that animates a
+claim rather than a surface was removed (see the next section).
+
+| Motion | Duration | What it is bound to | When it restarts |
+|---|---|---|---|
+| `bootMask` | 0.5 s, once | the page loading | on reload only |
+| `crtOn` | 0.55 s | the cover arriving | every time slide 1 is entered |
+| `slideIn` | 0.5 s | every other slide arriving | every entry |
+| `roll` | 9 s, infinite | the CRT atmosphere | continuous |
+| `segPulse` | 2.4 s | the current progress segment | continuous |
+| `numberPulse` | 3.4 s | the presented figure breathing | continuous |
+| `scanRun` | 3.6 s | a reader moving along the score axis | continuous |
+| hero count-up | 26 frames, ~0.4 s | the headline number landing | every entry, from zero |
+| arm cycle | 1.8 s per arm | which of the four groups is being described | while slide 4 is up, then stops |
+
+The count-up and the arm cycle are the only two motions with state. Both reset when
+their slide is re-entered, so a rehearsed pause lands on the same frame twice.
+
+## What is deliberately absent
+
+- **No typing or terminal typewriter.** The pitch types because it is showing work being
+  run. These slides show outcomes that already exist in the paper; a typing loop would
+  imply a computation that is not happening.
+- **No `[ RUN ]` replay panel.** The pitch's panel replays evidence it can re-derive. Here
+  the countable strips are static, because there is nothing to re-run.
+- **No animated value bars.** A bar that grows to a score is a claim about magnitude drawn
+  as if it were a measurement. The one chart on slide 6 is an axis with two marks and a
+  sweep that travels over it without ever moving a value.
+- **No pipeline SVG.** There is no pipeline on these slides; the DAG belongs to the pitch.
+
+## Responsive behaviour
+
+All three decks present at 1280×720 and larger and adapt below it. The stage is locked
+above 900px: `html`/`body` do not scroll, the slide fills `100svh`, and the chrome is
+translucent. Below 900px the stage is released and phones and tablets scroll the page,
+which is allowed there because hidden content is worse than a scrollbar.
+
+Measured, not assumed — every slide of every deck, at 390×844 and 768×1024:
+
+| Deck | Breakpoints | Behaviour below them |
+|---|---|---|
+| `results/` | 900px, 660px, 600px | page scrolls; number strips stack (3-up at tablet, one labelled row per cell on a phone); the four-arm strip becomes 2×2; below 660px the score axis is replaced by two labelled rows and the sentence "No score falls between these two", because a 585px axis cannot carry two 148px labels without them touching; the ghost wordmark shrinks so it is not clipped mid-word |
+| `pitch/` | 900px, 600px | page scrolls; the cover and slide padding clear the fixed bar; the loop and tri SVGs sit in a horizontal scroll surface with an edge fade so their labels stay at authored size |
+| `eda/` | 900px, 690px | figures keep their authored width inside a horizontal scroll surface, marked by a phosphor `DRAG →` cue over a 48px edge fade so the cut reads as "continues" rather than "broken"; the `figure` user-agent side margin is reset so the chart does not pay 80px of a 358px column |
+
+**A figure that cannot be read as a figure is not a figure.** The score axis exists to make
+"these two scores do not overlap" visible as geometry, and above 660px it does. Below that
+its ticks sit 93–150px apart, so the labels detach from the marks and it becomes a bar
+with two unexplained sticks; the same two values stated as rows with one sentence of
+context carry the claim without the false promise of a scale. The chart in the EDA deck
+cannot shrink (its labels would fall to 8px), so it keeps a scroll surface — but the cut
+has to be unambiguous, which takes a cue that names the gesture and a fade that shows the
+chart continuing underneath it, not a 30px gradient that a bright bar can hide.
+
+
+The breakpoints are `@media screen and (…)`. An unscoped `@media (max-width:…)` also
+matches the print sheet, where the page is 1280px wide, and silently reset measures that
+the print block depends on.
+
+**What has to be true at every width.** The document does not overflow horizontally; no
+element crosses the viewport edge except inside a deliberate clipping or scroll surface;
+and once the real scroll container is driven to its end, the lowest text clears the fixed
+control bar. Three of those four are easy to measure wrongly, and this session's first
+three attempts all did:
+
+- Chrome clamps a real window to 500px wide, so `--window-size=390` silently measures 500.
+  The measurement has to force the frame width itself.
+- `getBoundingClientRect().bottom > barTop` is not a defect once the page scrolls: content
+  is supposed to pass under a fixed bar. Measure the clearance after scrolling to the end.
+- An SVG inside `overflow-x:auto` is supposed to extend past the viewport, and a cover's
+  own box reaches the bottom of the screen by design. Measure the lowest *text*, and check
+  whether an element sits inside a clipping ancestor before calling it an overflow.
+- A deck with `html{scroll-behavior:smooth}` will report `scrollTop === 0` if read
+  immediately after assigning it. Force `scroll-behavior:auto` and let a frame pass.
+
+## Print
+
+One slide per 1280×720 page, ten pages. Atmosphere, chrome and controls are removed, every
+ink is set explicitly, and the axis drops its sweep so a still page shows only the two marks.
+Section breaks are not used: a printed deck is read in order.
+
+## Register: explain it to a friend
+
+The prose explains rather than asserts, and the explanation is what the slide shows. Slide 2
+opens on a request for a save button and a screenshot with no words, so the reader meets the
+failure before the claim names it. Slide 4 says the tree never gets tested on an app it has
+already seen, which is the rule stated as the thing it prevents.
+
+Measured on the built deck: 46 sentences, 521 words, mean 11.3 words a sentence, longest 19
+against the validator's 24-word ceiling, and a spread from 2 to 19 — the burstiness that
+reading aloud produces. An earlier pass measured 62 sentences at a mean of 7.1, all of them
+short and even, and it still read as a machine's output, because the problem was never the
+words.
+
+**The shape was the tell.** Every slide was two or three bullet items, each item exactly two
+sentences, each item standing alone behind its own rule. That is an outline rendered as
+English: nothing subordinates, nothing carries into the next line, and a reader can feel the
+list underneath. The fix is one paragraph per slide — three or four sentences joined by
+`so`, `which means`, `because` and `that is why` — under a single rule that separates the
+claim from its evidence. The rule belongs to the block, so it spans the slide; the measure
+belongs to the words, so it stops at 72 characters.
+
+Two consequences worth keeping. A paragraph has to be set larger than a bullet list was,
+because a projector reads at distance and the body had been sized as annotation; and
+`box-sizing:border-box` means a percentage right padding eats the measure rather than
+narrowing the column, which once left the prose at 44 characters on a 1280px slide.
+
+
+The one thing this register does not license is invented detail. Where the deck shows an
+instance it uses `Suppose`, so a reader cannot mistake an illustration for a record in the
+corpus.
+
+## What this surface refuses to print
+
+Three things were removed after the first build because they read as the author's notes
+rather than as the talk:
+
+- **A kicker over every slide.** `01 // THE QUESTION` at the top repeated the section label
+  the control bar already carries, ten times. The statement is enough.
+- **Numbered rows.** `01 / 02 / 03` down the left edge turned three sentences into an
+  outline a reader could see. The statements stand on their own rules instead.
+- **Bullet lists of parallel claims.** Three items behind three rules, each item two even
+  sentences, no connective between them. It is the clearest sign of an outline that was
+  never spoken, and it survived two passes over the wording: the words were fine, the form
+  was not. One paragraph carries the same facts and sounds like a person talking.
+- **Footnotes about the deck itself.** `Corpus: … All numbers are printed from the paper`
+  told the author where the figures came from. The corpus is named inside the sentence that
+  introduces it, on the slide that discusses it, and no slide carries a note about its own
+  provenance.
+
