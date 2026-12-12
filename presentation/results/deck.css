@@ -202,10 +202,8 @@ h2{
    evidence the way a divider does on paper; the prose carries its own connectives. */
 .prose{
   margin:1.5rem 0 0;padding-top:1.1rem;border-top:1px solid var(--line);
-  /* full-width rule, 72ch of text: the rule belongs to the block, the measure to the words */
-  padding-right:max(0px, calc(100% - 72ch));
   font-size:clamp(1.06rem,1.5vw,1.34rem);line-height:1.55;color:var(--body);
-  text-wrap:pretty;
+  max-width:72ch;text-wrap:pretty;
 }
 
 /* ------------------------------------------------------------------
@@ -213,11 +211,15 @@ h2{
    ------------------------------------------------------------------ */
 
 .console{margin-top:1.6rem;padding-top:.9rem;border-top:1px solid var(--line);max-width:58ch}
-.console-out{
-  min-height:1.25em;margin:0 0 .4rem;font-size:13px;line-height:1.4;
-  color:var(--phosphor);letter-spacing:.02em;
+/* the transcript: the last few lines, bottom-aligned so a new line lands just above
+   the prompt the way a terminal prints it, with no rule between screen and prompt */
+.console-screen{
+  display:flex;flex-direction:column;justify-content:flex-end;gap:.1rem;
+  height:3.9rem;overflow:hidden;font-size:13px;line-height:1.45;
 }
-.console-row{display:flex;align-items:center;gap:.55rem;margin:0}
+.console-line{margin:0;color:var(--phosphor);white-space:pre-wrap}
+.console-line.is-cmd{color:var(--muted)}
+.console-row{display:flex;align-items:center;gap:.55rem;margin:.25rem 0 0}
 .prompt{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
 #console-input{
   flex:1;min-width:0;background:transparent;border:0;border-bottom:1px solid var(--line-2);
@@ -338,6 +340,173 @@ h2{
   color:var(--body);max-width:46ch;text-wrap:pretty;
 }
 
+
+
+/* ------------------------------------------------------------------
+   Wide screens are a designed view, not a projector with margins.
+   From 1600px up the stage widens and the display scale grows with it,
+   so the composition fills the glass instead of sitting in a column.
+   ------------------------------------------------------------------ */
+
+@media screen and (min-width:1600px){
+  .inner{width:min(100%,1440px)}
+  .cover-inner{width:min(100%,1440px)}
+  h1{font-size:clamp(3.4rem,4.6vw,4.8rem);max-width:28ch}
+  h2{font-size:clamp(2.2rem,2.6vw,2.9rem);max-width:34ch}
+  .lead{font-size:1.34rem;max-width:66ch}
+  .prose{font-size:1.46rem;max-width:74ch;line-height:1.6}
+  .hero .big{font-size:clamp(6rem,9vw,10.5rem)}
+  .hero .unit{font-size:1.16rem;max-width:66ch}
+  .counts dd{font-size:clamp(1.9rem,2.2vw,2.4rem)}
+  .counts dt{font-size:11px}
+  .row p,.rule-row p{font-size:1.16rem}
+  .arm{font-size:13px;padding:1rem 1.1rem}
+  .lines p{font-size:clamp(1.4rem,1.8vw,1.9rem)}
+  [data-layout="pair"] .counts dd{font-size:clamp(3.6rem,5.4vw,6.4rem)}
+  [data-layout="offset"] .hero .big{font-size:clamp(6rem,11vw,13rem)}
+  [data-layout="instrument"] .hero .big{font-size:clamp(5.4rem,8.6vw,11rem)}
+  [data-layout="statement"] h2{font-size:clamp(2.6rem,3.6vw,3.9rem)}
+}
+
+/* ------------------------------------------------------------------
+   Composition — brutalism keeps no fixed template.
+   Each slide gets its own skeleton, so two consecutive views never
+   share one. Consistency lives in the world (colour, faces, motion,
+   chrome), never in the arrangement of a slide's parts.
+   ------------------------------------------------------------------ */
+
+/* 02 statement — two columns with the claim and the reading on either side */
+[data-layout="statement"] .inner{
+  display:grid;grid-template-columns:minmax(0,.84fr) minmax(0,1fr);
+  gap:2.2rem 2.8rem;align-items:center;
+}
+[data-layout="statement"] h2{max-width:20ch;font-size:clamp(2rem,4.2vw,3.4rem);margin:0}
+[data-layout="statement"] .prose{
+  margin:0;padding:0 0 0 1.6rem;border-top:0;border-left:1px solid var(--line-2);max-width:none;
+}
+
+/* 03 ledger — the numbers read as a column of records beside the prose */
+[data-layout="ledger"] .inner{
+  display:grid;grid-template-columns:minmax(0,36%) minmax(0,1fr);
+  gap:1.2rem 3.4rem;align-items:start;
+}
+[data-layout="ledger"] h2{grid-column:1 / -1;max-width:26ch}
+[data-layout="ledger"] .counts{
+  grid-column:1;grid-row:2;display:flex;flex-direction:column;border:0;margin:0;
+}
+[data-layout="ledger"] .counts div{
+  display:flex;align-items:baseline;justify-content:space-between;gap:1rem;
+  border:0;border-bottom:1px solid var(--line);padding:.6rem 0;
+}
+[data-layout="ledger"] .counts dd{font-size:clamp(1.7rem,2.8vw,2.6rem)}
+[data-layout="ledger"] .prose{
+  grid-column:2;grid-row:2;margin:0;padding:0;border-top:0;max-width:52ch;
+}
+
+/* 04 field — the strip goes full bleed and loud; prose drops beneath it */
+[data-layout="field"] .arms{grid-template-columns:repeat(2,minmax(0,1fr))}
+[data-layout="field"] .arm{font-size:clamp(.95rem,1.5vw,1.35rem);padding:1.15rem 1.2rem;letter-spacing:.04em}
+[data-layout="field"] .counts{margin-top:1.2rem}
+[data-layout="field"] .prose{max-width:66ch}
+
+/* 05 pair — the two failure rates face each other across the width */
+[data-layout="pair"] .counts{
+  display:grid;grid-template-columns:1fr 1fr auto;border:0;margin-bottom:1.6rem;
+}
+[data-layout="pair"] .counts div{border:0;border-left:1px solid var(--line);padding:.2rem 1.6rem}
+[data-layout="pair"] .counts div:first-child{border-left:0;padding-left:0}
+[data-layout="pair"] .counts dd{font-size:clamp(2.6rem,6vw,5rem);line-height:.95}
+[data-layout="pair"] .prose{max-width:54ch;margin-top:0}
+
+/* 06 instrument — the figure owns the width, the reading sits under its right end */
+[data-layout="instrument"] .inner{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,52%);
+  gap:1.4rem 2.4rem;align-items:end;
+}
+[data-layout="instrument"] h2{grid-column:1 / -1;align-self:start}
+[data-layout="instrument"] .hero{grid-column:1;grid-row:2}
+[data-layout="instrument"] .hero .big{font-size:clamp(4.4rem,10.5vw,8.6rem);line-height:.86}
+[data-layout="instrument"] .scale{grid-column:1;grid-row:3;margin-bottom:0}
+[data-layout="instrument"] .prose{
+  grid-column:2;grid-row:2 / 3;align-self:end;margin:0;padding:0 0 0 1.5rem;
+  border-top:0;border-left:1px solid var(--line-2);max-width:none;
+}
+
+/* 07 offset — the number hangs off the right edge, the prose keeps the left */
+[data-layout="offset"] .inner{
+  display:grid;grid-template-columns:minmax(0,1.28fr) minmax(0,1fr);
+  gap:1.6rem 2.4rem;align-items:end;
+}
+[data-layout="offset"] h2{grid-column:1 / -1;align-self:start;max-width:22ch}
+[data-layout="offset"] .prose{grid-column:1;grid-row:2;margin:0;max-width:none}
+[data-layout="offset"] .hero{grid-column:2;grid-row:2;align-items:flex-end;text-align:right;margin:0}
+[data-layout="offset"] .hero .big{font-size:clamp(5rem,12.5vw,10.5rem);line-height:.78}
+[data-layout="offset"] .hero .unit{margin-left:auto;text-align:right;max-width:34ch}
+
+/* 08 mirror — evidence right, reading left, the counts as a compact ledger */
+[data-layout="mirror"] .inner{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,44%);
+  gap:1.4rem 2.6rem;align-items:start;
+}
+[data-layout="mirror"] h2{grid-column:1 / -1}
+[data-layout="mirror"] .hero{grid-column:1;grid-row:2;margin:0}
+[data-layout="mirror"] .hero .big{font-size:clamp(4.2rem,9.5vw,7.6rem)}
+[data-layout="mirror"] .counts{
+  grid-column:2;grid-row:2;display:flex;flex-direction:column;border:0;margin:0;
+}
+[data-layout="mirror"] .counts div{
+  display:flex;justify-content:space-between;align-items:baseline;border:0;
+  border-bottom:1px solid var(--line);padding:.55rem 0;
+}
+[data-layout="mirror"] .prose{grid-column:1 / -1;grid-row:3;margin:0;max-width:70ch}
+
+/* 09 ledger-right — the corpus slide's ledger mirrored to the other side */
+[data-layout="ledger-right"] .inner{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,34%);
+  gap:1.2rem 3.4rem;align-items:start;
+}
+[data-layout="ledger-right"] h2{grid-column:1 / -1;max-width:28ch}
+[data-layout="ledger-right"] .prose{grid-column:1;grid-row:2;margin:0;max-width:50ch}
+[data-layout="ledger-right"] .counts{
+  grid-column:2;grid-row:2;display:flex;flex-direction:column;border:0;margin:0;text-align:right;
+}
+[data-layout="ledger-right"] .counts div{
+  display:flex;align-items:baseline;justify-content:space-between;gap:1rem;
+  border:0;border-bottom:1px solid var(--line);padding:.6rem 0;
+}
+[data-layout="ledger-right"] .counts dd{font-size:clamp(1.7rem,2.8vw,2.6rem)}
+
+/* 10 close — three lines, staggered, loud */
+[data-layout="close"] .lines{gap:1.2rem;margin-top:2.4rem}
+[data-layout="close"] .lines p{font-size:clamp(1.35rem,2.7vw,2.35rem);line-height:1.34;max-width:32ch}
+[data-layout="close"] .lines p:nth-child(2){margin-left:11%}
+[data-layout="close"] .lines p:nth-child(3){margin-left:22%}
+
+/* below the stage breakpoint every composition collapses to one column */
+@media screen and (max-width:900px){
+  [data-layout] .inner{display:block}
+  [data-layout] h2,[data-layout] .prose,[data-layout] .counts,
+  [data-layout] .hero,[data-layout] .lines{grid-column:auto;grid-row:auto;margin-left:0;margin-right:0;max-width:none}
+  [data-layout] .prose{border-left:0;border-top:1px solid var(--line);padding:1rem 0 0;margin-top:1.2rem}
+  [data-layout] .counts{
+    display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);
+    border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:1.2rem 0 0;
+    text-align:left;
+  }
+  [data-layout] .counts div{display:block;border:0;border-right:1px solid var(--line);padding:.8rem .9rem;text-align:left}
+  [data-layout] .counts div:last-child{border-right:0}
+  [data-layout] .counts dd{font-size:clamp(1.25rem,2vw,1.7rem)}
+  [data-layout] .hero{align-items:flex-start;text-align:left}
+  [data-layout] .hero .unit{margin-left:0;text-align:left;max-width:62ch}
+  [data-layout] .hero .big{font-size:clamp(3.2rem,9vw,6rem)}
+  [data-layout="close"] .lines p{margin-left:0}
+}
+
+@media screen and (max-width:600px){
+  [data-layout] .counts{grid-auto-flow:row;grid-template-columns:minmax(0,1fr)}
+  [data-layout] .counts div{border-right:0;border-bottom:1px solid var(--line)}
+}
+
 /* ------------------------------------------------------------------
    Short viewports
    ------------------------------------------------------------------ */
@@ -446,7 +615,8 @@ h2{
   .slide::before{display:none!important}
   .console{display:none!important}
   /* hidden from paper, but the detector still scores these colours against white */
-  .prompt,.console-out{color:#333!important}
+  .prompt,.console-line.is-cmd{color:#333!important}
+  .console-line{color:#0a5f2a!important}
   #console-input{color:#111!important;border-bottom-color:#bbb!important}
   #console-run{color:#0a5f2a!important;border-color:#0a5f2a!important}
   main{padding:0!important}
