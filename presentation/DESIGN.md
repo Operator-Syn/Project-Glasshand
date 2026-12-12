@@ -352,11 +352,14 @@ re-entered, so a rehearsed pause lands on the same frame twice.
 ## Interactivity
 
 The cover carries the same console as the pitch deck: `glasshand>` with typed replies at
-16 ms a character and Up/Down history. It answers `help`, `status`, `whoami`, `target`,
-`bound`, `clear` and `run`, plus two commands that are not in `help` — `refusals` and
-`glasshand` — because a deck is a place to leave something for the person who types. Every
-reply restates a number already on a slide, so the console cannot make the deck claim
-anything the paper does not.
+16 ms a character and Up/Down history. It is a transcript, not an answer field — the command
+is echoed, the reply follows it, and both stay on a screen above the prompt, bottom-aligned so
+a new line lands where a terminal would print it. A single reply line detached above the
+prompt reads as a label that changed rather than as a terminal, which is what it looked like
+before. It answers `help`, `status`, `whoami`, `target`, `bound`, `clear` and `run`, plus two
+commands that are not in `help` — `refusals` and `glasshand` — because a deck is a place to
+leave something for the person who types. Every reply restates a number already on a slide, so
+the console cannot make the deck claim anything the paper does not.
 
 On the arms slide, clicking an arm pins the cycle to it and clicking again releases the
 cycle, which is the pitch deck's select-a-stage behaviour carried to the component this
@@ -384,6 +387,37 @@ least once with a spread of captures.
   as if it were a measurement. The one chart on slide 6 is an axis with two marks and a
   sweep that travels over it without ever moving a value.
 - **No pipeline SVG.** There is no pipeline on these slides; the DAG belongs to the pitch.
+
+## Composition: no fixed template
+
+The first build gave every slide the same skeleton — claim top-left, evidence strip, paragraph
+under a rule — and it wore out on the third viewing. Consistency belongs to the world (colour,
+faces, motion, chrome), never to the arrangement of a slide's parts. Nine content slides now
+run six skeletons, and no two consecutive slides share one:
+
+| Slide | Skeleton | Composition |
+|---|---|---|
+| 02 | `statement` | claim left at display size, reading right on its own edge |
+| 03 | `ledger` | numbers as a column of records, prose taking the other half |
+| 04 | `field` | the four group names full-bleed and large, reading beneath |
+| 05 | `pair` | the two failure rates facing each other across the width |
+| 06 | `instrument` | the figure owns the width, the reading sits beside its right end |
+| 07 | `offset` | the number hangs off the right edge, the prose keeps the left |
+| 08 | `mirror` | evidence left, counts as a ledger right, reading across the bottom |
+| 09 | `ledger-right` | the corpus ledger, mirrored |
+| 10 | `close` | three staggered lines at display size |
+
+Below 900px every skeleton collapses to one column, and the collapse is part of the design
+rather than a failure of it. From 1600px a wide tier widens the stage to 1440 and grows the
+display scale, because a 1920 screen deserves a composition rather than a laptop layout
+centred with margins.
+
+**One measure rule, stated once.** `.prose` carries a plain `max-width`. An earlier version
+reserved the last 25% of the block with `padding-right: calc(100% - 72ch)` so the rule above
+the paragraph could span the slide; every variant that set a smaller `max-width` then had its
+text crushed to twenty characters, and slide 6 shipped unreadable and overflowing its bar.
+The rule now spans the text it belongs to, and the paragraph holds 45–60 characters in every
+layout.
 
 ## Responsive behaviour
 
