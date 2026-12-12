@@ -362,11 +362,15 @@ On the arms slide, clicking an arm pins the cycle to it and clicking again relea
 cycle, which is the pitch deck's select-a-stage behaviour carried to the component this
 deck actually has.
 
-**Verifying motion needs a running clock.** Headless `--virtual-time-budget` freezes the
-animation clock, so two screenshots at different budgets are byte-identical: stills prove
-layout, never motion. Verify it by reading computed styles (`animation-name`,
+**Verifying motion needs care, not trust.** Headless `--virtual-time-budget` capture timing is
+not reproducible: two different budgets sometimes land on the same rendered frame — measured
+once at 0 differing pixels — and sometimes show the motion plainly (1,979 / 2,044 / 3,959
+pixels changed across three captures 300 ms apart on the same slide). So a still can
+illustrate motion but cannot serve as a pass/fail check, and one identical pair is not
+evidence that nothing animated. Verify with computed styles (`animation-name`,
 `animation-duration` per element) and by driving state through the DOM — that is how the
-counts above were measured, and how the exit state is checked.
+counts above were measured, and how the exit beat is checked — then confirm the screen at
+least once with a spread of captures.
 
 
 ## What is deliberately absent
