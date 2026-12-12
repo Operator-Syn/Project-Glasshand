@@ -35,6 +35,7 @@ body{
 @keyframes bootMask{0%,50%{opacity:1;visibility:visible}100%{opacity:0;visibility:hidden}}
 
 .crt-ghost{
+  animation:ghostDrift 26s ease-in-out infinite;
   position:fixed;left:-4vw;top:4vh;z-index:0;pointer-events:none;user-select:none;
   font-family:var(--display);font-size:clamp(11rem,20vw,22rem);line-height:.8;letter-spacing:-.02em;
   color:transparent;-webkit-text-stroke:1px rgba(138,255,90,.10);
@@ -56,11 +57,17 @@ body:not([data-slide="1"]) .crt-ghost{opacity:.4}
   opacity:.5;
 }
 .crt-vignette{
+  animation:vignetteBreathe 8s ease-in-out infinite;
   position:fixed;inset:0;z-index:3;pointer-events:none;
   background:radial-gradient(ellipse at center,transparent 40%,rgba(0,0,0,.72) 100%);
   box-shadow:inset 0 0 160px rgba(0,0,0,.85);
 }
 .crt-edge{position:fixed;inset:12px;z-index:3;border:1px solid rgba(138,255,90,.12);pointer-events:none}
+
+@keyframes ghostDrift{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(-1.2%,-.8%,0)}}
+@keyframes vignetteBreathe{0%,100%{opacity:.92}50%{opacity:1}}
+@keyframes dotPulse{0%,100%{opacity:1}50%{opacity:.35}}
+.brand .dot{animation:dotPulse 3.2s ease-in-out infinite}
 
 /* ------------------------------------------------------------------
    Fixed terminal chrome
@@ -81,6 +88,8 @@ body:not([data-slide="1"]) .crt-ghost{opacity:.4}
 .slash{color:var(--line-2);margin:0 .45em}
 .top-right{display:flex;align-items:center;gap:1rem}
 #count{color:var(--cream);font-size:12px;letter-spacing:.08em;white-space:nowrap;font-variant-numeric:tabular-nums}
+#count.is-counting{animation:counterIn .3s var(--ease)}
+@keyframes counterIn{from{opacity:.35;transform:translateY(-2px)}to{opacity:1;transform:none}}
 
 .progress{display:flex;align-items:center;gap:3px}
 .progress .seg{
@@ -122,7 +131,29 @@ main{position:relative;z-index:10}
   padding:calc(var(--top-h) + 1.6rem) var(--gutter) calc(var(--bar-h) + 1.4rem);
 }
 .slide.active{display:flex}
-.slide.active .inner{animation:slideIn .5s var(--ease) both}
+
+/* the scan: one phosphor rule crossing the slide every 7s, the pitch deck's signature */
+@keyframes slideSweep{0%{transform:translateY(0)}100%{transform:translateY(100vh)}}
+.slide::before{
+  content:"";position:absolute;left:0;right:0;top:0;height:1px;z-index:5;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(138,255,90,.5),transparent);opacity:0;
+}
+.slide.active::before{opacity:.45;animation:slideSweep 7s linear infinite}
+.slide.active .inner{animation:slideIn .42s var(--ease) both}
+.slide.active .inner > *{animation:revealIn .46s var(--ease) both}
+.slide.active .inner > *:nth-child(1){animation-delay:.04s}
+.slide.active .inner > *:nth-child(2){animation-delay:.10s}
+.slide.active .inner > *:nth-child(3){animation-delay:.16s}
+.slide.active .inner > *:nth-child(4){animation-delay:.22s}
+.slide.active .inner > *:nth-child(5){animation-delay:.28s}
+.slide.active .inner > *:nth-child(n+6){animation-delay:.34s}
+@keyframes revealIn{from{opacity:0;transform:translateY(9px) scaleY(.985)}to{opacity:1;transform:none}}
+
+/* exit: the outgoing slide leaves before the next one arrives */
+.slide.active.is-leaving .inner{animation:slideOut .18s var(--ease) both}
+.slide.active.is-leaving::before{opacity:.9;animation:slideOutSweep .18s linear both}
+@keyframes slideOut{from{opacity:1;transform:none}to{opacity:0;transform:translateY(-10px)}}
+@keyframes slideOutSweep{from{transform:translateY(0)}to{transform:translateY(100vh)}}
 @keyframes slideIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 
 .slide.cover{padding:0;align-items:stretch}
@@ -178,6 +209,29 @@ h2{
 }
 
 /* ------------------------------------------------------------------
+   Console — the cover's prompt, the deck's one optional interaction
+   ------------------------------------------------------------------ */
+
+.console{margin-top:1.6rem;padding-top:.9rem;border-top:1px solid var(--line);max-width:58ch}
+.console-out{
+  min-height:1.25em;margin:0 0 .4rem;font-size:13px;line-height:1.4;
+  color:var(--phosphor);letter-spacing:.02em;
+}
+.console-row{display:flex;align-items:center;gap:.55rem;margin:0}
+.prompt{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+#console-input{
+  flex:1;min-width:0;background:transparent;border:0;border-bottom:1px solid var(--line-2);
+  color:var(--cream);font-family:var(--mono);font-size:13px;padding:.28rem 0;outline:none;
+}
+#console-input:focus{border-bottom-color:var(--phosphor)}
+#console-run{
+  appearance:none;background:transparent;border:1px solid var(--line-2);color:var(--phosphor);
+  font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+  padding:.32rem .55rem;cursor:pointer;transition:background .2s var(--ease),color .2s var(--ease);
+}
+#console-run:hover{background:var(--phosphor);color:var(--void);border-color:var(--phosphor)}
+
+/* ------------------------------------------------------------------
    Number strip
    ------------------------------------------------------------------ */
 
@@ -186,6 +240,11 @@ h2{
   border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:0 0 1.5rem;
 }
 .counts div{padding:1rem 1.1rem 1.05rem;border-right:1px solid var(--line)}
+.slide.active .counts div{animation:readoutIn .34s var(--ease) both}
+.slide.active .counts div:nth-child(1){animation-delay:.10s}
+.slide.active .counts div:nth-child(2){animation-delay:.17s}
+.slide.active .counts div:nth-child(3){animation-delay:.24s}
+@keyframes readoutIn{from{opacity:.25;transform:translateY(4px)}to{opacity:1;transform:none}}
 .counts div:last-child{border-right:0}
 .counts dt{
   font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);
@@ -222,7 +281,9 @@ h2{
   background:linear-gradient(90deg,rgba(138,255,90,.06),rgba(138,255,90,.02));
   overflow:hidden;
 }
-.scale-axis .tick{position:absolute;top:-3px;bottom:-3px;width:2px;display:block}
+.scale-axis .tick{position:absolute;top:-3px;bottom:-3px;width:2px;display:block;animation:tickGlow 3.6s ease-in-out infinite}
+.scale-axis .t-answered{animation-delay:-1.8s}
+@keyframes tickGlow{0%,100%{opacity:.75}50%{opacity:1}}
 .scale-axis .t-refused{left:40%;background:var(--phosphor)}
 .scale-axis .t-answered{left:66.7%;background:var(--amber)}
 .scale-axis .gapword{
@@ -258,7 +319,12 @@ h2{
   transition:color .3s var(--ease),background .3s var(--ease),box-shadow .3s var(--ease);
 }
 .arm:last-child{border-right:0}
-.arm.is-live{color:var(--cream);background:rgba(138,255,90,.06);box-shadow:inset 0 -2px 0 var(--phosphor)}
+.arm.is-live{
+  color:var(--cream);background:rgba(138,255,90,.06);
+  box-shadow:inset 0 -2px 0 var(--phosphor);
+  animation:statePulse 2.8s ease-in-out infinite;
+}
+@keyframes statePulse{0%,100%{background:rgba(138,255,90,.06)}50%{background:rgba(138,255,90,.13)}}
 
 
 
@@ -377,6 +443,12 @@ h2{
   html,body{background:#fff!important;overflow:visible!important}
   .boot-mask,.crt-ghost,.crt-roll,.crt-scanlines,.crt-vignette,.crt-edge,
   .top,.controls{display:none!important}
+  .slide::before{display:none!important}
+  .console{display:none!important}
+  /* hidden from paper, but the detector still scores these colours against white */
+  .prompt,.console-out{color:#333!important}
+  #console-input{color:#111!important;border-bottom-color:#bbb!important}
+  #console-run{color:#0a5f2a!important;border-color:#0a5f2a!important}
   main{padding:0!important}
   .slide{
     display:flex!important;align-items:center;
