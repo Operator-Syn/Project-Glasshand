@@ -30,10 +30,13 @@ Run commands from the repository root unless a step says otherwise.
    Done when you can name the branch, the overlapping local changes, and the untracked files that matter.
 
 2. **Read the applicable instructions.**
-   Read `AGENTS.md` or `CLAUDE.md` first if either exists; neither exists today.
-   Otherwise read `README.md`, `docs/README.md`, and `docs/overview/project.md`.
-   Before touching a notebook or a setup script, read its tree's conventions in `notebooks/README.md` and `scripts/README.md`; both carry binding rules that this skill does not restate.
-   Done when you can state the documentation conventions, the notebook conventions, and the project's current scope.
+   No root `AGENTS.md` or `CLAUDE.md` exists today; if one appears, it outranks this skill. Until
+   then read `README.md`, `docs/README.md`, and `docs/overview/project.md`.
+   Before touching a tree, read its own conventions, because each carries binding rules this skill
+   does not restate: `notebooks/README.md`, `scripts/README.md`, `tex/paper/README.md`, and
+   `presentation/README.md`. `.agents/skills/` holds agent tooling, not project instructions.
+   Done when you can state the documentation conventions, the tree you are about to work in, and the
+   project's current scope.
 
 3. **Open the map and load only the task's sources.**
    Use [the repository map](references/repository-map.md).
@@ -44,9 +47,11 @@ Run commands from the repository root unless a step says otherwise.
 4. **Separate decisions, intent, and evidence.**
    ADRs under `docs/decisions/` are binding until superseded.
    Phase documents and architecture notes are proposals.
-   Source code and tests, when they exist, are evidence of current behavior.
-   If `src/isdm/` and `tests/` hold nothing but scaffolding, or an expected package is missing, say so and do not infer an implementation from a phase plan.
-   The notebook-support package and its tests do exist; the perception, decision, and execution layers do not.
+   Source code and tests are evidence of current behavior.
+   Implemented today: `src/isdm/grounding/` (OCR and matcher), `src/isdm/eval/` (harness and
+   perception ceiling), `src/isdm/dm/` (features, CART, baseline, ablation, inference), `src/isdm/eda/`,
+   the notebook workspace, and the paper. Capture, action execution, closed-loop verification and
+   model integration do not exist; say so rather than inferring them from a phase plan.
    Done when every statement you will act on is labeled decision, plan, implemented behavior, or unverified.
 
 5. **Surface unresolved conflicts.**
@@ -56,7 +61,9 @@ Run commands from the repository root unless a step says otherwise.
    Done when the conflict is resolved by a cited decision or explicitly escalated.
 
 6. **Hand off a short orientation.**
-   Before continuing the requested work, state: the relevant behavior and boundaries, the entry points and documents that govern it, any overlapping local changes, and the verification limits.
+   Before continuing the requested work, state four things: the owner of the behavior you are about
+   to touch (which file or document governs it), the contract or decision that constrains it, any
+   overlapping local changes, and the first check that would prove your reading wrong.
    Keep it to a few lines.
    Done when the user can see what you will rely on and what you have not verified.
 
@@ -68,6 +75,8 @@ Run commands from the repository root unless a step says otherwise.
 
 - **Decisions are binding; plans are not.** Check status in `docs/decisions/README.md`. A superseded record is history, not current guidance.
 - **The data layer is file-first.** JSON Lines (JSONL) is the source of truth and is read into pandas; DuckDB, Parquet and Arrow inter-process communication were never adopted ([ADR 0013](../../../docs/decisions/0013_jsonl_pandas_analysis_layer.md)). Postgres is not adopted for the research loop; adding any database layer needs a new decision record, as ADR 0013 says for DuckDB and Parquet.
+- **Generated paper files are output.** `tex/paper/config/constants.tex`, the three `table-*.tex`, `tree-rules.tex` and the risk-coverage figure are written by `scripts/export_paper_constants.py`. Edit the analysis module and re-run; never hand-edit them, and never type a number into the prose.
+- **The bibliography is the corpus.** `tex/paper/refs/refs.bib` may only cite papers held under `docs/literature/` and listed in `docs/references/dm_reference_set.md`.
 - **Browser is a first-class target, not a DOM pipeline.** The vision pipeline never receives DOM data; the DOM is a baseline and an offline label source.
 - **No decision-model integration, and no model-agnostic claim.** ADR 0009 scopes the work to one baseline adapter and an evaluation harness; [ADR 0002](../../../docs/decisions/0002_model_agnostic_decision_boundary.md) is deprecated.
 - **One study, the Data Mining submission.** [ADR 0011](../../../docs/decisions/0011_data_mining_paper_scope.md) sets the paper's scope, and [ADR 0012](../../../docs/decisions/0012_feature_group_ablation.md) defines its analysis as a feature-group ablation; the computer-vision study is separate.
@@ -86,15 +95,32 @@ Run commands from the repository root unless a step says otherwise.
 - A phase document existing is not evidence that the phase is complete. Plans describe intent.
 - A fresh checkout may have no commits; `git diff --check` then covers nothing because every file is untracked. Inspect untracked content separately.
 - `docs/decisions/0003_two_papers.md` and `docs/decisions/0007_record_format.md` are superseded. Follow the chain in `docs/decisions/README.md` to the current records: 0003 ends at 0011 (and 0012 in part), 0007 at 0013.
-- The map indexes entry points and document families, not every source file. Once code exists, use `search_files` to trace symbols and tests.
-- Do not run dependency installation, model calls, or dataset downloads to onboard. Those are explicit workloads.
-- The reference index is empty by design until phase 01; do not invent citations.
+- The map indexes entry points, claims, and their owning checks, not every source file. Once inside a module, use `search_files` to trace a symbol.
+- Do not run dependency installation, model calls, dataset downloads, the grounding pass, or a paper build to onboard. Those are explicit workloads; name them as prerequisites instead.
+- The paper's numbers are generated, not typed. A discrepancy between prose and a table is almost always an export that was not re-run or a hand-edited `config/*.tex`, not a typo in the prose.
+- `tests/` crosses trees: `tests/test_paper_acronyms.py` and `tests/test_paper_algorithms.py` read `tex/paper/`, and `tests/test_notebook_sync.py` reads the EDA notebook. A green suite therefore constrains documents as well as code.
+- An absent `runs/` or `data/` is normal on a fresh clone. Do not treat it as broken, and do not create it to satisfy a check.
 
 ## Verification
 
-From the repository root:
+From the repository root, cheapest first. Only the first command belongs to onboarding; the rest are
+recommendations and their prerequisites are named.
 
-- `python .agents/skills/onboarding/scripts/check_repository_map.py` — validates that every literal path indexed in the map exists and that every required project document is indexed. It reads tracked files when available and falls back to the working tree when the repository has no commits. Indexed workspaces that are created on first write are reported as warnings, not errors.
-- `git diff --check` — checks tracked diffs for whitespace errors. It does not cover untracked files; inspect those separately.
+- `python .agents/skills/onboarding/scripts/check_repository_map.py` — validates every literal path
+  indexed in the map and every required project document. Tracked files are the coverage baseline;
+  an indexed path under `data/` or `runs/` is reported as deferred, not missing. Read-only, runnable
+  from any working directory, exits nonzero on a real failure.
+- `uv run python -m pytest -q` — what the project actually asserts. One file is the fast answer for
+  one claim; the tests table in the map says which file proves what.
+- `uv run ruff check .` — the same gate the committed pre-commit hook runs.
+- `make -C tex/paper` — builds the paper, then `tools/check_paper.py` checks labels, citations and
+  table rules. It needs the generated `config/*.tex` and the risk-coverage figure, which come from
+  `scripts/export_paper_constants.py`.
+- `python3 presentation/pitch/check.py` and `python3 presentation/eda/check.py` — the validators CI runs.
+- `git diff --check` — tracked diffs only. Untracked files need
+  `git ls-files --others --exclude-standard` and a read.
 
-The checker does not validate prose accuracy, links inside other documents, or implementation behavior. No dependency installation or application run is required.
+The map checker proves paths and coverage, never prose accuracy. The suite proves what is asserted,
+not that a number reproduces on a clean clone: records and build products are git-ignored, so a fresh
+checkout must regenerate them first. No dependency installation, corpus download, grounding run or
+paper build is required to onboard.
