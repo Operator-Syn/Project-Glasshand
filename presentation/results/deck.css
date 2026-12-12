@@ -210,26 +210,38 @@ h2{
    Console — the cover's prompt, the deck's one optional interaction
    ------------------------------------------------------------------ */
 
-.console{margin-top:1.6rem;padding-top:.9rem;border-top:1px solid var(--line);max-width:58ch}
+.console{position:relative;margin-top:1.6rem;padding-top:.9rem;border-top:1px solid var(--line);max-width:58ch}
 /* the transcript: the last few lines, bottom-aligned so a new line lands just above
    the prompt the way a terminal prints it, with no rule between screen and prompt */
 .console-screen{
-  display:flex;flex-direction:column;justify-content:flex-end;gap:.1rem;
-  height:3.9rem;overflow:hidden;font-size:13px;line-height:1.45;
+  display:flex;flex-direction:column;justify-content:flex-end;gap:.05rem;
+  /* exactly four lines: any other height clips the top line mid-glyph, which reads as
+     a broken scroll container rather than as scrollback */
+  height:calc(13px * 1.5 * 4);overflow:hidden;font-size:13px;line-height:1.5;
 }
 .console-line{margin:0;color:var(--phosphor);white-space:pre-wrap}
-.console-line.is-cmd{color:var(--muted)}
-.console-row{display:flex;align-items:center;gap:.55rem;margin:.25rem 0 0}
-.prompt{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
-#console-input{
-  flex:1;min-width:0;background:transparent;border:0;border-bottom:1px solid var(--line-2);
-  color:var(--cream);font-family:var(--mono);font-size:13px;padding:.28rem 0;outline:none;
+.console-line .ps1{color:var(--muted)}
+.console-line .cmd{color:var(--cream)}
+
+/* the prompt row is the same line the transcript ends on: same face, same size, no
+   underline and no bordered button, because a form under a terminal is what made it
+   read as detached from its own output */
+.console-row{display:flex;align-items:center;gap:0;margin:0}
+.prompt{
+  font-family:var(--mono);font-size:13px;line-height:1.5;letter-spacing:0;
+  text-transform:none;color:var(--muted);white-space:pre;
 }
-#console-input:focus{border-bottom-color:var(--phosphor)}
+#console-input{
+  flex:1;min-width:0;background:transparent;border:0;padding:0;
+  color:var(--cream);font-family:var(--mono);font-size:13px;line-height:1.5;
+  caret-color:var(--phosphor);outline:none;
+}
 #console-run{
-  appearance:none;background:transparent;border:1px solid var(--line-2);color:var(--phosphor);
-  font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
-  padding:.32rem .55rem;cursor:pointer;transition:background .2s var(--ease),color .2s var(--ease);
+  position:absolute;top:.75rem;right:0;
+  appearance:none;background:transparent;border:1px solid var(--line);
+  color:var(--muted);font-family:var(--mono);font-size:10px;letter-spacing:.14em;
+  text-transform:uppercase;padding:.2rem .4rem;cursor:pointer;
+  transition:background .2s var(--ease),color .2s var(--ease),border-color .2s var(--ease);
 }
 #console-run:hover{background:var(--phosphor);color:var(--void);border-color:var(--phosphor)}
 
@@ -366,6 +378,25 @@ h2{
   [data-layout="offset"] .hero .big{font-size:clamp(6rem,11vw,13rem)}
   [data-layout="instrument"] .hero .big{font-size:clamp(5.4rem,8.6vw,11rem)}
   [data-layout="statement"] h2{font-size:clamp(2.6rem,3.6vw,3.9rem)}
+}
+
+
+/* the console at phone width: 16px input so iOS does not zoom the page on focus,
+   the run cap in the row rather than floating over the transcript, thumb-sized */
+@media screen and (max-width:600px){
+  .console{max-width:none;margin-top:1.2rem}
+  .console-screen{height:calc(15px * 1.5 * 4);font-size:15px;line-height:1.5}
+  .prompt{font-size:15px;line-height:1.5}
+  #console-input{font-size:16px;line-height:1.4;padding:.1rem 0}
+  .console-row{flex-wrap:nowrap;gap:.4rem}
+  #console-run{
+    position:static;margin-left:auto;flex:none;
+    min-height:28px;padding:.4rem .55rem;font-size:11px;
+  }
+}
+
+@media screen and (max-width:380px){
+  #console-run{padding:.4rem .4rem}
 }
 
 /* ------------------------------------------------------------------
