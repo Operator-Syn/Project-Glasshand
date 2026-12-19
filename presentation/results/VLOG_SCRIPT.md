@@ -5,23 +5,20 @@ Numbers are exact and must not be rounded in speech.
 
 ---
 
-## 1 · Cold open — 65s
+## 1 · Cold open — 40s
 
-**ON CAMERA.** Straight to lens. This is one take: the hook, then the context, no cut between them.
+**ON CAMERA.** Straight to lens, one take with no cut inside it.
 
 **SAY:**
 > "I gave a vision model one thousand and twenty real Windows tasks, and it failed most of them.
 > That's not the interesting part. The interesting part is that I could tell which ones it would
 > fail before it ever ran.
-> Quick context, because this is one piece of a bigger project. I'm building a small pipeline for
-> GUI agents. The kind of thing that clicks a button for you when you ask it to. And I kept hitting
-> the same wall: the agent fails, and nobody can tell me why in advance.
-> So this video is the results. One baseline, one dataset, three findings. The numbers go on screen
+> This video is the results. One baseline, one dataset, three findings. The numbers go on screen
 > as I say them, the limits get their own section, and the code is in the description."
 
 **CUT TO:** the count on screen — 1,020, seventeen applications.
 
-*If the take feels flat, restart after "before it ever ran". That sentence is the hook; the context after it is only there to keep people watching.*
+*If the take feels flat, restart and land harder on "before it ever ran". That sentence is the hook.*
 
 ---
 
