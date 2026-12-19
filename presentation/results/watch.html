@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#050806">
+<meta name="status" content="results">
+<meta name="description" content="The recorded results talk: a feature-group ablation of one text-anchored GUI grounding baseline on 1,020 Windows requests.">
+<title>The recording — Results</title>
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--void);color:var(--body)}
+  body{font-family:var(--mono);font-size:clamp(14px,1rem,17px);line-height:1.6;
+    min-height:100vh;display:flex;flex-direction:column;padding:clamp(1rem,3vw,2.5rem)}
+  .bar{display:flex;justify-content:space-between;align-items:baseline;
+    font-size:clamp(10px,.72vw,12px);letter-spacing:.18em;text-transform:uppercase;
+    color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:.9rem}
+  .bar a{color:var(--phosphor);text-decoration:none}
+  .bar a:hover,.bar a:focus-visible{color:var(--amber)}
+  main{flex:1;display:flex;flex-direction:column;justify-content:center;
+    gap:clamp(1rem,2.4vw,1.8rem);max-width:1400px;width:100%;margin:0 auto}
+  h1{font-family:var(--display);font-weight:600;letter-spacing:-.01em;
+    font-size:clamp(1.5rem,3.4vw,2.6rem);line-height:1.05;color:var(--cream);margin:0}
+  .lede{color:var(--body);max-width:62ch;margin:0}
+  figure{margin:0;width:100%;display:flex;flex-direction:column;align-items:center}
+  video{display:block;background:#000;max-width:100%;max-height:calc(100vh - 21rem);
+    width:auto;height:auto;
+    border:1px solid var(--line-2);box-shadow:0 0 0 1px #000,0 24px 60px rgba(0,0,0,.55)}
+  figcaption{display:flex;flex-wrap:wrap;gap:.6rem 1.4rem;align-items:baseline;
+    width:100%;margin-top:.85rem;font-size:clamp(10px,.72vw,12px);letter-spacing:.14em;
+    text-transform:uppercase;color:var(--muted)}
+  figcaption a{color:var(--phosphor);text-decoration:none;border-bottom:1px solid var(--line-2);padding-bottom:2px}
+  figcaption a:hover,figcaption a:focus-visible{color:var(--amber);border-color:var(--amber)}
+  :focus-visible{outline:2px solid var(--amber);outline-offset:4px}
+  @media (max-width:640px){
+    body{padding:.85rem}
+    .bar{padding-bottom:.7rem}
+    figcaption{gap:.5rem .9rem}
+  }
+</style>
+</head>
+<body>
+<header class="bar">
+  <span>Results &middot; the recording</span>
+  <a href="./">&larr; Back to the deck</a>
+</header>
+
+<main>
+  <h1>The talk, recorded.</h1>
+  <p class="lede">One pass through the deck. Refusals come from the threshold, the target type is the only gain that clears zero, and the request features add nothing measurable.</p>
+
+  <figure>
+    <video controls playsinline preload="metadata"
+           poster="assets/video/results-talk-poster.jpg"
+           aria-label="Recorded results talk, with the deck and a camera view">
+      <source src="assets/video/results-talk.mp4" type="video/mp4">
+      Your browser cannot play this file.
+      <a href="assets/video/results-talk.mp4">Download the recording instead.</a>
+    </video>
+    <figcaption>
+      <span>Recorded 19 December 2026</span>
+      <a href="assets/video/results-talk.mp4" download>Download the file</a>
+      <a href="./">Read the slides on their own</a>
+    </figcaption>
+  </figure>
+</main>
+</body>
+</html>
