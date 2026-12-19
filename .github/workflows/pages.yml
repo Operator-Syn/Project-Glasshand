@@ -57,7 +57,9 @@ jobs:
           cp -R presentation/pitch/assets _site/pitch/
           cp presentation/eda/index.html presentation/eda/deck.css _site/eda/
           cp -R presentation/eda/assets _site/eda/
-          cp presentation/results/index.html presentation/results/deck.css _site/results/
+          cp presentation/results/index.html presentation/results/deck.css presentation/results/watch.html _site/results/
+          mkdir -p _site/results/assets
+          cp -R presentation/results/assets/video _site/results/assets/
           cat > _site/index.html <<'HTML'
           <!doctype html>
           <html lang="en">
