@@ -512,6 +512,14 @@ h2{
 [data-layout="close"] .lines p{font-size:clamp(1.35rem,2.7vw,2.35rem);line-height:1.34;max-width:32ch}
 [data-layout="close"] .lines p:nth-child(2){margin-left:11%}
 [data-layout="close"] .lines p:nth-child(3){margin-left:22%}
+[data-layout="close"] .watch{margin:2.4rem 0 0 22%}
+[data-layout="close"] .watch a{
+  color:var(--phosphor);text-decoration:none;letter-spacing:.16em;text-transform:uppercase;
+  font-size:clamp(.72rem,.85vw,.9rem);border-bottom:1px solid var(--line-2);padding-bottom:3px;
+}
+[data-layout="close"] .watch a:hover,[data-layout="close"] .watch a:focus-visible{
+  color:var(--amber);border-bottom-color:var(--amber);
+}
 
 /* below the stage breakpoint every composition collapses to one column */
 @media screen and (max-width:900px){
